@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scene/world_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+sky_color = Color(0.55, 0.75, 0.95, 1)
+ground_color = Color(0.42, 0.52, 0.38, 1)
+fog_color = Color(0.65, 0.78, 0.9, 1)
+fog_enabled = false
+world_seed = 1337
+chunk_size = 15.0
+block_size = 1.5
+use_rust_core = true

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites id="2026-11-05" name="report_3" tests="1" failures="0" skipped="0" flaky="0" time="0.000">
+	<testsuite id="0" name="test_chunk_collision" package="test" timestamp="2026-11-05T18:41:33" hostname="localhost" tests="1" failures="0" errors="0" skipped="0" flaky="0" time="0.036">
+		<testcase name="test_chunk_collision_one_body_one_shape_and_destroy" classname="test_chunk_collision" time="0.015">
+		</testcase>
+	</testsuite>
+</testsuites>

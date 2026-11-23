@@ -1,0 +1,86 @@
+# NOMADZ-0 CI — verify-only, retargeted to the canon project.
+#
+# Canon: builds/nomadz-0-3d-assembled/project/ (main scene nomadz_3d.tscn)
+# Engine: Godot 4.7.2. Autoloads: HQBus + OllamaClient only.
+# Gates 1-3 run here. Gate 4 (export) is HELD: Brett's standing rule is
+# NO APK/EXE without his explicit word, and canon's export_presets.cfg
+# has only the Android preset. The export step below is commented out;
+# uncomment it only after he gives the word.
+# Proven locally 2026-11-20: import scan DONE, main-scene 120-frame run
+# exit 0 clean (NOMADZ_3D_CHECK model_loaded=true, TAGOFF_CHECK
+# spawned=16), ocean scene 60-frame run exit 0 clean (OCEAN ready).
+name: NOMADZ-0 CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    paths:
+      - 'builds/nomadz-0-3d-assembled/project/**'
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Setup Godot 4.7.2
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2.stable
+          export-templates: true
+
+      # Gate 1: force import so .godot cache exists (never committed)
+      - name: Import project
+        working-directory: builds/nomadz-0-3d-assembled/project
+        run: godot --headless --editor --quit-after 5 || true
+
+      # Gate 2: headless smoke test — main scene + autoloads + controller
+      - name: Headless smoke test (main scene)
+        working-directory: builds/nomadz-0-3d-assembled/project
+        run: |
+          godot --headless --quit-after 120 --path . > headless.log 2>&1 || true
+          cat headless.log
+          if grep -q "SCRIPT ERROR" headless.log; then
+            echo "::error::SCRIPT ERROR in headless run"
+            exit 1
+          fi
+          grep -q "NOMADZ_3D_CHECK model_loaded=true" headless.log || { echo "::error::boot marker missing (model never loaded)"; exit 1; }
+          grep -q "TAGOFF_CHECK spawned=16" headless.log || { echo "::error::tag-off marker missing"; exit 1; }
+
+      # Gate 3: ocean scene boots (ocean_water.gdshader import + scene run)
+      - name: Headless smoke test (ocean scene)
+        working-directory: builds/nomadz-0-3d-assembled/project
+        run: |
+          godot --headless --path . res://scene/ocean_3d.tscn --quit-after 60 > ocean.log 2>&1 || true
+          cat ocean.log
+          if grep -q "SCRIPT ERROR" ocean.log; then
+            echo "::error::SCRIPT ERROR in ocean run"
+            exit 1
+          fi
+          grep -q "OCEAN ready" ocean.log || { echo "::error::ocean boot marker missing"; exit 1; }
+
+      - name: Upload logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: headless-logs
+          path: |
+            builds/nomadz-0-3d-assembled/project/headless.log
+            builds/nomadz-0-3d-assembled/project/ocean.log
+
+      # Gate 4: HELD — export needs Brett's explicit word (no-APK/EXE rule).
+      # Canon has only the Android preset. Uncomment after his go-ahead:
+      # - name: Export Android debug
+      #   working-directory: builds/nomadz-0-3d-assembled/project
+      #   run: |
+      #     mkdir -p build
+      #     godot --headless --export-debug "Android" build/NOMADZ-0-debug.apk
+      #     ls -l build/NOMADZ-0-debug.apk
+      # - name: Upload artifact
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: android-debug
+      #     path: builds/nomadz-0-3d-assembled/project/build/*.apk

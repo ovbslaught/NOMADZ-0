@@ -1,0 +1,76 @@
+[gd_scene load_steps=9 format=3 uid="uid://hqhub_shell_v1"]
+
+[ext_resource type="Script" path="res://scene/hq_hub.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="FloorMat"]
+albedo_color = Color(0.42, 0.52, 0.38, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(40, 1, 40)
+material = SubResource("FloorMat")
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="StandardMaterial3D" id="ConsoleMat"]
+albedo_color = Color(0.1, 0.5, 0.6, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="ConsoleMesh"]
+size = Vector3(3, 1.2, 1)
+material = SubResource("ConsoleMat")
+
+[sub_resource type="StandardMaterial3D" id="PadMat"]
+albedo_color = Color(0.5, 0.5, 0.55, 1)
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="PadMesh"]
+material = SubResource("PadMat")
+top_radius = 3.0
+bottom_radius = 3.5
+height = 0.3
+
+[node name="HQHub" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.866025, 0.433013, 0.25, 0, 0.866025, 0.5, -0.5, -0.25, 0.866025, 0, 20, 0)
+light_energy = 1.0
+shadow_enabled = false
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.84, -0.54, 0, 0.54, 0.84, 0, 9, 14)
+current = true
+fov = 60.0
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="FloorMesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="FloorShape" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="Pad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("PadMesh")
+
+[node name="ConsoleA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.6, -6)
+mesh = SubResource("ConsoleMesh")
+
+[node name="ConsoleB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.6, -6)
+mesh = SubResource("ConsoleMesh")
+
+[node name="ConsoleC" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.6, 6)
+mesh = SubResource("ConsoleMesh")
+
+[node name="ConsoleD" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.6, 6)
+mesh = SubResource("ConsoleMesh")

@@ -1,0 +1,17 @@
+{
+ "spacing_m": 4,
+ "rows": 1219,
+ "cols": 1490,
+ "h_min": -3.0,
+ "h_max": 14.0,
+ "E_MIN": 381467,
+ "E_MAX": 387427,
+ "N_MIN": 4086752,
+ "N_MAX": 4091625,
+ "E_C": 384447.0,
+ "N_C": 4089188.5,
+ "width_m": 5960,
+ "height_m": 4873,
+ "water_y": 0.0,
+ "nodata_filled_m": null
+}

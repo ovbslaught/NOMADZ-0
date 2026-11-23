@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites id="2026-11-22" name="report_1" tests="1" failures="0" skipped="0" flaky="0" time="0.000">
+	<testsuite id="0" name="test_chunk_benchmark" package="test" timestamp="2026-11-22T14:41:17" hostname="localhost" tests="1" failures="0" errors="0" skipped="0" flaky="0" time="0.155">
+		<testcase name="test_benchmark_chunk_generation" classname="test_chunk_benchmark" time="0.129">
+		</testcase>
+	</testsuite>
+</testsuites>

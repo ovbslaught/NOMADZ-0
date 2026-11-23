@@ -1,0 +1,173 @@
+{
+  "agents": [
+    {
+      "color_hue": 0.0,
+      "faction": "missing",
+      "name": "Commander Spiff",
+      "note": "GRAVITY index Thread 13 title names Commander Spiff trapped in Gravity; no role beyond the commander title in the name is asserted from the indexes.",
+      "role": "commander",
+      "source": "nomadz-gravity-index-2026-11-02.md (P7 GRAVITY)",
+      "source_gap": false,
+      "world": "Gravity"
+    },
+    {
+      "color_hue": 0.07,
+      "faction": "NOMADZ crew",
+      "name": "Merlin",
+      "note": "Brett 2026-11-03: older/middle-aged bearded happy space dude, crew lifer, jolly appearance yet very stoic; possibly THE Merlin in disguise. No Perplexity P2-P8 role found \u2014 this entry is Brett's word, not a thread fill.",
+      "role": "Space dude, crew lifer \u2014 older/middle-aged bearded man, jolly appearance yet very stoic; possibly THE Merlin in disguise",
+      "source": "Brett, 2026-11-03 (his words)",
+      "source_gap": false,
+      "world": "NOMADZ crew / space",
+      "gap": false,
+      "visual": "Older/middle-aged, bearded, happy/jolly appearance, very stoic; space-crew look"
+    },
+    {
+      "color_hue": 0.14,
+      "faction": "Team Node",
+      "name": "Rook",
+      "note": "COSMIC index: crew member, red as signature, clean ship mode vs dirty field mode; in transit in the TOI-201 system and on Team Node on Planet Storm.",
+      "role": "crew operative",
+      "source": "nomadz-cosmic-index-2026-11-01.md (P6 COSMIC)",
+      "source_gap": false,
+      "world": "TOI-201 system; Planet Storm"
+    },
+    {
+      "color_hue": 0.21,
+      "faction": "Nomadz crew; Rust Prophet crew (REDSHIFT thread)",
+      "name": "Sol",
+      "note": "COSMIC index: operative record (JSON on who SOL is), male operative, crew member; REDSHIFT thread places Sol with the Rust Prophet crew. Starting player body in the canon scene.",
+      "role": "operative; player",
+      "source": "nomadz-cosmic-index-2026-11-01.md (P6 COSMIC)",
+      "source_gap": false,
+      "world": "TOI-201 system; Planet Storm; Planet Static"
+    },
+    {
+      "color_hue": 0.28,
+      "faction": "Team Node",
+      "name": "Fritz",
+      "note": "COSMIC index: crew member at the forefront with Node; on Team Node on Planet Storm.",
+      "role": "crew operative",
+      "source": "nomadz-cosmic-index-2026-11-01.md (P6 COSMIC)",
+      "source_gap": false,
+      "world": "Planet Storm"
+    },
+    {
+      "color_hue": 0.35,
+      "faction": "Team Node",
+      "name": "Jonah",
+      "note": "COSMIC index: crew member, long hair tied back in the field, lean build, pirate energy; on Team Node on Planet Storm.",
+      "role": "crew operative",
+      "source": "nomadz-cosmic-index-2026-11-01.md (P6 COSMIC)",
+      "source_gap": false,
+      "world": "Planet Storm"
+    },
+    {
+      "color_hue": 0.42,
+      "faction": "Team Node",
+      "name": "Node",
+      "note": "COSMIC index: male operative, rune seeker, linguistics/script reader and writer, runes dark at rest and lit while working, hooded with inscribed runes; on Team Node on Planet Storm.",
+      "role": "rune seeker; linguist",
+      "source": "nomadz-cosmic-index-2026-11-01.md (P6 COSMIC)",
+      "source_gap": false,
+      "world": "Planet Storm"
+    },
+    {
+      "color_hue": 0.49,
+      "faction": "Team Two",
+      "name": "Riahn 'Ara\u00f1a'",
+      "note": "CONFLICT: Oct 16 roster spelling is Riahn 'Ara\u00f1a'; COSMIC index gives Rian / Rhian and Aranya as earned identity, Cuban background, spider nickname from Spanish, luchador suit. Roster name kept; variant flagged, not merged. Team Two placement is from the COSMIC roster split (Team Two: Proxy, Rhian/Rian, Mes, Grey).",
+      "role": "operative",
+      "source": "nomadz-cosmic-index-2026-11-01.md (P6 COSMIC)",
+      "source_gap": false,
+      "world": "missing"
+    },
+    {
+      "color_hue": 0.56,
+      "faction": "NOMADZ crew / Ark field science",
+      "name": "Chem",
+      "note": "ARK index: Chem as Luz's lab counterpart and field-science member; Vieques node answer centers Chem as lab counterpart. Brett 2026-11-03: tall skinny Black dude, hair picked out; in the lore boards, only ~2 pics. Tall/skinny IS Chem's look \u2014 exception to the not-lanky rule.",
+      "role": "Field scientist; lab counterpart (ARK index); NOMADZ crew member",
+      "source": "P8 NOMADZ:ARK index + Brett, 2026-11-03 (his words, visual)",
+      "source_gap": false,
+      "world": "Vieques; Sea of Atlas; NOMADZ crew / space",
+      "visual": "Tall, skinny Black man, hair picked out",
+      "gap": false
+    },
+    {
+      "color_hue": 0.63,
+      "faction": "missing",
+      "name": "Benson Bytze",
+      "note": "CONFLICT: Oct 16 roster spelling is Bytze; GRAVITY index Thread 14 title is 'Benson Bytez and probe'. Roster name kept; variant flagged. No role beyond being the subject of that probe chapter is asserted from the index.",
+      "role": "missing",
+      "source": "nomadz-gravity-index-2026-11-02.md (P7 GRAVITY)",
+      "source_gap": false,
+      "world": "missing"
+    },
+    {
+      "color_hue": 0.7,
+      "faction": "Team Two; Ghost Network cast (ECHO CHAMBER)",
+      "name": "Proxy",
+      "note": "COSMIC index roster split places Proxy on Team Two; ECHO CHAMBER index gives Proxy a cast fit in the city-phase Ghost Network material; GRAVITY index gives a proxy-branch roster with tiers, roles and status.",
+      "role": "operative",
+      "source": "nomadz-cosmic-index-2026-11-01.md (P6 COSMIC); nomadz-echo-chamber-index-2026-10-30.md (P4 ECHO CHAMBER); nomadz-gravity-index-2026-11-02.md (P7 GRAVITY)",
+      "source_gap": false,
+      "world": "Ghost Network (ECHO CHAMBER branch)"
+    },
+    {
+      "color_hue": 0.77,
+      "faction": "Rust Prophet crew",
+      "name": "Nora",
+      "note": "COSMIC index: Nora Volkov, Redshift-era captain, role aboard the Rust Prophet. Roster name 'Nora' kept; Volkov surname comes from COSMIC, flagged here as the source. ECHO CHAMBER index also has a Nora in a listening-station story; the two are not merged.",
+      "role": "Redshift-era captain",
+      "source": "nomadz-cosmic-index-2026-11-01.md (P6 COSMIC)",
+      "source_gap": false,
+      "world": "Redshift branch"
+    },
+    {
+      "color_hue": 0.84,
+      "faction": "Team Node",
+      "name": "Eli Bytze",
+      "note": "CONFLICT: Oct 16 roster spelling is Bytze; COSMIC index gives Eli Bites and Eli Bytez, and says the surname reveal is reserved for a later branch. Roster name kept; variants flagged. COSMIC visual canon lock: Proton Blade strapped to side or back. On Team Node on Planet Storm.",
+      "role": "crew operative",
+      "source": "nomadz-cosmic-index-2026-11-01.md (P6 COSMIC)",
+      "source_gap": false,
+      "world": "Planet Storm"
+    },
+    {
+      "color_hue": 0.91,
+      "faction": "Team Node; Kaela deep-ops cell",
+      "name": "Kaela",
+      "note": "COSMIC index: main character who built and led a deep-penetration division, subterranean deep-sea expert, pressure-rated gear; led a descent to a submerged structure on Planet Storm. ARK index groups her in the Kaela deep-ops cell. Brett 2026-11-07 (his word): Asian, deaf, subterranean expert, top of command.",
+      "role": "deep-penetration division leader; deep-sea expert; top of command",
+      "source": "nomadz-cosmic-index-2026-11-01.md (P6 COSMIC); nomadz-ark-index-2026-11-03.md (P8 NOMADZ:ARK); Brett, 2026-11-07 (his words: Asian, deaf, top of command)",
+      "source_gap": false,
+      "world": "Planet Storm (submerged structure)"
+    },
+    {
+      "color_hue": 0.98,
+      "faction": "Ark; Sea of Atlas band",
+      "name": "Zerah",
+      "note": "ARK index: hard-wired into Marmara/Mediterranean biology and jinn and quakes; marine biology background, role as marine-corridor ecologist; tracks invasive dynamics on her Turquoise Coast study as an Ark triage model.",
+      "role": "marine-corridor ecologist",
+      "source": "nomadz-ark-index-2026-11-03.md (P8 NOMADZ:ARK)",
+      "source_gap": false,
+      "world": "Marmara / Mediterranean; Turquoise Coast"
+    },
+    {
+      "name": "Xurator",
+      "short": "Xur",
+      "role": "Professor; brilliant mathematician and stellar anomaly from Planet Gravity; fell to the corrupted Helix Eye, carved throne from a dead star husk, unleashed the Vulture drones",
+      "faction": "Vulture drone legion / Shadow realm (corrupted)",
+      "world": "Planet Gravity; Worldline highway; Helix Eye; dead star husk throne",
+      "visual": "Mad scientist / corrupted form; see Pinterest Xurator board (74 pins) and THE EYE board (43 pins)",
+      "source": "Brett, 2026-11-03 (his words); Pinterest Xurator + THE EYE boards",
+      "source_gap": false,
+      "gap": false,
+      "note": "Spelling locked 2026-11-03: Xurator / Xur, NO Z. Origin gist may basically be superseded, but is the gist of all his origin stories \u2014 record as gist, not settled final canon. OMNI-GEMINI pasted SUCCESS claim for this correction is unverified by ASH.",
+      "color_hue": 0.85
+    }
+  ],
+  "note": "Agent data/state only. This is NOT trained model weights. Sources are Perplexity salvage indexes first (P2 HERE BE MONSTERS, P3 PARALAX, P4 ECHO CHAMBER, P5 OMEGA, P6 COSMIC, P7 GRAVITY, P8 NOMADZ:ARK), at summary-index level only \u2014 turn maps and paraphrases, not full thread text. P2 and P3 contributed no agent roles in the indexes checked; P5 contributed only a Node roster-table correction already covered by P6. No wiki/manuscript/GitHub role was used to fill a Perplexity gap: any agent whose role or world is 'missing' is a genuine gap in the indexes checked. Roster names are the Oct 16 roster, kept even where a Perplexity space spells a name differently; those conflicts are flagged in the note field and in the README, not silently merged. Names with no Perplexity role: Merlin (no mention found), Benson Bytze (chapter subject only).",
+  "version": 2
+}

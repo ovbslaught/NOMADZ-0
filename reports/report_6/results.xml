@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites id="2026-11-22" name="report_6" tests="5" failures="0" skipped="0" flaky="0" time="0.000">
+	<testsuite id="0" name="test_uridium_flip" package="test" timestamp="2026-11-22T15:26:45" hostname="localhost" tests="5" failures="0" errors="0" skipped="0" flaky="0" time="0.044">
+		<testcase name="test_defaults_unchanged" classname="test_uridium_flip" time="0.004">
+		</testcase>
+		<testcase name="test_toggle_flips_up_direction_and_halves_velocity" classname="test_uridium_flip" time="0.003">
+		</testcase>
+		<testcase name="test_toggle_emits_signal_with_state" classname="test_uridium_flip" time="0.003">
+		</testcase>
+		<testcase name="test_gravity_sign_inverts" classname="test_uridium_flip" time="0.003">
+		</testcase>
+		<testcase name="test_corruption_throttle_halves_and_restores" classname="test_uridium_flip" time="0.003">
+		</testcase>
+	</testsuite>
+</testsuites>

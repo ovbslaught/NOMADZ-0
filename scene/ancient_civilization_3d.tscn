@@ -1,0 +1,18 @@
+[gd_scene load_steps=2 format=3 uid="//ancientciv_scene_v1"]
+
+[ext_resource type="Script" path="res://scene/ancient_civilization.gd" id="1"]
+
+[node name="AncientCivilization" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.866025, 0.433013, 0.25, 0, 0.866025, 0.5, -0.5, -0.25, 0.866025, 0, 20, 0)
+light_energy = 1.0
+shadow_enabled = false
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.84, -0.54, 0, 0.54, 0.84, 0, 10, 16)
+current = true
+fov = 60.0

@@ -1,0 +1,328 @@
+[gd_scene load_steps=43 format=3 uid="uid://nomadz3d_assembled_v1"]
+
+[ext_resource type="Script" path="res://scene/player_3d.gd" id="1"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/state_machine_script.gd" id="2"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/idle_state_script.gd" id="3"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/walk_state_script.gd" id="4"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/run_state_script.gd" id="5"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/jump_state_script.gd" id="6"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/inair_state_script.gd" id="7"]
+[ext_resource type="PackedScene" path="res://assets/kenney/suburban/building-type-a.glb" id="8"]
+[ext_resource type="PackedScene" path="res://assets/kenney/suburban/building-type-c.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/kenney/suburban/building-type-e.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/kenney/suburban/building-type-g.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/kenney/suburban/building-type-b.glb" id="12"]
+[ext_resource type="PackedScene" path="res://assets/kenney/suburban/building-type-d.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/kenney/suburban/building-type-f.glb" id="14"]
+[ext_resource type="PackedScene" path="res://assets/kenney/suburban/building-type-h.glb" id="15"]
+[ext_resource type="PackedScene" path="res://assets/kenney/industrial/building-a.glb" id="16"]
+[ext_resource type="PackedScene" path="res://assets/kenney/industrial/building-c.glb" id="17"]
+[ext_resource type="PackedScene" path="res://assets/kenney/industrial/building-b.glb" id="18"]
+[ext_resource type="PackedScene" path="res://assets/kenney/industrial/building-d.glb" id="19"]
+[ext_resource type="PackedScene" path="res://assets/kenney/industrial/detail-tank.glb" id="20"]
+[ext_resource type="PackedScene" path="res://assets/kenney/suburban/tree-large.glb" id="21"]
+[ext_resource type="PackedScene" path="res://assets/kenney/suburban/tree-small.glb" id="22"]
+[ext_resource type="Script" path="res://scene/world.gd" id="23"]
+[ext_resource type="Script" path="res://scene/terrain.gd" id="24"]
+[ext_resource type="PackedScene" path="res://assets/character/astronaut/astronaut.fbx" id="25"]
+[sub_resource type="StandardMaterial3D" id="GroundMat"]
+albedo_color = Color(0.42, 0.52, 0.38, 1)
+uv1_scale = Vector3(24, 24, 1)
+roughness = 0.9
+
+[sub_resource type="PlaneMesh" id="GroundMesh"]
+size = Vector2(220, 220)
+material = SubResource("GroundMat")
+
+[sub_resource type="BoxShape3D" id="GroundShape"]
+size = Vector3(220, 1, 220)
+
+[sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
+radius = 0.5
+height = 1.0
+
+[sub_resource type="BoxShape3D" id="Col_KenneyHouseWest1"]
+size = Vector3(7.197, 5.835, 9.1)
+
+[sub_resource type="BoxShape3D" id="Col_KenneyHouseWest2"]
+size = Vector3(7.197, 7.235, 9.005)
+
+[sub_resource type="BoxShape3D" id="Col_KenneyHouseWest3"]
+size = Vector3(7.196, 7.963, 9.1)
+
+[sub_resource type="BoxShape3D" id="Col_KenneyHouseWest4"]
+size = Vector3(8.246, 5.377, 10.15)
+
+[sub_resource type="BoxShape3D" id="Col_KenneyHouseEast1"]
+size = Vector3(7.98, 7.963, 12.8)
+
+[sub_resource type="BoxShape3D" id="Col_KenneyHouseEast2"]
+size = Vector3(7.196, 8.663, 12.29)
+
+[sub_resource type="BoxShape3D" id="Col_KenneyHouseEast3"]
+size = Vector3(9.841, 7.963, 9.996)
+
+[sub_resource type="BoxShape3D" id="Col_KenneyHouseEast4"]
+size = Vector3(6.412, 5.162, 9.1)
+
+[sub_resource type="BoxShape3D" id="Col_KenneyIndWest1"]
+size = Vector3(8.694, 10.29, 14.59)
+
+[sub_resource type="BoxShape3D" id="Col_KenneyIndWest2"]
+size = Vector3(14.76, 8.75, 13.13)
+
+[sub_resource type="BoxShape3D" id="Col_KenneyIndEast1"]
+size = Vector3(8.834, 10.29, 14.59)
+
+[sub_resource type="BoxShape3D" id="Col_KenneyIndEast2"]
+size = Vector3(9.94, 9.902, 6.185)
+
+[sub_resource type="BoxShape3D" id="Col_KenneyTankEast"]
+size = Vector3(5.936, 2.907, 3.607)
+
+[sub_resource type="BoxShape3D" id="Col_KenneyTankWest"]
+size = Vector3(5.936, 2.907, 3.607)
+
+[node name="Nomadz3D" type="Node3D"]
+script = ExtResource("23")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.866025, 0.433013, 0.25, 0, 0.866025, 0.5, -0.5, -0.25, 0.866025, 0, 20, 0)
+light_energy = 1.0
+shadow_enabled = false
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="GroundMesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("GroundMesh")
+
+[node name="GroundShape" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("GroundShape")
+
+[node name="KenneyHouseWest1" parent="." instance=ExtResource("8")]
+transform = Transform3D(4.28626e-16, 0, -7, 0, 7, 0, 7, 0, 4.28626e-16, -12, 0, -6)
+
+[node name="KenneyHouseWest2" parent="." instance=ExtResource("9")]
+transform = Transform3D(4.28626e-16, 0, -7, 0, 7, 0, 7, 0, 4.28626e-16, -12, 0, -22)
+
+[node name="KenneyHouseWest3" parent="." instance=ExtResource("10")]
+transform = Transform3D(4.28626e-16, 0, -7, 0, 7, 0, 7, 0, 4.28626e-16, -12, 0, -38)
+
+[node name="KenneyHouseWest4" parent="." instance=ExtResource("11")]
+transform = Transform3D(4.28626e-16, 0, -7, 0, 7, 0, 7, 0, 4.28626e-16, -12, 0, -54)
+
+[node name="KenneyHouseEast1" parent="." instance=ExtResource("12")]
+transform = Transform3D(4.28626e-16, 0, 7, 0, 7, 0, -7, 0, 4.28626e-16, 12, 0, -6)
+
+[node name="KenneyHouseEast2" parent="." instance=ExtResource("13")]
+transform = Transform3D(4.28626e-16, 0, 7, 0, 7, 0, -7, 0, 4.28626e-16, 12, 0, -22)
+
+[node name="KenneyHouseEast3" parent="." instance=ExtResource("14")]
+transform = Transform3D(4.28626e-16, 0, 7, 0, 7, 0, -7, 0, 4.28626e-16, 12, 0, -38)
+
+[node name="KenneyHouseEast4" parent="." instance=ExtResource("15")]
+transform = Transform3D(4.28626e-16, 0, 7, 0, 7, 0, -7, 0, 4.28626e-16, 12, 0, -54)
+
+[node name="KenneyIndWest1" parent="." instance=ExtResource("16")]
+transform = Transform3D(4.28626e-16, 0, -7, 0, 7, 0, 7, 0, 4.28626e-16, -24, 0, -18)
+
+[node name="KenneyIndWest2" parent="." instance=ExtResource("17")]
+transform = Transform3D(4.28626e-16, 0, -7, 0, 7, 0, 7, 0, 4.28626e-16, -24, 0, -40)
+
+[node name="KenneyIndEast1" parent="." instance=ExtResource("18")]
+transform = Transform3D(4.28626e-16, 0, 7, 0, 7, 0, -7, 0, 4.28626e-16, 24, 0, -18)
+
+[node name="KenneyIndEast2" parent="." instance=ExtResource("19")]
+transform = Transform3D(4.28626e-16, 0, 7, 0, 7, 0, -7, 0, 4.28626e-16, 24, 0, -40)
+
+[node name="KenneyTankEast" parent="." instance=ExtResource("20")]
+transform = Transform3D(7, 0, -0, 0, 7, 0, 0, 0, 7, 20, 0, -30)
+
+[node name="KenneyTankWest" parent="." instance=ExtResource("20")]
+transform = Transform3D(7, 0, -0, 0, 7, 0, 0, 0, 7, -20, 0, -6)
+
+[node name="KenneyTree1" parent="." instance=ExtResource("21")]
+transform = Transform3D(7, 0, -0, 0, 7, 0, 0, 0, 7, -7.5, 0, -14)
+
+[node name="KenneyTree2" parent="." instance=ExtResource("22")]
+transform = Transform3D(7, 0, -0, 0, 7, 0, 0, 0, 7, 7.5, 0, -14)
+
+[node name="KenneyTree3" parent="." instance=ExtResource("22")]
+transform = Transform3D(7, 0, -0, 0, 7, 0, 0, 0, 7, -7.5, 0, -30)
+
+[node name="KenneyTree4" parent="." instance=ExtResource("21")]
+transform = Transform3D(7, 0, -0, 0, 7, 0, 0, 0, 7, 7.5, 0, -30)
+
+[node name="KenneyTree5" parent="." instance=ExtResource("21")]
+transform = Transform3D(7, 0, -0, 0, 7, 0, 0, 0, 7, -7.5, 0, -46)
+
+[node name="KenneyTree6" parent="." instance=ExtResource("22")]
+transform = Transform3D(7, 0, -0, 0, 7, 0, 0, 0, 7, 7.5, 0, -46)
+
+[node name="KenneyHouseWest1Collider" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2.917, -6)
+
+[node name="Shape" type="CollisionShape3D" parent="KenneyHouseWest1Collider"]
+shape = SubResource("Col_KenneyHouseWest1")
+
+[node name="KenneyHouseWest2Collider" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 3.617, -22)
+
+[node name="Shape" type="CollisionShape3D" parent="KenneyHouseWest2Collider"]
+shape = SubResource("Col_KenneyHouseWest2")
+
+[node name="KenneyHouseWest3Collider" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 3.981, -38)
+
+[node name="Shape" type="CollisionShape3D" parent="KenneyHouseWest3Collider"]
+shape = SubResource("Col_KenneyHouseWest3")
+
+[node name="KenneyHouseWest4Collider" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2.689, -54)
+
+[node name="Shape" type="CollisionShape3D" parent="KenneyHouseWest4Collider"]
+shape = SubResource("Col_KenneyHouseWest4")
+
+[node name="KenneyHouseEast1Collider" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.981, -6)
+
+[node name="Shape" type="CollisionShape3D" parent="KenneyHouseEast1Collider"]
+shape = SubResource("Col_KenneyHouseEast1")
+
+[node name="KenneyHouseEast2Collider" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 4.331, -22)
+
+[node name="Shape" type="CollisionShape3D" parent="KenneyHouseEast2Collider"]
+shape = SubResource("Col_KenneyHouseEast2")
+
+[node name="KenneyHouseEast3Collider" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.981, -38)
+
+[node name="Shape" type="CollisionShape3D" parent="KenneyHouseEast3Collider"]
+shape = SubResource("Col_KenneyHouseEast3")
+
+[node name="KenneyHouseEast4Collider" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2.581, -54)
+
+[node name="Shape" type="CollisionShape3D" parent="KenneyHouseEast4Collider"]
+shape = SubResource("Col_KenneyHouseEast4")
+
+[node name="KenneyIndWest1Collider" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 5.145, -18.01)
+
+[node name="Shape" type="CollisionShape3D" parent="KenneyIndWest1Collider"]
+shape = SubResource("Col_KenneyIndWest1")
+
+[node name="KenneyIndWest2Collider" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 4.375, -40.67)
+
+[node name="Shape" type="CollisionShape3D" parent="KenneyIndWest2Collider"]
+shape = SubResource("Col_KenneyIndWest2")
+
+[node name="KenneyIndEast1Collider" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.06, 5.145, -17.99)
+
+[node name="Shape" type="CollisionShape3D" parent="KenneyIndEast1Collider"]
+shape = SubResource("Col_KenneyIndEast1")
+
+[node name="KenneyIndEast2Collider" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.63, 4.951, -40)
+
+[node name="Shape" type="CollisionShape3D" parent="KenneyIndEast2Collider"]
+shape = SubResource("Col_KenneyIndEast2")
+
+[node name="KenneyTankEastCollider" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.454, -30)
+
+[node name="Shape" type="CollisionShape3D" parent="KenneyTankEastCollider"]
+shape = SubResource("Col_KenneyTankEast")
+
+[node name="KenneyTankWestCollider" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.454, -6)
+
+[node name="Shape" type="CollisionShape3D" parent="KenneyTankWestCollider"]
+shape = SubResource("Col_KenneyTankWest")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 4)
+script = ExtResource("1")
+
+[node name="Model" type="Node3D" parent="Player" instance=ExtResource("25")]
+transform = Transform3D(0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01, 0, 0, 0)
+
+[node name="Hitbox" type="CollisionShape3D" parent="Player"]
+shape = SubResource("PlayerCapsule")
+
+[node name="CameraHolder" type="Node3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraHolder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 4.0)
+current = true
+fov = 60.0
+
+[node name="StateMachine" type="Node" parent="Player"]
+script = ExtResource("2")
+initial_state = NodePath("IdleState")
+
+[node name="IdleState" type="Node" parent="Player/StateMachine"]
+script = ExtResource("3")
+
+[node name="WalkState" type="Node" parent="Player/StateMachine"]
+script = ExtResource("4")
+
+[node name="RunState" type="Node" parent="Player/StateMachine"]
+script = ExtResource("5")
+
+[node name="JumpState" type="Node" parent="Player/StateMachine"]
+script = ExtResource("6")
+
+[node name="InairState" type="Node" parent="Player/StateMachine"]
+script = ExtResource("7")
+
+[node name="FloorCheck" type="RayCast3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+target_position = Vector3(0, -1.5, 0)
+enabled = true
+
+[node name="WallrunFloorCheck" type="RayCast3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+target_position = Vector3(0, -1.5, 0)
+enabled = true
+
+[node name="SlideFloorCheck" type="RayCast3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+target_position = Vector3(0, -1.5, 0)
+enabled = true
+
+[node name="LeftWallCheck" type="RayCast3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+target_position = Vector3(-1.2, 0, 0)
+enabled = true
+
+[node name="RightWallCheck" type="RayCast3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+target_position = Vector3(1.2, 0, 0)
+enabled = true
+
+[node name="CeilingCheck" type="RayCast3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+target_position = Vector3(0, 1.5, 0)
+enabled = true
+
+[node name="DebugHUD" type="CanvasLayer" parent="Player"]
+
+[node name="DebugLabel" type="Label" parent="Player/DebugHUD"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 640.0
+offset_bottom = 48.0
+text = "PC: --"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="OuterRim" type="Node3D" parent="."]
+script = ExtResource("24")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Player/Model"]
