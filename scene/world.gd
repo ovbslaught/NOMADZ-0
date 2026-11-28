@@ -80,7 +80,13 @@ func _ready() -> void:
 	add_child(_civ)
 	_civ_expected = _civ.expected
 	# Mission activation (BUILD IT run): same hook as SceneBase.
-	var hq_state: HQState = HQBus.state
+	# HQBus is an autoload singleton: a direct `HQBus.state` reference
+	# fails --check-only (the checker loads this script standalone, no
+	# autoloads). Resolve it through /root at runtime instead — same
+	# object, same .state, check-clean. (2026-11-28: this was the only
+	# check-only failure in the Nov 28 baseline.)
+	var hq_bus := get_node_or_null("/root/HQBus")
+	var hq_state: HQState = hq_bus.get("state") if hq_bus != null else null
 	if hq_state == null:
 		hq_state = HQState.new()
 	var test_mission := OS.get_environment("NOMADZ_AUTOTEST_MISSION")

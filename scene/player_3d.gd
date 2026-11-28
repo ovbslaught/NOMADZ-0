@@ -1,40 +1,50 @@
 extends CharacterBody3D
-# Sol, third-person, driven by PlayerCharacter's REAL state machine.
+# Sol (FORGE-7), third-person, driven by PlayerCharacter's REAL state machine.
 #
 # WHAT WAS DONE (plainly): the original PlayerCharacter script
 # (addons/PlayerCharacter/StateMachine/player_character_script.gd) was NOT
 # attached. It cannot be: it hard-requires a first-person tree --
 # $Model as a MeshInstance3D, $HUD as a CanvasLayer with ~20 unique-name
 # labels, a mouse-captured CameraObject, and %CeilingCheck-style raycasts.
-# Sol's $Model is a GLB scene instance (Node3D, 57-joint skeleton), not a
+# Sol's $Model is a GLB scene instance (Node3D, 106-joint skeleton), not a
 # MeshInstance3D, and this scene is a third-person follow camera, so the
 # original script's @onready bindings fail on this tree.
 #
 # WHAT DRIVES SOL INSTEAD: this adapter declares every field the addon's
 # state scripts read, and the scene runs the addon's VERBATIM state
-# scripts -- IdleState, WalkState, RunState, JumpState, InairState -- plus
-# its VERBATIM StateMachine script (addons/PlayerCharacter/StateMachine/).
-# No state script was edited. Movement, accel/decel, gravity curves,
-# jump height/time-to-peak, coyote time and jump buffering are the
-# addon's logic; this file only adapts the tree (GLB model, follow
-# camera holder, raycasts) and owns move_and_slide() ordering.
-# Excluded addon states (Crouch/Dash/Slide/Fly/Wallrun) are NOT in the
-# scene: their transitions are no-ops in the state machine (unknown
-# state names are ignored), dash count is 0 and can_wallrun is false,
-# so they can never trigger. The addon's first-person camera script
-# and HUD script are NOT used; a one-line DebugLabel shows state/speed.
+# scripts -- IdleState, WalkState, RunState, JumpState, InairState,
+# FlyState -- plus its VERBATIM StateMachine script
+# (addons/PlayerCharacter/StateMachine/). No state script was edited.
+# Movement, accel/decel, gravity curves, jump height/time-to-peak,
+# coyote time and jump buffering are the addon's logic; this file only
+# adapts the tree (GLB model, follow camera holder, raycasts) and owns
+# move_and_slide() ordering. Excluded addon states (Crouch/Dash/Slide/
+# Wallrun) are NOT in the scene: their transitions are no-ops in the
+# state machine (unknown state names are ignored), dash count is 0, so
+# they can never trigger. can_wallrun is true but WallrunState is not
+# in the scene, so wall_check transitions are ignored the same way.
+# The addon's first-person camera script and HUD script are NOT used;
+# a one-line DebugLabel shows state/speed.
+#
+# FLY VERTICAL (adapter seam, 2026-11-28): the addon FlyState never
+# touches velocity.y — it lerps velocity toward a horizontal-only
+# target, so fly would hover at entry height forever. The climb/sink
+# lives HERE (_fly_vertical, called after the state tick): sol_jump
+# rises, sol_crouch sinks, neither holds altitude. The addon script
+# itself is untouched and still verbatim.
 #
 # TUNING, stated not hidden: walk 5 m/s / run 9 m/s (the previous
 # scene's tuned feel, NOT the addon's 9/12 defaults), walk accel 11 /
 # decel 10 and run accel 10 / decel 9 from the addon, jump height 2.0 m
 # with time-to-peak 0.4 s (jump velocity 10.0) and time-to-fall 0.35 s
-# from the addon. Character is now the predone Mixamo astronaut (see _setup_animation_player):
-# base astronaut.fbx (56 bones, no clips of its own) + Idle/Walk/Run clips
-# merged at runtime from the three Mixamo animation FBXs. No jump clip
-# exists in that set, so JumpState/InairState reuse Walk (stated plainly).
-# Cooper (cooper_1_vgg5.glb, static, no skin) was NOT forced over this rig:
-# it is one rigid mesh with no limb nodes to skin to bones — parenting it
-# whole would be a statue sliding over the animated skeleton.
+# from the addon. Character is Sol FORGE-7 (assets/sketchfab/
+# sol_x_forge7_v2.glb, 106 bones, native idle + run_fwd clips — see
+# _setup_animation_player). No walk clip ships, so Walk reuses run_fwd
+# (stated plainly); no jump clip exists, so JumpState/InairState reuse
+# run_fwd too. The old Cooper model (cooper_1_vgg5.glb, static, no
+# skeleton, no clips) was the Player/Model until 2026-11-28 and is out:
+# it slid around as a rigid statue. The Mixamo astronaut merge is kept
+# ONLY for models with no native clips (see _setup_animation_player).
 
 # --- Uridium Flip (2026-11-20): gravity inversion + corruption throttle ---
 # Implemented in this adapter ONLY. The addon's state scripts are verbatim
@@ -51,9 +61,14 @@ var _base_jump_velocity: float = 10.0  # set in _ready from the computed jump_ve
 # --- Model fit (rig scale) ---
 # The scene declares its rig's base scale; the adapter scales the model
 # to it in _ready. Default is the astronaut fit (Nov 3 stocky correction).
-# A scene with the Sol Copebuster GLB sets model_base_scale 0.6 (the GLB
-# is ~1.94 m tall at scale 1.0, feet at local y -1.0; 0.6 puts feet at the
-# capsule bottom -0.6 and the rig ~1.17 m tall).
+# A scene with the Sol FORGE-7 GLB sets model_base_scale 0.6. Measured
+# by probe 2026-11-28 (Godot import): the GLB is ~1.83 m tall at scale
+# 1.0 with feet at local y 0 (mesh AABB y 0..1.83, toe bones y 0.02),
+# so at 0.6 the rig is ~1.10 m tall and the Model node offset -0.6 puts
+# the feet exactly at the capsule bottom (-0.6 once the addon tweens
+# the hitbox to base_hitbox_height 1.2). The old header claim (1.94 m,
+# feet at -1.0) was wrong — it read the raw FBX-space numbers, not the
+# Godot import.
 @export var model_base_scale: Vector3 = Vector3(0.0115, 0.0092, 0.0115)
 var _base_model_scale_y: float = 0.0092  # set in _ready from model_base_scale
 
@@ -147,6 +162,13 @@ var jump_height: float = 2.0
 var jump_time_to_peak: float = 0.4
 var jump_time_to_fall: float = 0.35
 var jump_velocity: float = 10.0
+# Fly (addon "Fly variables" group values, verbatim from
+# player_character_script.gd): FlyState reads these on enter().
+var fly_speed: float = 20.0
+var fly_accel: float = 15.0
+var fly_deccel: float = 15.0
+var fly_boost_multiplier: float = 3.0
+var fly_boost_on: bool = false
 var jump_cooldown: float = -1.0
 var jump_cooldown_ref: float = 0.25
 var nb_jumps_in_air_allowed: int = 1
@@ -200,6 +222,7 @@ var shoot_action: StringName = "sol_shoot"
 var flip_action: StringName = "sol_flip"
 
 @onready var cam_holder: Node3D = $CameraHolder
+@onready var cam: Camera3D = $CameraHolder/Camera3D
 @onready var model: Node3D = $Model
 @onready var hitbox: CollisionShape3D = $Hitbox
 @onready var state_machine: Node = $StateMachine
@@ -227,11 +250,27 @@ var _was_air := false
 var _jump_done_cycle := false
 var _prev_phase := 0.0
 var _jump_held := false
+# Autotest fly phase (2026-11-28): one fly on/off cycle per 12 s loop.
+var _fly_on_done := false
+var _fly_off_done := false
+var _fly_held := false
+# Autotest proof (2026-11-28): which states the run actually visited.
+var _proof_frame := 0
+var _saw_walk := false
+var _saw_run := false
+var _saw_jump := false
+var _saw_fly := false
 var anim_player: AnimationPlayer = null
 var anim_clips: Array = []
 var anim_playing: String = ""
 var anim_seen_walk := false
 var anim_seen_run := false
+# Clip names the _process driver plays per state. Defaults are the
+# Mixamo-merged names; _setup_animation_player retargets them when the
+# model ships native clips (Sol: idle / run_fwd).
+var anim_idle_clip: String = "Idle"
+var anim_walk_clip: String = "Walk"
+var anim_run_clip: String = "Run"
 
 
 func _ready() -> void:
@@ -309,12 +348,8 @@ func _ready() -> void:
 
 
 func _setup_animation_player() -> void:
-	# Merge the three predone Mixamo clips onto the base astronaut rig.
-	# Each animation FBX ships ONE clip, all named "Take 001", on a 38-bone
-	# subset skeleton; the base rig has 56 bones with the same names for
-	# every animated bone. Keep only tracks that name a bone that exists
-	# in the base skeleton (drop prop tracks like _stuff_crate_01 and
-	# BoneAttachment finger-tip paths, which the base rig does not have).
+	# Animation clips: NATIVE clips first, Mixamo merge only as a
+	# fallback for the astronaut FBX rig (which has no clips of its own).
 	var ap := _find_anim(model)
 	if ap == null:
 		print("NOMADZ_3D_CHECK animation_player missing under Model")
@@ -323,6 +358,32 @@ func _setup_animation_player() -> void:
 	var skel := _find_skeleton(model)
 	if skel == null:
 		return
+	# NATIVE CLIPS FIRST (2026-11-28): if the model ships its own clips
+	# (Sol FORGE-7: idle + run_fwd on DEF-* bones), use them directly
+	# and SKIP the Mixamo merge below. The merge only fits the astronaut
+	# FBX rig: Mixamo tracks name bones `Hips`, `Spine`, ... and the
+	# merge keeps only tracks whose bone exists in this skeleton — Sol
+	# has DEF-* bones and no `Hips`, so every Mixamo track would be
+	# stripped and the merge would leave EMPTY Idle/Walk/Run clips
+	# hiding the native ones (verified by probe 2026-11-28: Mixamo
+	# track0 = Skeleton3D:Hips; Sol bones = DEF-spine_06, ...).
+	if ap.has_animation("idle") or ap.has_animation("run_fwd"):
+		anim_idle_clip = "idle"
+		anim_walk_clip = "run_fwd" # no walk clip ships; run_fwd is the only locomotion clip
+		anim_run_clip = "run_fwd"
+		anim_clips = ap.get_animation_list()
+		if ap.has_animation(anim_idle_clip):
+			ap.play(anim_idle_clip)
+			anim_playing = anim_idle_clip
+		print("NOMADZ_3D_CHECK native_clips idle/run_fwd walk=run_fwd")
+		return
+	# Fallback: merge the three predone Mixamo clips onto the base
+	# astronaut rig. Each animation FBX ships ONE clip, all named
+	# "Take 001", on a 38-bone subset skeleton; the base rig has 56
+	# bones with the same names for every animated bone. Keep only
+	# tracks that name a bone that exists in the base skeleton (drop
+	# prop tracks like _stuff_crate_01 and BoneAttachment finger-tip
+	# paths, which the base rig does not have).
 	if not ap.has_animation_library(""):
 		ap.add_animation_library("", AnimationLibrary.new())
 	var lib := ap.get_animation_library("")
@@ -428,8 +489,12 @@ func _key(code: Key) -> InputEventKey:
 
 
 func _add_action(name: String, primary: InputEvent, fallback: InputEvent) -> void:
-	if not InputMap.has_action(name):
-		InputMap.add_action(name)
+	# Project config is the source of truth: register only if missing,
+	# so a second body (or a second _ready) never stacks duplicate
+	# events on an action the [input] section already defines.
+	if InputMap.has_action(name):
+		return
+	InputMap.add_action(name)
 	InputMap.action_add_event(name, primary)
 	InputMap.action_add_event(name, fallback)
 
@@ -636,6 +701,28 @@ func dismount_vehicle(reason: String = "manual") -> bool:
 	return true
 
 
+func _fly_vertical(delta: float) -> void:
+	# Fly vertical (adapter seam, 2026-11-28): the addon FlyState lerps
+	# velocity toward a horizontal-only target and never touches
+	# velocity.y, so without this fly hovers at entry height forever.
+	# Called AFTER the state tick, BEFORE move_and_slide(), so the
+	# value set here survives to the slide. sol_jump rises, sol_crouch
+	# sinks, neither holds altitude (target 0 eases back to hover).
+	var up := Input.is_action_pressed(jump_action)
+	var down := Input.is_action_pressed(crouch_action)
+	# While climbing/sinking, set the speed outright: FlyState.move()
+	# lerps the whole velocity vector toward a horizontal target every
+	# tick (including velocity.y toward 0), so easing here would fight
+	# that lerp and cap the climb at ~half rate. On release, ease back
+	# to 0 for a smooth return to hover.
+	if up and not down:
+		velocity.y = fly_speed * 0.5
+	elif down and not up:
+		velocity.y = -fly_speed * 0.5
+	else:
+		velocity.y = lerpf(velocity.y, 0.0, clampf(fly_accel * delta, 0.0, 1.0))
+
+
 func _vehicle_drive(delta: float) -> void:
 	# Owns velocity outright while riding (state machine not ticked).
 	# Gravity still applies off the ground, so the ride follows the
@@ -778,28 +865,28 @@ func _process(delta: float) -> void:
 	if mm:
 		var roll_target := PI if uridium_inverted else 0.0
 		mm.rotation.z = lerp_angle(mm.rotation.z, roll_target, delta * 4.0)
-	# Drive the merged clips from the addon's state (no jump clip exists).
+	# Drive the clips from the addon's state (no jump clip exists).
 	if anim_player:
-		var want := "Idle"
+		var want := anim_idle_clip
 		var st := str(state_machine.get("curr_state_name")) if state_machine else ""
 		# NOTE: curr_state_name is the addon's state_name ("Walk"), NOT the
 		# node name ("WalkState") — transitions use node names, state_name
 		# is what the machine reports. Checking "WalkState" here silently
 		# never matched, which is why clips stayed on Idle.
 		if st == "Walk":
-			want = "Walk"
+			want = anim_walk_clip
 		elif st == "Run":
-			want = "Run"
+			want = anim_run_clip
 		elif st == "Jump" or st == "Inair":
-			want = "Walk"
+			want = anim_walk_clip
 		if anim_player.has_animation(want) and anim_player.current_animation != want:
 			# 0.25 s crossfade: no hard animation pops on state change
 			# or on swap (Nov 3 no-jank correction).
 			anim_player.play(want, 0.25)
 		anim_playing = anim_player.current_animation
-		if anim_playing == "Walk":
+		if anim_playing == anim_walk_clip:
 			anim_seen_walk = true
-		elif anim_playing == "Run":
+		elif anim_playing == anim_run_clip:
 			anim_seen_run = true
 	var label := get_node_or_null("DebugHUD/DebugLabel") as Label
 	if label and state_machine:
@@ -871,6 +958,10 @@ func _physics_process(delta: float) -> void:
 		# Drive the addon's state machine FIRST, then slide with its velocity.
 		if state_machine:
 			state_machine._physics_process(delta)
+		# Fly vertical AFTER the state tick (see _fly_vertical): the
+		# addon FlyState never sets velocity.y.
+		if state_machine and str(state_machine.get("curr_state_name")) == "Fly":
+			_fly_vertical(delta)
 	last_frame_position = global_position
 	last_frame_velocity = velocity
 	was_on_floor = is_on_floor()
@@ -886,6 +977,27 @@ func _physics_process(delta: float) -> void:
 	if global_position.y > _max_height:
 		_max_height = global_position.y
 	_moved = max(_moved, global_position.distance_to(_start_pos))
+	# Autotest proof (2026-11-28): one line per second while the
+	# scripted run drives the body — state visited, distance from
+	# spawn, peak height. Read it back from the headless log; a run
+	# with no input (plain --quit-after) prints nothing here.
+	if autotest:
+		_proof_frame += 1
+		var st_now := str(state_machine.get("curr_state_name")) if state_machine else ""
+		if st_now == "Walk":
+			_saw_walk = true
+		elif st_now == "Run":
+			_saw_run = true
+		elif st_now == "Jump":
+			_saw_jump = true
+		elif st_now == "Fly":
+			_saw_fly = true
+		if _proof_frame % 60 == 0:
+			print("SKETCHPAD_PROOF t=", snapped(_t, 0.1), " pos=", global_position,
+				" state=", st_now, " speed=", snapped(velocity.length(), 0.1),
+				" moved=", snapped(_moved, 0.1), " max_h=", snapped(_max_height, 0.1),
+				" walk=", _saw_walk, " run=", _saw_run, " jump=", _saw_jump,
+				" fly=", _saw_fly, " clip=", anim_playing)
 	if Input.is_action_just_pressed("sol_shoot"):
 		_shoot_voxel()
 
@@ -958,11 +1070,14 @@ func _ai_fake_input(delta: float) -> void:
 func _autotest_input() -> void:
 	# Scripted street run: back and forth along the Kenney street
 	# corridor (Z axis, between the house rows), jump once per cycle,
-	# run in the late phase. Uses real Input actions so the addon's
-	# states read them exactly as a controller would.
+	# run in the late phase, fly once per cycle (on at 9.0, climb on
+	# held sol_jump 9.6-10.0, off at 11.0). Uses real Input actions so
+	# the addon's states read them exactly as a controller would.
 	var phase := fmod(_t, 12.0)
 	if phase < _prev_phase:
 		_jump_done_cycle = false
+		_fly_on_done = false
+		_fly_off_done = false
 	_prev_phase = phase
 	var s := sin(_t * 0.4)
 	if s >= 0.0:
@@ -979,6 +1094,23 @@ func _autotest_input() -> void:
 		Input.action_press("sol_jump", 1.0)
 		_jump_held = true
 		_jump_done_cycle = true
-	elif _jump_held:
+	elif _jump_held and not (phase > 9.6 and phase < 10.0):
 		Input.action_release("sol_jump")
 		_jump_held = false
+	# Fly on at 9.0 (RunState -> FlyState on sol_fly), climb while
+	# sol_jump is held 9.6-10.0 (see _fly_vertical), off at 11.0
+	# (FlyState -> InairState, then land). Edge-triggered like jump.
+	if phase > 9.0 and phase < 9.2 and not _fly_on_done:
+		Input.action_press("sol_fly", 1.0)
+		_fly_held = true
+		_fly_on_done = true
+	elif phase > 11.0 and phase < 11.2 and not _fly_off_done:
+		Input.action_press("sol_fly", 1.0)
+		_fly_held = true
+		_fly_off_done = true
+	elif _fly_held:
+		Input.action_release("sol_fly")
+		_fly_held = false
+	if phase > 9.6 and phase < 10.0:
+		Input.action_press("sol_jump", 1.0)
+		_jump_held = true
