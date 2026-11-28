@@ -417,7 +417,7 @@ func _autotest_checks() -> void:
 			" idx=", mi, " ok=", mission_ok)
 	# Round-trip: read the state AND the controls back.
 	var rt_ok := _roster.size() == 16 and _op_select.item_count == 16 \
-		and _scene_select.item_count == 11 and panels_ok \
+		and _scene_select.item_count == 13 and panels_ok \
 		and state.operative_name == "Sol" and state.operative_index == 3 \
 		and state.loadout_arm_cannon and state.loadout_proton_blade and state.loadout_hoverboard \
 		and state.sky_color.is_equal_approx(Color(0.1, 0.2, 0.3)) \

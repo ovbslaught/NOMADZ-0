@@ -19,6 +19,8 @@ const SCENES: Array = [
 	{"id": "arcade_island", "name": "Arcade Island", "scene": "res://scene/arcade_island_3d.tscn", "built": true},
 	{"id": "ancient_civilization", "name": "Ancient Civilization", "scene": "res://scene/ancient_civilization_3d.tscn", "built": true},
 	{"id": "ocean_view", "name": "Ocean View — Greybox", "scene": "res://scene/ocean_view_greybox.tscn", "built": true},
+	{"id": "naval_station", "name": "Naval Station — Greybox", "scene": "res://scene/naval_station_greybox.tscn", "built": true},
+	{"id": "bayview", "name": "Bayview — Greybox", "scene": "res://scene/bayview_greybox.tscn", "built": true},
 ]
 # Registration pattern for the next scenes (low orbit, deep space,
 # cyber jungle, history timelines, ...): one line here — id, name,
