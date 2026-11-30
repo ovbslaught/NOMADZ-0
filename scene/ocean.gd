@@ -17,7 +17,7 @@ extends Node3D
 # back to it after the first tag-off so the swim + boat phases run
 # on the Player body.
 # BOAT (build-queue 5b, 2026-11-22): the sailboat is boardable — deck
-# + hull colliders, E (sol_shoot) boards/disembarks within 2.5 m,
+# + hull colliders, R (sol_interact) boards/disembarks within 2.5 m,
 # forward sails it (~2.5 m/s), left/right turns it, clamped to the
 # water (z > SHORE_Z) and the 120x120 scene bounds; the rider is
 # carried on the deck and swim mode is off while aboard.
@@ -95,7 +95,10 @@ const BOARD_RANGE := 2.5
 var can_board := false
 var boat_boarded := false
 var _boarded_body: Node3D = null
-var _prev_shoot := false
+var _prev_interact := false
+# Regression (2026-11-30): the old board key E (sol_shoot) must NOT
+# board anymore — it fires the arm cannon. Set in boat stage 0.
+var _shoot_no_board_ok := false
 var _boat_started := false
 var _boat_t0 := 0.0
 var _boat_stage := 0
@@ -529,20 +532,21 @@ func _update_can_board() -> void:
 	if want != can_board:
 		can_board = want
 		if want:
-			print("OCEAN_CHECK can_board=true — press E (sol_shoot) to board")
+			print("OCEAN_CHECK can_board=true — press R (sol_interact) to board")
 
 
 func _handle_board_input() -> void:
-	# Edge-detect E (sol_shoot), same press pattern TagOffSwap uses
+	# Edge-detect R (sol_interact), same press pattern TagOffSwap uses
 	# for tag_off: a real key/button and Input.action_press (autotest)
 	# both land here. Runs in _process so it works in real play too.
-	var down := Input.is_action_pressed("sol_shoot")
-	if down and not _prev_shoot:
+	# (2026-11-30: was sol_shoot — boarding fired the arm cannon.)
+	var down := Input.is_action_pressed("sol_interact")
+	if down and not _prev_interact:
 		if boat_boarded:
 			try_disembark()
 		elif can_board:
 			try_board()
-	_prev_shoot = down
+	_prev_interact = down
 
 
 func _deck_origin_y(body: Node) -> float:
@@ -808,15 +812,17 @@ func _process(delta: float) -> void:
 					" exited_walk=", _swim_exited, " swim_ok=", _swim_ok)
 	# Boat phase (build-queue 5b; Player body since 5c): after the swim phase, teleport the
 	# controlled body (the Player body, after the swap-back) into the water beside the boat, verify can_board,
-	# board with E (sol_shoot), sail forward + turn, verify the body
-	# rode along with the boat, disembark with E again, verify swim
+	# board with R (sol_interact), sail forward + turn, verify the body
+	# rode along with the boat, disembark with R again, verify swim
 	# mode beside the boat and the boat stayed put. Stages (el3 is
 	# seconds since the boat phase started):
 	# 0: hold the body in boarding range (scripted swim drift would
-	#    otherwise carry it away before the E press lands);
-	# 1: press E until boarded (fail out at 2.0 s);
+	#    otherwise carry it away before the R press lands) while
+	#    holding the OLD board key E (sol_shoot): if boarding still
+	#    listened to it, the boat would board here and the run FAILS;
+	# 1: press R until boarded (fail out at 2.0 s);
 	# 2: sail forward, then forward + right, then measure the ride;
-	# 3: press E to disembark (fail out at 5.0 s);
+	# 3: press R to disembark (fail out at 5.0 s);
 	# 4: 0.5 s later, verify swim mode + beside the boat + boat parked.
 	if _swim_done and not _boat_started:
 		_boat_started = true
@@ -827,17 +833,23 @@ func _process(delta: float) -> void:
 		var el3 := _t - _boat_t0
 		if c3 != null:
 			if _boat_stage == 0:
-				Input.action_release("sol_shoot")
+				Input.action_press("sol_shoot")
 				c3.global_position = Vector3(_boat.global_position.x, 0.05,
 					_boat.global_position.z - 2.0)
 				if el3 >= 0.6:
+					# Old board key held the whole stage: boarding
+					# must NOT have happened on it.
+					_shoot_no_board_ok = not boat_boarded
+					Input.action_release("sol_shoot")
+					print("OCEAN_CHECK shoot_no_board=", _shoot_no_board_ok,
+						" boarded=", boat_boarded)
 					_boat_stage = 1
 					print("OCEAN_CHECK boat can_board=", can_board,
 						" body_pos=", c3.global_position)
 			elif _boat_stage == 1:
-				Input.action_press("sol_shoot")
+				Input.action_press("sol_interact")
 				if boat_boarded:
-					Input.action_release("sol_shoot")
+					Input.action_release("sol_interact")
 					_boat_boarded_ok = true
 					_boat_start = _boat.global_position
 					_body_ride_start = c3.global_position
@@ -851,7 +863,7 @@ func _process(delta: float) -> void:
 					_boat_done = true
 					_boat_ok = false
 			elif _boat_stage == 2:
-				Input.action_release("sol_shoot")
+				Input.action_release("sol_interact")
 				Input.action_press("sol_forward", 1.0)
 				if el3 >= 2.6:
 					Input.action_press("sol_right", 1.0)
@@ -877,9 +889,9 @@ func _process(delta: float) -> void:
 				Input.action_release("sol_forward")
 				Input.action_release("sol_right")
 				if el3 >= 4.0:
-					Input.action_press("sol_shoot")
+					Input.action_press("sol_interact")
 				if not boat_boarded and el3 >= 4.0:
-					Input.action_release("sol_shoot")
+					Input.action_release("sol_interact")
 					_boat_parked = _boat.global_position
 					_boat_disembark_t = _t
 					_boat_stage = 4
@@ -890,7 +902,7 @@ func _process(delta: float) -> void:
 					_boat_done = true
 					_boat_ok = false
 			elif _boat_stage == 4:
-				Input.action_release("sol_shoot")
+				Input.action_release("sol_interact")
 				if _t - _boat_disembark_t >= 0.5:
 					var swimming_again := bool(c3.get("swimming"))
 					var beside := Vector2(c3.global_position.x - _boat.global_position.x,
@@ -898,7 +910,8 @@ func _process(delta: float) -> void:
 					var boat_stayed := Vector2(_boat.global_position.x - _boat_parked.x,
 						_boat.global_position.z - _boat_parked.z).length() < 0.1
 					_boat_ok = _boat_boarded_ok and _boat_ride_ok and swimming_again \
-						and beside > 0.5 and beside < 4.5 and boat_stayed
+						and beside > 0.5 and beside < 4.5 and boat_stayed \
+						and _shoot_no_board_ok
 					print("OCEAN_CHECK boat disembark swim=", swimming_again,
 						" beside_dist=", snapped(beside, 0.1),
 						" boat_stayed=", boat_stayed, " boat_ok=", _boat_ok)

@@ -65,6 +65,10 @@ func _ensure_movement_actions() -> void:
 	_add_action("sol_dash", _joy_button(2), _key(KEY_X))
 	_add_action("sol_fly", _joy_button(3), _key(KEY_F))
 	_add_action("sol_shoot", _joy_button(7), _key(KEY_E))
+	# Dedicated interact (build-queue 5b hole 2, 2026-11-30): see
+	# player_3d.gd — E (sol_shoot) boarded the boat AND fired the
+	# arm cannon. Interact is R / left-stick click (button 10).
+	_add_action("sol_interact", _joy_button(10), _key(KEY_R))
 
 
 func _joy_axis(axis: int, v: float) -> InputEventJoypadMotion:
