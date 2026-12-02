@@ -1,14 +1,22 @@
-[gd_scene load_steps=3 format=3 uid="uid://nomadzs_main"]
+[gd_scene load_steps=7 format=3 uid="uid://nomadzs_main"]
 
 [ext_resource type="Script" path="res://src/Player.gd" id="1_player"]
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_color = Color(0.2, 0.35, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_player"]
+albedo_color = Color(0.15, 0.4, 0.7, 1)
+
 [sub_resource type="BoxMesh" id="BoxMesh_ground"]
 size = Vector3(40, 0.2, 40)
+material = SubResource("StandardMaterial3D_ground")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
 size = Vector3(40, 0.2, 40)
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
+material = SubResource("StandardMaterial3D_player")
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 
