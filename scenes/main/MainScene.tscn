@@ -1,6 +1,22 @@
-[gd_scene load_steps=7 format=3 uid="uid://nomadzs_main"]
+[gd_scene load_steps=9 format=3 uid="uid://nomadzs_main"]
 
 [ext_resource type="Script" path="res://src/Player.gd" id="1_player"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.15, 0.25, 0.45, 1)
+sky_horizon_color = Color(0.55, 0.45, 0.35, 1)
+ground_bottom_color = Color(0.12, 0.18, 0.1, 1)
+ground_horizon_color = Color(0.35, 0.4, 0.3, 1)
+
+[sub_resource type="Sky" id="Sky_env"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+sky = SubResource("Sky_env")
+ambient_light_source = 2
+ambient_light_color = Color(0.4, 0.45, 0.5, 1)
+ambient_light_energy = 0.8
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
 albedo_color = Color(0.2, 0.35, 0.2, 1)
@@ -22,9 +38,13 @@ material = SubResource("StandardMaterial3D_player")
 
 [node name="MainScene" type="Node3D"]
 
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 15, 0)
 shadow_enabled = true
+light_energy = 1.2
 
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 6, 12)
