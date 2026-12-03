@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://nomadzs_main"]
+[gd_scene load_steps=10 format=3 uid="uid://nomadzs_main"]
 
 [ext_resource type="Script" path="res://src/Player.gd" id="1_player"]
 
@@ -32,9 +32,13 @@ material = SubResource("StandardMaterial3D_ground")
 size = Vector3(40, 0.2, 40)
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
+radius = 0.5
+height = 1.8
 material = SubResource("StandardMaterial3D_player")
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.5
+height = 1.8
 
 [node name="MainScene" type="Node3D"]
 
