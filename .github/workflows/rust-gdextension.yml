@@ -1,0 +1,42 @@
+name: Rust GDExtension Build
+
+on:
+  push:
+    branches: [Cosmic-key]
+    paths:
+      - '.rust/**'
+      - '.github/workflows/rust-gdextension.yml'
+  workflow_dispatch:
+
+jobs:
+  build-linux-so:
+    runs-on: ubuntu-latest
+    name: Build librust_gdextension.so
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            .rust/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('.rust/Cargo.lock') }}
+
+      - name: Build cdylib
+        working-directory: .rust
+        run: |
+          cargo build --release
+          mkdir -p ../bin
+          cp target/release/librust_gdextension.so ../bin/
+
+      - name: Upload .so artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-gdextension-linux
+          path: bin/librust_gdextension.so
+          if-no-files-found: error
