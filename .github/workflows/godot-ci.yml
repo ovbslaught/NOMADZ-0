@@ -28,7 +28,7 @@ jobs:
       - name: Count GDScript files
         run: |
           echo "GDScript file count: $(find . -name '*.gd' | wc -l)"
-          find . -name '*.gd' -exec echo "Found: {}" ;
+          find . -name '*.gd' -exec echo "Found: {}" \;
 
   validate-python:
     runs-on: ubuntu-latest
