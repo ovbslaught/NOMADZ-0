@@ -166,7 +166,7 @@ func _first_approach_time() -> float:
 
 func _marker_text() -> String:
 	return "ARCADE ISLAND — 10 CIV AGENTS, 6 CABINETS\nNo win condition. Watch what they learn. First encounter: " \
-		+ _encounter_name + "\nWalk up to meet them, then tag off (G / button 4)"
+		+ _encounter_name + "\nWalk up to meet them, then tag off (G / right-stick click)"
 
 
 func _structure_checks() -> bool:

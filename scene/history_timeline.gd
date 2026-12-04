@@ -78,7 +78,7 @@ func _spawn_positions() -> Array:
 
 func _marker_text() -> String:
 	return "HISTORY — TIMELINE CORRIDOR\nThree era gates. First encounter: " \
-		+ _encounter_name + "\nWalk up to meet them, then tag off (G / button 4)"
+		+ _encounter_name + "\nWalk up to meet them, then tag off (G / right-stick click)"
 
 
 func _structure_checks() -> bool:

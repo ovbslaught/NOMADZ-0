@@ -316,7 +316,7 @@ func _sim_tick() -> void:
 
 func _marker_text() -> String:
 	return "ANCIENT CIVILIZATION — 24 VILLAGERS, 3 VILLAGES\nNo win condition. Watch the trajectory bend. First encounter: " \
-		+ _encounter_name + "\nWalk up to meet them, then tag off (G / button 4)"
+		+ _encounter_name + "\nWalk up to meet them, then tag off (G / right-stick click)"
 
 
 func _structure_checks() -> bool:

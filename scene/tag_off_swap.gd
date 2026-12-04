@@ -3,7 +3,8 @@ class_name TagOffSwap
 # TAG-OFF SWAP (Brett 2026-11-07): no more instant character swap.
 # To take control of another operative you must travel to wherever
 # that operative currently is and tag off with them: get within
-# TAG_RANGE and press the tag_off action (joypad button 4 / G key).
+# TAG_RANGE and press the tag_off action (joypad button 11 /
+# right-stick click / G key).
 # The old instant swap (joypad button 8 / Tab) is GONE — no code path
 # in the canon project registers or reads that action anymore.
 #
@@ -110,13 +111,17 @@ func _process(_delta: float) -> void:
 
 
 func _register_tag_off_action() -> void:
-	# Tag-off interact: joypad button 4, keyboard G. Button 4 and G
-	# are free: jump/crouch/slide/dash/fly/run/shoot use buttons
-	# 0/1/2/3/5/7, hq_return uses button 9, swap used 8 (removed).
+	# Tag-off interact: joypad button 11 (right-stick click), keyboard
+	# G. FIX 2026-12-04 (build-queue 5b NEW HOLE, 2026-11-30): button 4
+	# was double-bound — sol_flip (player_3d.gd / project.godot) AND
+	# tag_off both read it, so one press flipped gravity AND tried a
+	# tag-off. Flip keeps button 4; tag-off moves to 11, the one
+	# stick-click still free (10 = sol_interact, 9 = return-to-HQ,
+	# 0/1/2/3/5/6/7/8 = jump/crouch/dash/fly/run/hoverboard/shoot/bike).
 	if not InputMap.has_action("tag_off"):
 		InputMap.add_action("tag_off")
 	var btn := InputEventJoypadButton.new()
-	btn.button_index = 4
+	btn.button_index = 11
 	InputMap.action_add_event("tag_off", btn)
 	var key := InputEventKey.new()
 	key.keycode = KEY_G

@@ -117,7 +117,7 @@ func _scene_tick(_delta: float) -> void:
 
 func _marker_text() -> String:
 	return "LOW ORBIT — STATION RING\nThe planet hangs below. First encounter: " \
-		+ _encounter_name + "\nWalk up to meet them, then tag off (G / button 4)"
+		+ _encounter_name + "\nWalk up to meet them, then tag off (G / right-stick click)"
 
 
 func _structure_checks() -> bool:

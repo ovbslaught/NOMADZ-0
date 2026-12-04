@@ -338,7 +338,7 @@ func _build_palms() -> void:
 func _build_marker() -> void:
 	var label := Label3D.new()
 	label.name = "OceanMarker"
-	label.text = "OCEAN — SHORELINE\nFirst encounter: " + _encounter_name + "\nWalk up to meet them, then tag off (G / button 4)\nBoat: swim close and press E to board, E again to get off"
+	label.text = "OCEAN — SHORELINE\nFirst encounter: " + _encounter_name + "\nWalk up to meet them, then tag off (G / right-stick click)\nBoat: swim close and press E to board, E again to get off"
 	label.position = Vector3(0, 4, -6)
 	add_child(label)
 	var layer := CanvasLayer.new()

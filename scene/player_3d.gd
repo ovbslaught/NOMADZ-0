@@ -460,11 +460,12 @@ func _add_input_actions() -> void:
 	# (sol_shoot) used to board the boat AND fire the arm cannon,
 	# so boarding fired a voxel shot. Interact is R / left-stick
 	# click (button 10): every face/shoulder/trigger button is
-	# taken (0 jump, 1 crouch, 2 dash, 3 fly, 4 flip/tag-off,
-	# 5 run, 6 hoverboard, 7 shoot, 8 bicycle, 9 return-to-HQ).
+	# taken (0 jump, 1 crouch, 2 dash, 3 fly, 4 flip,
+	# 5 run, 6 hoverboard, 7 shoot, 8 bicycle, 9 return-to-HQ,
+	# 11 tag-off).
 	_add_action("sol_interact", _joy_button(10), _key(KEY_R))
-	# Uridium Flip: joy button 4 (buttons 0/1/2/3/5/7 taken; 8 = tag-off
-	# swap, 9 = return-to-HQ) + U key.
+	# Uridium Flip: joy button 4 + U key. Button 4 is flip ONLY since
+	# 2026-12-04: tag-off moved to button 11 (it double-bound here).
 	_add_action("sol_flip", _joy_button(4), _key(KEY_U))
 	# Traversal vehicles (build-queue 8): Q / joy button 6 = hoverboard,
 	# B / joy button 8 = bicycle. Buttons 6 and 8 are free (tag-off

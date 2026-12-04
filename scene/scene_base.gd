@@ -58,7 +58,7 @@ func _spawn_positions() -> Array:
 
 func _marker_text() -> String:
 	return _scene_tag() + "\nFirst encounter: " + _encounter_name \
-		+ "\nWalk up to meet them, then tag off (G / button 4)"
+		+ "\nWalk up to meet them, then tag off (G / right-stick click)"
 
 
 func _ready() -> void:
