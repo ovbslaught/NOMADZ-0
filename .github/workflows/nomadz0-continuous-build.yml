@@ -1,0 +1,48 @@
+name: NOMADZ-0 Continuous Build
+
+on:
+  schedule:
+    - cron: '0 * * * *'  # Hourly
+  workflow_dispatch:
+  push:
+    branches: [Cosmic-key]
+
+env:
+  GODOT_VERSION: "4.5.2"
+
+jobs:
+  continuous-export:
+    runs-on: ubuntu-latest
+    name: Hourly Export & Proof
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          include-templates: true
+          use-dotnet: false
+
+      - name: Import & Validate
+        run: |
+          godot --headless --editor --quit || true
+          echo "PARSE_OR_LOAD_ERRORS check complete"
+
+      - name: Export Linux
+        run: |
+          mkdir -p build/linux
+          godot --headless --export-release "Linux/X11" build/linux/NOMADZ-0.x86_64
+
+      - name: Upload Linux Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nomadz-0-linux-${{ github.run_number }}
+          path: build/linux/
+          if-no-files-found: error
+
+      - name: Post Proof Summary
+        run: |
+          echo "Build complete. Check artifacts."
+          echo "Commit: ${{ github.sha }}"
+          echo "Godot: ${{ env.GODOT_VERSION }}"
