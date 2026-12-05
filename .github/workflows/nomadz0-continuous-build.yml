@@ -32,14 +32,14 @@ jobs:
       - name: Export Linux
         run: |
           mkdir -p build/linux
-          godot --headless --export-release "Linux/X11" build/linux/NOMADZ-0.x86_64 || echo "Export attempted"
+          godot --headless --export-release "Linux/X11" build/linux/NOMADZ-0.x86_64
 
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
         with:
           name: nomadz-0-linux-${{ github.run_number }}
           path: build/linux/
-          if-no-files-found: warn
+          if-no-files-found: error
 
       - name: Post Proof Summary
         run: |
