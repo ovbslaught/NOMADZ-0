@@ -41,6 +41,8 @@ jobs:
             -alias androiddebugkey -keyalg RSA -keysize 2048 \
             -validity 10000 -storepass android -keypass android \
             -dname "CN=Android Debug,O=Android,C=US"
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/
 
       - name: Import project
         run: |
@@ -50,11 +52,11 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build/android
-          godot --headless --export-debug "Android" build/android/${{ env.EXPORT_NAME }}.apk || echo "Export attempted"
+          godot --headless --export-debug "Android" build/android/${{ env.EXPORT_NAME }}.apk
 
       - name: Upload Android artifact
         uses: actions/upload-artifact@v4
         with:
           name: nomadz-0-android
           path: build/android/
-          if-no-files-found: warn
+          if-no-files-found: error
