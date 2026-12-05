@@ -74,11 +74,11 @@ jobs:
       - name: Export Linux build
         run: |
           mkdir -p build/linux
-          godot --headless --export-release "Linux/X11" build/linux/${{ env.EXPORT_NAME }}.x86_64 || echo "Export attempted"
+          godot --headless --export-release "Linux/X11" build/linux/${{ env.EXPORT_NAME }}.x86_64
 
       - name: Upload Linux artifact
         uses: actions/upload-artifact@v4
         with:
           name: nomadz-0-linux
           path: build/linux/
-          if-no-files-found: warn
+          if-no-files-found: error
