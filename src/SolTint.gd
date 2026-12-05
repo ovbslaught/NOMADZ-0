@@ -1,0 +1,32 @@
+extends MeshInstance3D
+
+var sol_render: Node
+var use_extension: bool = false
+
+func _ready() -> void:
+	# Prefer Rust SolRender GDExtension if loaded
+	if ClassDB.class_exists("SolRender"):
+		sol_render = ClassDB.instantiate("SolRender")
+		if sol_render:
+			add_child(sol_render)
+			use_extension = true
+			print("SolTint: SolRender extension active")
+	else:
+		print("SolTint: SolRender unavailable, using fallback tint")
+
+func _process(_delta: float) -> void:
+	var tint: Color
+	if use_extension and sol_render and sol_render.has_method("get_sol_tint"):
+		tint = sol_render.call("get_sol_tint")
+	else:
+		# Fallback cosmic cycle
+		var t := Time.get_ticks_msec() * 0.001
+		tint = Color.from_hsv(fmod(t * 0.05, 1.0), 0.55, 0.8)
+	
+	if material_override == null:
+		material_override = StandardMaterial3D.new()
+		(material_override as StandardMaterial3D).albedo_color = Color(0.12, 0.38, 0.75)
+	
+	var mat := material_override as StandardMaterial3D
+	if mat:
+		mat.albedo_color = mat.albedo_color.lerp(tint, 0.15)

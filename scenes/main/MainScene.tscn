@@ -1,7 +1,8 @@
-[gd_scene load_steps=11 format=3 uid="uid://nomadzs_main"]
+[gd_scene load_steps=12 format=3 uid="uid://nomadzs_main"]
 
 [ext_resource type="Script" path="res://src/Player.gd" id="1_player"]
 [ext_resource type="Script" path="res://src/CameraFollow.gd" id="2_cam"]
+[ext_resource type="Script" path="res://src/SolTint.gd" id="3_soltint"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.08, 0.18, 0.42, 1)
@@ -79,6 +80,7 @@ script = ExtResource("1_player")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Player"]
 mesh = SubResource("CapsuleMesh_player")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+script = ExtResource("3_soltint")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
 shape = SubResource("CapsuleShape3D_player")
