@@ -233,6 +233,18 @@ var flip_action: StringName = "sol_flip"
 @onready var left_wall_check: RayCast3D = $LeftWallCheck
 @onready var right_wall_check: RayCast3D = $RightWallCheck
 
+# Fall recovery (daily push 2026-12-05): no scene using this body had
+# any out-of-world recovery — walk off a greybox edge or through a
+# terrain gap and the body fell forever, soft-locking the session.
+# When the body drops FALL_RESPAWN_DISTANCE metres past its spawn,
+# measured along up_direction (so a Uridium-flipped body falling
+# toward the sky counts too), _check_fall_respawn() puts it back at
+# spawn with zero velocity and normal gravity. Swimming bodies are
+# exempt (buoyancy owns their vertical) and boarded bodies are
+# exempt (the boat carries them).
+const FALL_RESPAWN_DISTANCE := 40.0
+var fall_respawns := 0
+
 var autotest := false
 # Swap support (world.gd): when ai_controlled is true, this body is the
 # PREVIOUS player body and wanders with the same corridor AI as a nomad.
@@ -567,6 +579,33 @@ func toggle_uridium_flip() -> void:
 	jump_velocity = _base_jump_velocity * gsign
 	velocity.y = -velocity.y * 0.5
 	uridium_flipped.emit(uridium_inverted, clampf(corruption, 0.0, 1.0))
+
+
+func _check_fall_respawn() -> void:
+	# See the FALL_RESPAWN_DISTANCE note at the top of the vars block.
+	if swimming or boarded:
+		return
+	# Drop measured along up_direction: negative means the body is on
+	# the gravity side of spawn, whichever way gravity currently runs.
+	var drop := (global_position - _start_pos).dot(up_direction)
+	if drop > -FALL_RESPAWN_DISTANCE:
+		return
+	var fell_from := global_position
+	if vehicle_mode != "":
+		dismount_vehicle("fall_respawn")
+	if uridium_inverted:
+		# Respawn stands on the spawn's floor, so gravity must be
+		# normal again — reset the flip directly instead of toggling
+		# (toggle_uridium_flip mirrors velocity, which is zeroed here
+		# anyway, and the emit would claim a player-initiated flip).
+		uridium_inverted = false
+		up_direction = Vector3.UP
+		jump_velocity = _base_jump_velocity
+	velocity = Vector3.ZERO
+	global_position = _start_pos
+	fall_respawns += 1
+	print("FALL_RESPAWN count=", fall_respawns, " from=", fell_from,
+		" to_spawn=", _start_pos)
 
 
 func set_swimming(v: bool) -> void:
@@ -980,6 +1019,7 @@ func _physics_process(delta: float) -> void:
 	# orientations (down into the floor, up into the ceiling).
 	if is_on_floor() and velocity.y * _uridium_grav_sign() <= 0.0:
 		velocity.y = 0.0
+	_check_fall_respawn()
 	if not is_on_floor():
 		_was_air = true
 	if global_position.y > _max_height:
