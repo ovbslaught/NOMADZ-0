@@ -1,12 +1,16 @@
 [configuration]
 
 entry_symbol = "gdext_rust_init"
-compatibility_minimum = 4.2
+compatibility_minimum = "4.1"
 reloadable = true
 
 [libraries]
 
 linux.debug.x86_64 = "res://bin/librust_gdextension.so"
 linux.release.x86_64 = "res://bin/librust_gdextension.so"
-android.debug.arm64 = "res://bin/librust_gdextension.so"
-android.release.arm64 = "res://bin/librust_gdextension.so"
+windows.debug.x86_64 = "res://bin/rust_gdextension.dll"
+windows.release.x86_64 = "res://bin/rust_gdextension.dll"
+macos.debug = "res://bin/librust_gdextension.dylib"
+macos.release = "res://bin/librust_gdextension.dylib"
+android.debug.arm64 = "res://bin/libsolrender.so"
+android.release.arm64 = "res://bin/libsolrender.so"
