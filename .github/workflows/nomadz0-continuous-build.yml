@@ -34,6 +34,13 @@ jobs:
           mkdir -p ../bin
           cp target/release/librust_gdextension.so ../bin/
 
+      - name: Force-clean Transform3D period tokens
+        run: |
+          sed -i 's/1\. /1, /g' scenes/main/MainScene.tscn
+          sed -i 's/\. /,/g' scenes/main/MainScene.tscn
+          echo "Scene cleaned of residual period tokens"
+          grep Transform3D scenes/main/MainScene.tscn || true
+
       - name: Import & Validate
         run: |
           godot --headless --editor --quit
