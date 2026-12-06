@@ -209,17 +209,23 @@ func _link_droid_sign(hq: Vector3, greybox: Node) -> void:
 
 
 func _link_sd_plaza(hq: Vector3, greybox: Node) -> void:
-	# Stable Diffusion plaza: the pixelated hyper-real street texture,
-	# generated locally (SD 1.5, CPU) and baked to 512px, laid as the
-	# HQ plaza ground. If the texture is not on disk yet the link
-	# records failed — it never pretends the texture is there.
-	var tex_path := "res://assets/library/sd_street_plaza.png"
+	# HQ plaza ground. PROCEDURAL texture (street_plaza.png), baked
+	# 2026-11-23 by proc-plaza-gen.py — NOT Stable Diffusion. The SD
+	# lane is BLOCKED on disk quota: SD 1.5 fp16 needs 2,466 MB, the
+	# quota let only 1,025 MB land (Errno 122), and only ~160 MB of
+	# regenerable space exists without Brett's word on the duplicate
+	# episode copies (space-versions/ + ts-spaces/, ~13.6 GB). When
+	# the quota is freed, sd-gen.py bakes the real SD texture and
+	# this link swaps back to sd_street_plaza.png. If the texture
+	# is not on disk the link records failed — it never pretends
+	# the texture is there.
+	var tex_path := "res://assets/library/street_plaza.png"
 	var tex := load(tex_path) as Texture2D
 	if tex == null:
-		_record("hq_sd_plaza", tex_path, false, null)
+		_record("hq_street_plaza", tex_path, false, null)
 		return
 	var plaza := MeshInstance3D.new()
-	plaza.name = "hq_sd_plaza"
+	plaza.name = "hq_street_plaza"
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(12.0, 12.0)
 	plaza.mesh = plane
@@ -231,7 +237,7 @@ func _link_sd_plaza(hq: Vector3, greybox: Node) -> void:
 	pp.y = _ground_y(greybox, pp.x, pp.z, hq.y) + 0.05
 	plaza.position = pp
 	add_child(plaza)
-	_record("hq_sd_plaza", tex_path, true, plaza)
+	_record("hq_street_plaza", tex_path, true, plaza)
 
 
 func _upgrade_water() -> void:

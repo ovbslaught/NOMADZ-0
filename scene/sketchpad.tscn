@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/inair_state_script.gd" id="7"]
 [ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/fly_state_script.gd" id="26"]
 [ext_resource type="PackedScene" path="res://assets/sketchfab/sol_x_forge7_v2.glb" id="27"]
+[ext_resource type="Script" path="res://scripts/model_swap_controller.gd" id="28"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
 sky_top_color = Color(0.35, 0.6, 0.9, 1)
@@ -80,6 +81,11 @@ fov = 60.0
 [node name="StateMachine" type="Node" parent="Player"]
 script = ExtResource("2")
 initial_state = NodePath("IdleState")
+
+[node name="ModelSwapper" type="Node" parent="Player"]
+script = ExtResource("28")
+registry_path = "res://data/model_registry.json"
+default_model = "sol_x"
 
 [node name="IdleState" type="Node" parent="Player/StateMachine"]
 script = ExtResource("3")

@@ -24,11 +24,29 @@ extends Node3D
 # Rust mode the column height is decremented and the chunk mesh AND the
 # chunk collision shape are rebuilt from the edited heightmap. The
 # per-block path is the default and is never deleted.
+# RIM HEIGHTMAP (2026-12-02, cloud-build slice1): the baked rim
+# heightmap is assigned below (RIM_HEIGHTMAP_PATH, data copied next
+# to this script) and loaded in _ready. Inside its region (world
+# X/Z in [-75, 75]) height_blocks_at samples the heightmap — the
+# heightmap IS the layout source there; the live noise is only the
+# fallback outside the region. The heightmap was baked from this
+# script's exact noise call (gen_heightmap.gd: seed 1337, simplex,
+# freq 0.045) but rasterized at 128x128 over 150 m — coarser than
+# the 1.5 m block grid — so some columns differ by one block from
+# the raw noise call: chunk (0,2) signature is 14332 from the
+# heightmap vs 14301 from raw noise (rim_heights.json). Layout is
+# deterministic either way; the heightmap is fixed data.
 
 const CITY_MIN_X: float = -36.0
 const CITY_MAX_X: float = 36.0
 const CITY_MIN_Z: float = -72.0
 const CITY_MAX_Z: float = 16.0
+
+const RIM_HEIGHTMAP_PATH := "res://scene/rim_heightmap_128.png"
+const RIM_HEIGHTS_PATH := "res://scene/rim_heights.json"
+const RIM_REGION_MIN := -75.0
+const RIM_REGION_MAX := 75.0
+const RIM_MAX_HEIGHT := 4.5  # metres; pixel value 255 == 3 blocks
 
 var world_seed: int = 1337
 var chunk_size: float = 15.0
@@ -46,6 +64,7 @@ var rust_meshes: Dictionary = {}  # Vector2i -> MeshInstance3D (one per chunk)
 var rust_collision: Dictionary = {}  # Vector2i -> StaticBody3D (one chunk collision body per chunk)
 
 var _noise: FastNoiseLite
+var _rim_heightmap: Image = null
 var _box_mesh: BoxMesh
 var _box_shape: BoxShape3D
 var _materials: Array = []
@@ -80,6 +99,16 @@ func _ready() -> void:
 	_noise.seed = world_seed
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	_noise.frequency = 0.045
+	# Assign the baked rim heightmap (cloud-build slice1 data, copied
+	# next to this script). Loaded as a raw Image — no import step —
+	# and sampled by height_blocks_at inside its region.
+	var rim_img := Image.load_from_file(RIM_HEIGHTMAP_PATH)
+	if rim_img != null and rim_img.get_width() > 0:
+		_rim_heightmap = rim_img
+		print("NOMADZ_RIM heightmap_assigned path=", RIM_HEIGHTMAP_PATH,
+			" size=", _rim_heightmap.get_size(), " heights=", RIM_HEIGHTS_PATH)
+	else:
+		print("NOMADZ_RIM WARNING heightmap missing at ", RIM_HEIGHTMAP_PATH, ", noise-only")
 	_box_mesh = BoxMesh.new()
 	_box_mesh.size = Vector3(block_size, block_size, block_size)
 	_box_shape = BoxShape3D.new()
@@ -112,8 +141,26 @@ func _inside_city(wx: float, wz: float) -> bool:
 
 
 func height_blocks_at(wx: float, wz: float) -> int:
+	if _rim_heightmap != null:
+		var hb := _rim_height_blocks_at(wx, wz)
+		if hb >= 0:
+			return hb
 	var t: float = clamp((_noise.get_noise_2d(wx, wz) + 1.0) * 0.5, 0.0, 1.0)
 	return 1 + int(t * 2.999)
+
+
+func _rim_height_blocks_at(wx: float, wz: float) -> int:
+	# Sample the assigned rim heightmap. Pixel (i, j) covers world
+	# X/Z in [-75, 75]; the pixel value maps ground height 0..4.5 m,
+	# i.e. 0..3 blocks. Returns -1 outside the region, so the caller
+	# falls back to the live noise the heightmap was baked from.
+	if wx < RIM_REGION_MIN or wx >= RIM_REGION_MAX or wz < RIM_REGION_MIN or wz >= RIM_REGION_MAX:
+		return -1
+	var size := _rim_heightmap.get_width()
+	var i := int((wx - RIM_REGION_MIN) / (RIM_REGION_MAX - RIM_REGION_MIN) * float(size))
+	var j := int((wz - RIM_REGION_MIN) / (RIM_REGION_MAX - RIM_REGION_MIN) * float(size))
+	var v := _rim_heightmap.get_pixel(i, j).r
+	return int(round(v * RIM_MAX_HEIGHT / block_size))
 
 
 func ground_height_at(wx: float, wz: float) -> float:

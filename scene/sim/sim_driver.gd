@@ -287,7 +287,7 @@ func _physics_process(delta: float) -> void:
 			var assets: Dictionary = director.snapshot().get("assets", {})
 			if int(assets.get("linked", 0)) < 10:
 				_fail("assets: linked=" + str(assets.get("linked", 0)) +
-					" expected 10 (6 Kenney + 2 library + droid sign + SD plaza)")
+					" expected 10 (6 Kenney + 2 library + droid sign + street plaza)")
 				return
 			if not bool(assets.get("water_shader", false)):
 				_fail("assets: ocean shader not on the water")

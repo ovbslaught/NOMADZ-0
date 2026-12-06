@@ -1,4 +1,4 @@
-[gd_scene load_steps=43 format=3 uid="uid://nomadz3d_assembled_v1"]
+[gd_scene load_steps=44 format=3 uid="uid://nomadz3d_assembled_v1"]
 
 [ext_resource type="Script" path="res://scene/player_3d.gd" id="1"]
 [ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/state_machine_script.gd" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/run_state_script.gd" id="5"]
 [ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/jump_state_script.gd" id="6"]
 [ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/inair_state_script.gd" id="7"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/fly_state_script.gd" id="26"]
 [ext_resource type="PackedScene" path="res://assets/kenney/suburban/building-type-a.glb" id="8"]
 [ext_resource type="PackedScene" path="res://assets/kenney/suburban/building-type-c.glb" id="9"]
 [ext_resource type="PackedScene" path="res://assets/kenney/suburban/building-type-e.glb" id="10"]
@@ -24,7 +25,7 @@
 [ext_resource type="PackedScene" path="res://assets/kenney/suburban/tree-small.glb" id="22"]
 [ext_resource type="Script" path="res://scene/world.gd" id="23"]
 [ext_resource type="Script" path="res://scene/terrain.gd" id="24"]
-[ext_resource type="PackedScene" path="res://assets/character/astronaut/astronaut.fbx" id="25"]
+[ext_resource type="PackedScene" path="res://assets/sketchfab/cooper_1_vgg5.glb" id="25"]
 [sub_resource type="StandardMaterial3D" id="GroundMat"]
 albedo_color = Color(0.42, 0.52, 0.38, 1)
 uv1_scale = Vector3(24, 24, 1)
@@ -247,9 +248,10 @@ shape = SubResource("Col_KenneyTankWest")
 [node name="Player" type="CharacterBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 4)
 script = ExtResource("1")
+model_base_scale = Vector3(0.6, 0.6, 0.6)
 
 [node name="Model" type="Node3D" parent="Player" instance=ExtResource("25")]
-transform = Transform3D(0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
 
 [node name="Hitbox" type="CollisionShape3D" parent="Player"]
 shape = SubResource("PlayerCapsule")
@@ -280,6 +282,9 @@ script = ExtResource("6")
 
 [node name="InairState" type="Node" parent="Player/StateMachine"]
 script = ExtResource("7")
+
+[node name="FlyState" type="Node" parent="Player/StateMachine"]
+script = ExtResource("26")
 
 [node name="FloorCheck" type="RayCast3D" parent="Player"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
