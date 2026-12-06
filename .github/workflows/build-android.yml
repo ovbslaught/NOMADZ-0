@@ -43,11 +43,12 @@ jobs:
             -dname "CN=Android Debug,O=Android,C=US"
           mkdir -p ~/.android
           cp debug.keystore ~/.android/
+          cp debug.keystore ./debug.keystore
 
       - name: Import project
         run: |
           mkdir -p .godot/editor
-          godot --headless --editor --quit || true
+          godot --headless --editor --quit
 
       - name: Export Android APK
         run: |

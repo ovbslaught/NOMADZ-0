@@ -24,15 +24,25 @@ jobs:
           include-templates: true
           use-dotnet: false
 
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Rust GDExtension
+        working-directory: .rust
+        run: |
+          cargo build --release
+          mkdir -p ../bin
+          cp target/release/librust_gdextension.so ../bin/
+
       - name: Import & Validate
         run: |
-          godot --headless --editor --quit || true
+          godot --headless --editor --quit
           echo "PARSE_OR_LOAD_ERRORS check complete"
 
       - name: Export Linux
         run: |
           mkdir -p build/linux
-          godot --headless --export-release "Linux/X11" build/linux/NOMADZ-0.x86_64
+          godot --headless --export-release "Linux" build/linux/NOMADZ-0.x86_64
 
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
