@@ -71,6 +71,20 @@ var swim_float_y: float = 0.15
 # self-propel (walk or swim) or the scripted autotest input would
 # fight the boat. Cleared on disembark.
 var boarded: bool = false
+# Fall recovery (daily push 2026-12-07): player_3d.gd got this on
+# 2026-12-05, but Nomad3D bodies never did — and a nomad IS a playable
+# body after a tag-off swap, so walking one off a greybox edge (or an
+# AI nomad slipping through a terrain gap; deep-ocean proof noted AI
+# nomads falling off the deck to the trench floor) fell forever and
+# soft-locked that body. Same rule as the player body: dropping
+# FALL_RESPAWN_DISTANCE metres below the spawn recorded in _ready()
+# puts the body back at spawn with zero velocity. Swimming bodies are
+# exempt (buoyancy owns their vertical) and boarded bodies are exempt
+# (the boat carries them). Nomads have no gravity flip, so the drop
+# is plain -Y, not player_3d's up_direction dot product.
+const FALL_RESPAWN_DISTANCE := 40.0
+var fall_respawns := 0
+var _spawn_pos := Vector3.ZERO
 var _target := Vector3.ZERO
 var _pause := 0.0
 var _blocked := 0.0
@@ -92,6 +106,9 @@ static var _shared_clips: Dictionary = {}
 
 func _ready() -> void:
 	_autotest = OS.get_environment("NOMADZ_AUTOTEST") == "1"
+	# Spawners set position before add_child (see tag_off_swap.gd), so
+	# the position seen here IS the spawn the fall check returns to.
+	_spawn_pos = global_position
 	add_to_group("nomads")
 	var col := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
@@ -256,6 +273,22 @@ func set_camera_current(v: bool) -> void:
 		_camera.current = v
 
 
+func _check_fall_respawn() -> void:
+	# See the FALL_RESPAWN_DISTANCE note at the top of the vars block.
+	if swimming or boarded:
+		return
+	if global_position.y > _spawn_pos.y - FALL_RESPAWN_DISTANCE:
+		return
+	var fell_from := global_position
+	velocity = Vector3.ZERO
+	global_position = _spawn_pos
+	_blocked = 0.0
+	_pause = 0.0
+	fall_respawns += 1
+	print("NOMAD_FALL_RESPAWN name=", agent_name, " count=", fall_respawns,
+		" from=", fell_from, " to_spawn=", _spawn_pos)
+
+
 func set_swimming(v: bool) -> void:
 	swimming = v
 
@@ -323,6 +356,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_ai_move(delta)
 	move_and_slide()
+	_check_fall_respawn()
 	_drive_anim(delta)
 	# Walk-bob on the model (base y 0) or the fallback mesh (base y 1.0),
 	# settling back to its base at rest.
