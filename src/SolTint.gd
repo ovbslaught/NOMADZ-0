@@ -21,15 +21,19 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var tint: Color
-	if use_extension and sol_render and sol_render.has_method("get_sol_tint"):
+	if use_extension and sol_render and is_instance_valid(sol_render) and sol_render.has_method("get_sol_tint"):
 		tint = sol_render.call("get_sol_tint")
 	else:
-		# Fallback cosmic cycle
+		# Fallback cosmic cycle - clamped for stable Linux demo
 		var t := Time.get_ticks_msec() * 0.001
-		tint = Color.from_hsv(fmod(t * 0.05, 1.0), 0.55, 0.8)
+		var hue := fposmod(t * 0.05, 1.0)
+		tint = Color.from_hsv(hue, 0.55, 0.8)
 	
 	var mat := material_override as StandardMaterial3D
 	if mat:
 		mat.albedo_color = base_color.lerp(tint, 0.25)
 		mat.emission_enabled = true
 		mat.emission = tint * 0.15
+		# Prevent NaN / extreme values on long runs
+		if not mat.albedo_color.is_finite():
+			mat.albedo_color = base_color
