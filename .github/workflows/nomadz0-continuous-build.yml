@@ -38,6 +38,8 @@ jobs:
             echo "Rust .so installed"
           else
             echo "No .so produced; SolTint GDScript path active"
+            # Remove gdextension refs so export does not fail on missing lib
+            rm -f ../bin/rust_gdextension.gdextension ../bin/sol_render.gdextension || true
           fi
 
       - name: Verify Transform3D parse-clean
