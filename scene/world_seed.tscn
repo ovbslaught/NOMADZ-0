@@ -1,0 +1,225 @@
+[gd_scene load_steps=29 format=3]
+
+[ext_resource type="Script" path="res://scene/player_3d.gd" id="1"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/state_machine_script.gd" id="2"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/idle_state_script.gd" id="3"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/walk_state_script.gd" id="4"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/run_state_script.gd" id="5"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/jump_state_script.gd" id="6"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/inair_state_script.gd" id="7"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/fly_state_script.gd" id="26"]
+[ext_resource type="PackedScene" path="res://assets/sketchfab/sol_x_forge7_v2.glb" id="27"]
+[ext_resource type="Script" path="res://scripts/model_swap_controller.gd" id="28"]
+[ext_resource type="Script" path="res://scene/terrain.gd" id="29"]
+[ext_resource type="Script" path="res://scene/world_seed.gd" id="30"]
+[ext_resource type="Shader" path="res://scene/ocean_water.gdshader" id="31"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.35, 0.6, 0.9, 1)
+sky_horizon_color = Color(0.65, 0.8, 0.95, 1)
+ground_bottom_color = Color(0.2, 0.25, 0.2, 1)
+ground_horizon_color = Color(0.65, 0.78, 0.9, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+
+[sub_resource type="StandardMaterial3D" id="SandMat"]
+albedo_color = Color(0.85, 0.78, 0.6, 1)
+roughness = 0.95
+
+[sub_resource type="PlaneMesh" id="SandMesh"]
+material = SubResource("SandMat")
+size = Vector2(72, 88)
+
+[sub_resource type="StandardMaterial3D" id="OceanFloorMat"]
+albedo_color = Color(0.35, 0.32, 0.25, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="OceanFloorMesh"]
+material = SubResource("OceanFloorMat")
+size = Vector2(200, 200)
+
+[sub_resource type="ShaderMaterial" id="WaterMat"]
+shader = ExtResource("31")
+
+[sub_resource type="PlaneMesh" id="WaterMesh"]
+material = SubResource("WaterMat")
+size = Vector2(200, 200)
+subdivide_width = 64
+subdivide_depth = 64
+
+[sub_resource type="StandardMaterial3D" id="RockMat"]
+albedo_color = Color(0.45, 0.42, 0.38, 1)
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="RockMesh"]
+material = SubResource("RockMat")
+radius = 1.0
+height = 2.0
+
+[sub_resource type="StandardMaterial3D" id="PebbleMat"]
+albedo_color = Color(0.55, 0.5, 0.45, 1)
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="PebbleMesh"]
+material = SubResource("PebbleMat")
+radius = 0.15
+height = 0.3
+
+[sub_resource type="BoxShape3D" id="BeachShape"]
+size = Vector3(72, 1, 88)
+
+[sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
+radius = 0.5
+height = 1.0
+
+[node name="WorldSeed" type="Node3D"]
+script = ExtResource("30")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.866025, 0.433013, 0.25, 0, 0.866025, 0.5, -0.5, -0.25, 0.866025, 0, 20, 0)
+light_energy = 1.0
+shadow_enabled = false
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="StaticCore" type="Node3D" parent="."]
+
+[node name="Beach" type="StaticBody3D" parent="StaticCore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -28)
+
+[node name="BeachMesh" type="MeshInstance3D" parent="StaticCore/Beach"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("SandMesh")
+
+[node name="BeachShape" type="CollisionShape3D" parent="StaticCore/Beach"]
+shape = SubResource("BeachShape")
+
+[node name="OceanFloor" type="MeshInstance3D" parent="StaticCore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
+mesh = SubResource("OceanFloorMesh")
+
+[node name="Water" type="MeshInstance3D" parent="StaticCore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("WaterMesh")
+
+[node name="Rock1" type="MeshInstance3D" parent="StaticCore"]
+transform = Transform3D(2, 0, 0, 0, 1.2, 0, 0, 0, 1.5, -15, 0.6, -30)
+mesh = SubResource("RockMesh")
+
+[node name="Rock2" type="MeshInstance3D" parent="StaticCore"]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1.2, 20, 0.6, -50)
+mesh = SubResource("RockMesh")
+
+[node name="Rock3" type="MeshInstance3D" parent="StaticCore"]
+transform = Transform3D(1, 0, 0, 0, 0.8, 0, 0, 0, 1, 5, 0.6, 10)
+mesh = SubResource("RockMesh")
+
+[node name="Pebble1" type="MeshInstance3D" parent="StaticCore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0.6, -20)
+mesh = SubResource("PebbleMesh")
+
+[node name="Pebble2" type="MeshInstance3D" parent="StaticCore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.6, -18)
+mesh = SubResource("PebbleMesh")
+
+[node name="Pebble3" type="MeshInstance3D" parent="StaticCore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0.6, -60)
+mesh = SubResource("PebbleMesh")
+
+[node name="Pebble4" type="MeshInstance3D" parent="StaticCore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0.6, -58)
+mesh = SubResource("PebbleMesh")
+
+[node name="Terrain" type="Node3D" parent="."]
+script = ExtResource("29")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 4)
+script = ExtResource("1")
+model_base_scale = Vector3(0.6, 0.6, 0.6)
+
+[node name="Model" type="Node3D" parent="Player" instance=ExtResource("27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+
+[node name="Hitbox" type="CollisionShape3D" parent="Player"]
+shape = SubResource("PlayerCapsule")
+
+[node name="CameraHolder" type="Node3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraHolder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 4.0)
+current = true
+fov = 60.0
+
+[node name="StateMachine" type="Node" parent="Player"]
+script = ExtResource("2")
+initial_state = NodePath("IdleState")
+
+[node name="ModelSwapper" type="Node" parent="Player"]
+script = ExtResource("28")
+registry_path = "res://data/model_registry.json"
+default_model = "sol_x"
+
+[node name="IdleState" type="Node" parent="Player/StateMachine"]
+script = ExtResource("3")
+
+[node name="WalkState" type="Node" parent="Player/StateMachine"]
+script = ExtResource("4")
+
+[node name="RunState" type="Node" parent="Player/StateMachine"]
+script = ExtResource("5")
+
+[node name="JumpState" type="Node" parent="Player/StateMachine"]
+script = ExtResource("6")
+
+[node name="InairState" type="Node" parent="Player/StateMachine"]
+script = ExtResource("7")
+
+[node name="FlyState" type="Node" parent="Player/StateMachine"]
+script = ExtResource("26")
+
+[node name="FloorCheck" type="RayCast3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+target_position = Vector3(0, -1.5, 0)
+enabled = true
+
+[node name="WallrunFloorCheck" type="RayCast3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+target_position = Vector3(0, -1.5, 0)
+enabled = true
+
+[node name="SlideFloorCheck" type="RayCast3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+target_position = Vector3(0, -1.5, 0)
+enabled = true
+
+[node name="LeftWallCheck" type="RayCast3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+target_position = Vector3(-1.2, 0, 0)
+enabled = true
+
+[node name="RightWallCheck" type="RayCast3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+target_position = Vector3(1.2, 0, 0)
+enabled = true
+
+[node name="CeilingCheck" type="RayCast3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+target_position = Vector3(0, 1.5, 0)
+enabled = true
+
+[node name="DebugHUD" type="CanvasLayer" parent="Player"]
+
+[node name="DebugLabel" type="Label" parent="Player/DebugHUD"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 640.0
+offset_bottom = 48.0
+text = "PC: --"

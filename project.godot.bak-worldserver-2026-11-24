@@ -1,0 +1,25 @@
+; Engine configuration file.
+; Standalone 3D assembled project for the Android debug APK (VM build, Nov 2 2026).
+; Source assets copied, not moved, from the local library. Real project untouched.
+config_version=5
+
+[application]
+
+config/name="NOMADZ-0 3D"
+run/main_scene="res://scene/nomadz_3d.tscn"
+config/features=PackedStringArray("4.7", "Mobile")
+config/icon="res://icon.svg"
+
+[autoload]
+
+HQBus="*res://scene/hq_bus.gd"
+OllamaClient="*res://scene/ollama_client.gd"
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
+
+[debug]
+
+gdscript/warnings/unused_variable=false
