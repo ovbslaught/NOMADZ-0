@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b26m2ax5b4coo"
-path="res://.godot/imported/Control3Dicon.svg-371bc37685a7ad8c2888a631f32b9b88.ctex"
+path="res://.godot/imported/Control3Dicon.svg-145be5d81e6f0534ef339f44ecf2b6b7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Control3Dicon.svg"
-dest_files=["res://.godot/imported/Control3Dicon.svg-371bc37685a7ad8c2888a631f32b9b88.ctex"]
+source_file="res://assets/icons/Control3Dicon.svg"
+dest_files=["res://.godot/imported/Control3Dicon.svg-145be5d81e6f0534ef339f44ecf2b6b7.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -25,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

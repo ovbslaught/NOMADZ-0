@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4dm0kuk8bmac"
-path="res://.godot/imported/LaserBeam_Icon.png-5d58adf9edc18b3ea0e760e73e343e30.ctex"
+path="res://.godot/imported/LaserBeam_Icon.png-8680237df10258ceacf7f99ed9006977.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://LaserBeam_Icon.png"
-dest_files=["res://.godot/imported/LaserBeam_Icon.png-5d58adf9edc18b3ea0e760e73e343e30.ctex"]
+source_file="res://assets/icons/LaserBeam_Icon.png"
+dest_files=["res://.godot/imported/LaserBeam_Icon.png-8680237df10258ceacf7f99ed9006977.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -25,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0
