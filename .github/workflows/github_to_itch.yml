@@ -36,7 +36,7 @@ jobs:
         run: mkdir -p exports/linux exports/windows
 
       - name: Export Linux Build
-        run: godot --headless --export-release "Linux/X11" exports/linux/${{ env.PROJECT_NAME }}.x86_64
+        run: godot --headless --export-release "Linux" exports/linux/${{ env.PROJECT_NAME }}.x86_64
 
       - name: Export Windows Build
         run: godot --headless --export-release "Windows Desktop" exports/windows/${{ env.PROJECT_NAME }}.exe
