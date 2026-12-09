@@ -7,7 +7,7 @@ on:
       - Cosmic-key
 
 env:
-  GODOT_VERSION: "4.6"
+  GODOT_VERSION: "4.5.2"
   PROJECT_NAME: "NOMADZ-0"
 
 jobs:
