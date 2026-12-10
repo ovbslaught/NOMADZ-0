@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  GODOT_VERSION: 4.6
+  GODOT_VERSION: "4.5.2"
   EXPORT_NAME: NOMADZ-0
 
 jobs:
@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Godot
-        uses: chickensoft-games/setup-godot@v1
+        uses: chickensoft-games/setup-godot@v2
         with:
           version: ${{ env.GODOT_VERSION }}
           use-dotnet: false
@@ -32,7 +32,7 @@ jobs:
       - name: Export Windows build
         run: |
           mkdir -p build/windows
-          godot --headless --export-release "Windows Desktop" build/windows/${{ env.EXPORT_NAME }}.exe || echo "Export attempted"
+          godot --headless --export-release "Windows Desktop" build/windows/${{ env.EXPORT_NAME }}.exe || echo "Export attempted (preset may be missing)"
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
