@@ -53,7 +53,6 @@ jobs:
             -dname "CN=Android Debug,O=Android,C=US"
           mkdir -p ~/.android
           cp -f debug.keystore ~/.android/debug.keystore
-          cp -f debug.keystore ./debug.keystore
           ls -la debug.keystore ~/.android/debug.keystore
 
       - name: Import project
