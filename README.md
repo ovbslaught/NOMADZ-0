@@ -9,6 +9,12 @@ In short, with COGITO you get a quick start for a fully-featured first person ga
 ### [Online documentation + Tutorials](https://codeberg.org/Phazorknight/Cogito/wiki)
 ### [Cogito Community Space](https://community.thresholdanomaly.com/index.php?r=space%2Fspace&cguid=f29b9340-dc21-4a3c-8883-7e33bb804c27)
 ### [Cogito in the Godot Asset Store](https://store.godotengine.org/asset/philip-drobar/cogito/)
+## Status
+- Minimal MainScene.tscn with WASD locomotion, jump, dash, ground collision, ProceduralSky WorldEnvironment, and third-person CameraFollow for visible demo render.
+- Continuous hourly Linux export via GitHub Actions (Godot 4.5.2) — success.
+- Android APK workflow aligned to same Godot version — success.
+- SolTint + SolRender GDExtension stub active (Rust .so CI).
+- Latest: UridiumCollectable Area3D pickup + polished dash/emission for economy slice and demo polish.
 
 ### Current Features
 - First person player controller (simple OR state-based):

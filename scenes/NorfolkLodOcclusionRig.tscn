@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/VoxelLodHysteresisDriver.gd" id="1_lod"]
+[ext_resource type="Script" path="res://scripts/AudioOcclusionLowPassSolver.cs" id="2_audio"]
+
+[node name="NorfolkLodOcclusionRig" type="Node3D"]
+
+[node name="VoxelLodDriver" type="Node3D" parent="."]
+script = ExtResource("1_lod")
+
+[node name="AudioOcclusion" type="Node3D" parent="."]
+script = ExtResource("2_audio")
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="AudioOcclusion"]
+bus = &"Master"

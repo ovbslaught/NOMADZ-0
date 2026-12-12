@@ -7,4 +7,4 @@ edition = "2021"
 crate-type = ["cdylib"]
 
 [dependencies]
-godot = "0.4"
+godot = { version = "0.2.4", features = ["api-4-5"] }
