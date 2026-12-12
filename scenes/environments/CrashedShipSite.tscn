@@ -1,0 +1,44 @@
+[gd_scene load_steps=6 format=3 uid="uid://crashed_ship_site_001"]
+
+[ext_resource type="PackedScene" path="res://scenes/characters/CosmicPlayer.tscn" id="1_player"]
+[ext_resource type="Script" path="res://scripts/core/EmergencyBeacon.gd" id="2_beacon"]
+
+[sub_resource type="Environment" id="Environment_crashed"]
+background_mode = 1
+background_color = Color(0.04, 0.03, 0.05, 1)
+ambient_light_color = Color(0.3, 0.25, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wreckage"]
+size = Vector3(25, 18, 90)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(600, 600)
+
+[node name="CrashedShipSite" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_crashed")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.707107, -0.5, 0.5, 0, 0.707107, 0.707107, -0.707107, -0.5, 0.5, 0, 50, 0)
+light_color = Color(0.95, 0.85, 0.75, 1)
+light_energy = 1.2
+
+[node name="TerrainGround" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="DerelictCruiser" type="Node3D" parent="."]
+transform = Transform3D(0.866025, 0.353553, -0.353553, 0, 0.707107, 0.707107, 0.5, -0.612372, 0.612372, 0, 5, -80)
+
+[node name="WreckageHull" type="MeshInstance3D" parent="DerelictCruiser"]
+mesh = SubResource("BoxMesh_wreckage")
+
+[node name="EmergencyBeacon" type="OmniLight3D" parent="DerelictCruiser"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 20)
+light_color = Color(1, 0.15, 0.05, 1)
+light_energy = 3.5
+omni_range = 45.0
+script = ExtResource("2_beacon")
+
+[node name="CosmicPlayer" parent="." instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)

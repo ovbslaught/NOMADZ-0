@@ -1,0 +1,21 @@
+[gd_scene load_steps=5 format=3 uid="uid://nomadz_pinball_mine_cantina"]
+
+[ext_resource type="Script" path="res://scenes/environments/PinballMineCantina.gd" id="1_pmc"]
+[ext_resource type="Script" path="res://scripts/core/VoxelHammer.gd" id="2_vhammer"]
+[ext_resource type="Script" path="res://scripts/gdscript/ProtonCharge.gd" id="3_pcharge"]
+[ext_resource type="PackedScene" path="res://CosmicKeyFragment.tscn" id="4_ckey"]
+
+[node name="PinballMineCantina" type="Node3D"]
+script = ExtResource("1_pmc")
+
+[node name="VoxelHammer" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -8, -32)
+script = ExtResource("2_vhammer")
+chunk_size = 8
+voxel_size = 1.0
+height_scale = 2.0
+
+[node name="ProtonCharge" type="Area3D" parent="."]
+script = ExtResource("3_pcharge")
+
+[node name="CosmicKeyFragment" parent="." instance=ExtResource("4_ckey")]

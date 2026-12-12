@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://.godot/imported/grass4.gltf-edb10ca09fa6d578ffa4ecd9ee544771.scn" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_col"]
+size = Vector3(2.0, 1.2, 2.0)
+
+[node name="BioluminescentGrassClusterB" type="Area3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("BoxShape3D_col")
+
+[node name="VisualModel" parent="." instance=ExtResource("1_model")]

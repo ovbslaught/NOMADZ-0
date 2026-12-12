@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://.godot/imported/eroded_sand_edge_on_rugen_beach__realityscan.glb-a717aac290c83e15f3917b7b0c293906.scn" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_col"]
+size = Vector3(6.0, 2.5, 6.0)
+
+[node name="RugenBeachCliff" type="StaticBody3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("BoxShape3D_col")
+
+[node name="VisualModel" parent="." instance=ExtResource("1_model")]

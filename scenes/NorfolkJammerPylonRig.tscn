@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3 uid="uid://norfolk_jammer_rig"]
+
+[ext_resource type="Script" path="res://scripts/SignalJammerPylon.gd" id="1_jammer"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pylon"]
+
+[node name="NorfolkJammerPylonRig" type="Node3D"]
+
+[node name="Pylon" type="MeshInstance3D" parent="."]
+mesh = SubResource("CylinderMesh_pylon")
+
+[node name="SignalJammerPylon" type="Node3D" parent="."]
+script = ExtResource("1_jammer")

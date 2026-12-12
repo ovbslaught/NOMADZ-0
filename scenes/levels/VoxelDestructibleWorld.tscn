@@ -1,0 +1,58 @@
+[gd_scene load_steps=8 format=3 uid="uid://nomadz_voxel_destructible_world_01"]
+
+[ext_resource type="Script" path="res://scripts/environment/VoxelWorldCoordinator.gd" id="1_coordinator"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/systems/VoxelMiningController.gd" id="3_mining"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+ground_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
+
+[sub_resource type="Sky" id="Sky_env"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_world"]
+background_mode = 2
+sky = SubResource("Sky_env")
+ambient_light_source = 2
+ambient_light_color = Color(0.38, 0.40, 0.46, 1)
+ambient_light_energy = 1.2
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_triplanar"]
+albedo_color = Color(0.55, 0.50, 0.42, 1)
+roughness = 0.85
+uv1_triplanar = true
+
+[sub_resource type="VoxelGeneratorFlat" id="VoxelGeneratorFlat_base"]
+height = 0.0
+
+[node name="VoxelDestructibleWorld" type="Node3D"]
+script = ExtResource("1_coordinator")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_world")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 25, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.4
+shadow_enabled = true
+
+[node name="VoxelTerrain" type="VoxelTerrain" parent="."]
+generator = SubResource("VoxelGeneratorFlat_base")
+material_override = SubResource("StandardMaterial3D_triplanar")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+
+[node name="VoxelViewer" type="VoxelViewer" parent="Player"]
+view_distance = 128
+requires_collisions = true
+
+[node name="VoxelMiningController" type="Node3D" parent="Player"]
+script = ExtResource("3_mining")
+dig_radius = 2.0
+build_radius = 1.8
+dig_cooldown = 0.08

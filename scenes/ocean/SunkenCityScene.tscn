@@ -1,0 +1,62 @@
+[gd_scene load_steps=8 format=3 uid="uid://c7m2a8p9q4x1"]
+
+[ext_resource type="Script" path="res://scripts/environment/HydrostaticController.gd" id="1_hydro"]
+[ext_resource type="Script" path="res://scripts/environment/SunkenCityManager.gd" id="2_city"]
+
+[sub_resource type="Environment" id="Environment_ocean"]
+background_mode = 1
+background_color = Color(0.015, 0.04, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.08, 0.16, 0.25, 1)
+fog_enabled = true
+fog_light_color = Color(0.02, 0.08, 0.15, 1)
+fog_density = 0.035
+fog_sky_affect = 0.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_seabed"]
+size = Vector3(800, 10, 800)
+
+[sub_resource type="BoxMesh" id="BoxMesh_seabed"]
+size = Vector3(800, 10, 800)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_basalt"]
+albedo_color = Color(0.08, 0.12, 0.14, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_ruin"]
+size = Vector3(15, 24, 15)
+
+[node name="SunkenCityScene" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_ocean")
+
+[node name="BioluminescentLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, -200, 0)
+light_color = Color(0.18, 0.52, 0.72, 1)
+light_energy = 1.6
+shadow_enabled = true
+
+[node name="HydrostaticController" type="Node" parent="."]
+script = ExtResource("1_hydro")
+sea_level_y = 0.0
+
+[node name="SunkenCityManager" type="Node3D" parent="."]
+script = ExtResource("2_city")
+
+[node name="SeabedFloor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -510, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SeabedFloor"]
+shape = SubResource("BoxShape3D_seabed")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SeabedFloor"]
+mesh = SubResource("BoxMesh_seabed")
+surface_material_override/0 = SubResource("StandardMaterial3D_basalt")
+
+[node name="SunkenBastionStructures" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -498, -80)
+
+[node name="BastionTower" type="MeshInstance3D" parent="SunkenBastionStructures"]
+mesh = SubResource("BoxMesh_ruin")
+surface_material_override/0 = SubResource("StandardMaterial3D_basalt")

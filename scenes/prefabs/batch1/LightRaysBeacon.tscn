@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://.godot/imported/LightRaysMesh.glb-7064e2802466cd2578058f8b016cbc85.scn" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_col"]
+size = Vector3(2.0, 4.0, 2.0)
+
+[node name="LightRaysBeacon" type="Area3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("BoxShape3D_col")
+
+[node name="VisualModel" parent="." instance=ExtResource("1_model")]

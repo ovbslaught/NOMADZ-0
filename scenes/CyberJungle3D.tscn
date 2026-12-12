@@ -1,0 +1,44 @@
+[gd_scene load_steps=5 format=3 uid="uid://nomadz-cyberjungle-01"]
+
+[ext_resource type="Script" path="res://addons/nomadz_scene_kit/scripts/environment_manager.gd" id="1_env"]
+[ext_resource type="Script" path="res://addons/nomadz_scene_kit/scripts/vessel_controller.gd" id="2_vessel"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(250, 250)
+
+[sub_resource type="StandardMaterial3D" id="Mat_jungle"]
+albedo_color = Color(0.02, 0.12, 0.04, 1)
+roughness = 0.8
+emission_enabled = true
+emission = Color(0.05, 0.35, 0.15, 1)
+emission_energy_multiplier = 0.4
+
+[node name="CyberJungleWorld" type="Node3D"]
+
+[node name="EnvironmentManager" type="Node" parent="."]
+script = ExtResource("1_env")
+current_biome = 2
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="EnvironmentManager"]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="EnvironmentManager"]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 15, 0)
+light_color = Color(0.2, 0.95, 0.4, 1)
+light_energy = 0.9
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_ground")
+surface_material_override/0 = SubResource("Mat_jungle")
+
+[node name="Vessel" type="RigidBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+script = ExtResource("2_vessel")
+
+[node name="Camera3D" type="Camera3D" parent="Vessel"]
+transform = Transform3D(1, 0, 0, 0, 0.939, 0.342, 0, -0.342, 0.939, 0, 2.5, 5)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="Vessel"]
+light_color = Color(0.1, 1.0, 0.6, 1)
+light_energy = 2.0
+omni_range = 15.0

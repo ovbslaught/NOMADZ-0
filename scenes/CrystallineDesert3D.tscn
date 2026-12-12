@@ -1,0 +1,64 @@
+[gd_scene load_steps=8 format=3 uid="uid://nomadz-desert-01"]
+
+[ext_resource type="Script" path="res://addons/nomadz_scene_kit/scripts/environment_manager.gd" id="1_env"]
+[ext_resource type="Script" path="res://scripts/terrain/VoxelFieldGenerator.gd" id="2_vfg"]
+[ext_resource type="PackedScene" uid="uid://dp71a3m8n9k2" path="res://scenes/player/SolIronCopePlayer.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/entities/EnemyDrone.tscn" id="4_drone"]
+[ext_resource type="PackedScene" path="res://scenes/environment/ExtractionGate.tscn" id="5_gate"]
+[ext_resource type="PackedScene" path="res://scenes/entities/SignalRelay.tscn" id="6_relay"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_sand"]
+vertex_color_use_as_albedo = true
+roughness = 0.92
+metallic = 0.08
+
+[node name="CrystallineDesertWorld" type="Node3D"]
+
+[node name="EnvironmentManager" type="Node" parent="."]
+script = ExtResource("1_env")
+current_biome = 3
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="EnvironmentManager"]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="EnvironmentManager"]
+transform = Transform3D(0.707, -0.5, 0.5, 0, 0.707, 0.707, -0.707, -0.5, 0.5, 0, 35, 0)
+light_color = Color(1.0, 0.88, 0.68, 1)
+light_energy = 2.4
+shadow_enabled = true
+
+[node name="VoxelDunes" type="Node3D" parent="."]
+script = ExtResource("2_vfg")
+chunk_size = Vector3i(48, 32, 48)
+voxel_scale = 1.0
+terrain_seed = 8841
+surface_frequency = 0.022
+surface_height = 22.0
+cave_frequency = 0.055
+cave_threshold = 0.44
+crystal_frequency = 0.085
+crystal_threshold = 0.68
+terrain_material = SubResource("Mat_sand")
+generate_collision = true
+
+[node name="SolIronCopePlayer" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 28, 24)
+
+[node name="EnemyDrone1" parent="." instance=ExtResource("4_drone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 18, 35)
+
+[node name="EnemyDrone2" parent="." instance=ExtResource("4_drone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 16, 22)
+
+[node name="SignalRelay_Bayview" parent="." instance=ExtResource("6_relay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 10, 38)
+relay_callsign = "BAYVIEW-VLF-01"
+transmission_frequency_khz = 18.2
+
+[node name="SignalRelay_Cope" parent="." instance=ExtResource("6_relay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 12, 12)
+relay_callsign = "COPE-BEACON-02"
+transmission_frequency_khz = 24.0
+
+[node name="ExtractionGate" parent="." instance=ExtResource("5_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 15, 46)
+required_beacons = 2

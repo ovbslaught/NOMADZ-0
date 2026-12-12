@@ -1,0 +1,12 @@
+extends Node
+
+# Persistent variables for the game state
+var current_score: int = 0
+var player_health: int = 100
+
+func _ready():
+    print("GameManager Initialized: Global state active.")
+
+func update_score(points: int):
+    current_score += points
+    # Logic to emit signal to UI will go here later

@@ -1,5 +1,5 @@
 extends CharacterBody3D
-class_name PlayerController
+# duplicate global class disabled 2026-12-10 (canonical file keeps it): class_name PlayerController
 
 enum MovementState { WALKING, RUNNING, CROUCHING, SWIMMING, FLYING, DRIVING, JUMPING, DASHING }
 

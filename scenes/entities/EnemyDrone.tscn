@@ -1,0 +1,60 @@
+[gd_scene load_steps=8 format=3 uid="uid://enemydrone_001"]
+
+[ext_resource type="Script" path="res://scripts/entities/EnemyDrone.gd" id="1_drone_script"]
+[ext_resource type="PackedScene" path="res://scenes/entities/PlasmaBolt.tscn" id="2_bolt"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_drone"]
+radius = 0.65
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.18, 0.2, 0.24, 1)
+metallic = 0.85
+roughness = 0.3
+
+[sub_resource type="SphereMesh" id="SphereMesh_body"]
+material = SubResource("StandardMaterial3D_body")
+radius = 0.45
+height = 0.7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flame"]
+shading_mode = 0
+albedo_color = Color(1, 0.5, 0.1, 0.85)
+
+[sub_resource type="BoxMesh" id="BoxMesh_flame"]
+material = SubResource("StandardMaterial3D_flame")
+size = Vector3(0.08, 0.08, 0.08)
+
+[node name="EnemyDrone" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 3
+script = ExtResource("1_drone_script")
+plasma_bolt_scene = ExtResource("2_bolt")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_drone")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="BodyMesh" type="MeshInstance3D" parent="Visuals"]
+mesh = SubResource("SphereMesh_body")
+
+[node name="EyeLight" type="OmniLight3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.4)
+light_color = Color(1, 0.7, 0.2, 1)
+light_energy = 2.5
+omni_range = 5.0
+
+[node name="BlasterMount" type="Node3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, -0.45)
+
+[node name="ThrusterParticles" type="CPUParticles3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.42)
+amount = 16
+lifetime = 0.2
+mesh = SubResource("BoxMesh_flame")
+direction = Vector3(0, 0, 1)
+spread = 15.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 8.0
+color = Color(1, 0.6, 0.15, 1)

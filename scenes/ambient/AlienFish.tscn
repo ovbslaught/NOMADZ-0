@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3 uid="uid://c_alien_fish_bay"]
+
+[ext_resource type="Script" path="res://src/ambient/AlienFish.gd" id="1_fish"]
+[ext_resource type="PackedScene" path="res://assets/PLAYER-1/models/alien_fish_animated.glb" id="2_fish_mesh"]
+
+[node name="AlienFish" type="Node3D"]
+script = ExtResource("1_fish")
+
+[node name="Model" parent="." instance=ExtResource("2_fish_mesh")]
+transform = Transform3D(0.04, 0, 0, 0, 0.04, 0, 0, 0, 0.04, 0, 0, 0)

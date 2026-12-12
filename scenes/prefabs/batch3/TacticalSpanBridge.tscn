@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://.godot/imported/bridge.gltf-97e262d9510260f78ffa37ee3334332d.scn" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_col"]
+size = Vector3(4.0, 1.5, 8.0)
+
+[node name="TacticalSpanBridge" type="StaticBody3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_col")
+
+[node name="VisualModel" parent="." instance=ExtResource("1_model")]

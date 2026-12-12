@@ -1,0 +1,149 @@
+[gd_scene load_steps=14 format=3 uid="uid://env_sunken_monument"]
+
+[ext_resource type="Shader" path="res://Shaders/PyramidNeon.gdshader" id="1_pyr_shader"]
+[ext_resource type="Script" path="res://npcs/KaelaSilentEcho.gd" id="2_kaela"]
+[ext_resource type="Script" path="res://npcs/DroneSwarm.gd" id="3_drones"]
+[ext_resource type="Script" path="res://scripts/world/OceanMatrix.gd" id="4_ocean_mat"]
+
+[sub_resource type="GDScript" id="GDScript_sunken"]
+script/source = "extends Node3D
+
+func _ready() -> void:
+	_spawn_glb(\"res://assets/models/art_workstation/gargoyle_statue.glb\", \"GargoyleSentinelLeft\", Vector3(-9, 0, -10))
+	_spawn_glb(\"res://assets/models/art_workstation/gargoyle.glb\", \"GargoyleSentinelRight\", Vector3(9, 0, -10))
+	print(\"[SunkenMonument] Submerged oceanic monument + SpaceChallengerDeep AlienPyramid + KaelaSilentEcho + DroneSwarm + OceanMatrix + GargoyleSentinels initialized.\")
+
+func _spawn_glb(res_path: String, node_name: String, pos: Vector3) -> void:
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	var err := doc.append_from_file(ProjectSettings.globalize_path(res_path), state)
+	if err == OK:
+		var scene_root := doc.generate_scene(state) as Node3D
+		if scene_root:
+			scene_root.name = node_name
+			scene_root.position = pos
+			add_child(scene_root)
+"
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ocean"]
+sky_top_color = Color(0.12, 0.35, 0.52, 1)
+sky_horizon_color = Color(0.28, 0.58, 0.72, 1)
+ground_bottom_color = Color(0.1, 0.22, 0.3, 1)
+ground_horizon_color = Color(0.25, 0.5, 0.62, 1)
+
+[sub_resource type="Sky" id="Sky_ocean"]
+sky_material = SubResource("ProceduralSkyMaterial_ocean")
+
+[sub_resource type="Environment" id="Environment_ocean"]
+background_mode = 2
+sky = SubResource("Sky_ocean")
+ambient_light_source = 2
+ambient_light_color = Color(0.65, 0.82, 0.92, 1)
+ambient_light_energy = 1.8
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.22, 0.48, 0.58, 1)
+fog_density = 0.002
+volumetric_fog_enabled = false
+volumetric_fog_density = 0.01
+volumetric_fog_albedo = Color(0.2, 0.45, 0.55, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ocean_floor"]
+size = Vector3(200, 1, 200)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_seabed"]
+albedo_color = Color(0.32, 0.42, 0.46, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_seabed"]
+material = SubResource("StandardMaterial3D_seabed")
+size = Vector3(200, 1, 200)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pyramid_neon"]
+shader = ExtResource("1_pyr_shader")
+shader_parameter/pulse_speed = 0.618
+shader_parameter/vein_color = Color(0, 1, 1, 1)
+shader_parameter/vein_width = 0.08
+
+[sub_resource type="PrismMesh" id="PrismMesh_pyramid"]
+material = SubResource("ShaderMaterial_pyramid_neon")
+size = Vector3(16, 18, 16)
+
+[node name="SunkenMonumentEnvironment" type="Node3D"]
+script = SubResource("GDScript_sunken")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_ocean")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 25, 0)
+light_color = Color(0.95, 0.98, 1, 1)
+light_energy = 2.6
+shadow_enabled = true
+
+[node name="Seabed" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+collision_layer = 1
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Seabed"]
+shape = SubResource("BoxShape3D_ocean_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Seabed"]
+mesh = SubResource("BoxMesh_seabed")
+
+[node name="OceanMatrix" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
+script = ExtResource("4_ocean_mat")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="OceanMatrix"]
+shape = SubResource("BoxShape3D_ocean_floor")
+
+[node name="AlienPyramid" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -28)
+
+[node name="PyramidMesh" type="MeshInstance3D" parent="AlienPyramid"]
+mesh = SubResource("PrismMesh_pyramid")
+
+[node name="PyramidOmniLight" type="OmniLight3D" parent="AlienPyramid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
+light_color = Color(0, 1, 1, 1)
+light_energy = 4.0
+omni_range = 40.0
+
+[node name="KaelaNPC" type="RigidBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.5, -8)
+gravity_scale = 0.0
+script = ExtResource("2_kaela")
+
+[node name="SuitHoodMask" type="MeshInstance3D" parent="KaelaNPC"]
+
+[node name="SuitRightArmMechClaw" type="Node3D" parent="KaelaNPC"]
+
+[node name="SuitArmsHands" type="Node3D" parent="KaelaNPC"]
+
+[node name="SuitOmniLight" type="OmniLight3D" parent="KaelaNPC"]
+light_color = Color(0, 1, 1, 1)
+light_energy = 1.2
+omni_range = 12.0
+
+[node name="DroneSwarm" type="Node3D" parent="KaelaNPC"]
+script = ExtResource("3_drones")
+
+[node name="MonumentPillars" type="Node3D" parent="."]
+
+[node name="PillarLeft" type="CSGBox3D" parent="MonumentPillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 6, -10)
+use_collision = true
+size = Vector3(4, 14, 4)
+
+[node name="PillarRight" type="CSGBox3D" parent="MonumentPillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 6, -10)
+use_collision = true
+size = Vector3(4, 14, 4)
+
+[node name="Arch" type="CSGBox3D" parent="MonumentPillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, -10)
+use_collision = true
+size = Vector3(28, 3, 5)

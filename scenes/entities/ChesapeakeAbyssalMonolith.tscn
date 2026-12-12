@@ -1,0 +1,52 @@
+[gd_scene load_steps=7 format=3 uid="uid://cbmonolithspire01"]
+
+[ext_resource type="Script" path="res://scripts/entities/ChesapeakeAbyssalMonolith.gd" id="1_monolith"]
+[ext_resource type="Shader" path="res://shaders/cosmic/psy_fi_reality_glitch.gdshader" id="2_glitch_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_monolith"]
+render_priority = 0
+shader = ExtResource("2_glitch_shader")
+shader_parameter/monolith_base_color = Color(0.02, 0.01, 0.05, 1)
+shader_parameter/eldritch_glow_color = Color(0, 1, 0.85, 1)
+shader_parameter/psychic_vein_color = Color(0.95, 0.1, 0.5, 1)
+shader_parameter/warp_intensity = 0.55
+shader_parameter/warp_speed = 2.4
+shader_parameter/pulse_speed = 3.2
+shader_parameter/holographic_bands = 32.0
+shader_parameter/metallic_value = 0.9
+shader_parameter/roughness_value = 0.12
+
+[sub_resource type="PrismMesh" id="PrismMesh_spire"]
+material = SubResource("ShaderMaterial_monolith")
+left_to_right = 0.5
+size = Vector3(22, 120, 22)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_monolith"]
+height = 120.0
+radius = 12.0
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_proximity"]
+radius = 600.0
+
+[node name="ChesapeakeAbyssalMonolith" type="StaticBody3D"]
+script = ExtResource("1_monolith")
+
+[node name="SpireMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 60, 0)
+mesh = SubResource("PrismMesh_spire")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 60, 0)
+shape = SubResource("CylinderShape3D_monolith")
+
+[node name="BeaconLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 115, 0)
+light_color = Color(0, 1, 0.85, 1)
+light_energy = 8.0
+omni_range = 350.0
+
+[node name="ProximityArea" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ProximityArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 40, 0)
+shape = SubResource("SphereShape3D_proximity")

@@ -1,5 +1,5 @@
 extends Node3D
-class_name MainScene
+# duplicate global class disabled 2026-12-10 (canonical file keeps it): class_name MainScene
 
 @export var player_scene: PackedScene
 @export var world_scene: PackedScene

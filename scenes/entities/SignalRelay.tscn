@@ -1,0 +1,52 @@
+[gd_scene load_steps=7 format=3 uid="uid://signalrelay_001"]
+
+[ext_resource type="Script" path="res://scripts/systems/SignalRelayNode.gd" id="1_relay_script"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_mast"]
+height = 8.0
+radius = 0.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mast"]
+top_radius = 0.15
+bottom_radius = 0.45
+height = 8.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mast"]
+albedo_color = Color(0.2, 0.22, 0.26, 1)
+metallic = 0.95
+roughness = 0.2
+
+[sub_resource type="TorusMesh" id="TorusMesh_beacon"]
+inner_radius = 0.6
+outer_radius = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_beacon"]
+albedo_color = Color(0, 0.95, 0.85, 1)
+emission_enabled = true
+emission = Color(0, 0.95, 0.85, 1)
+emission_energy_multiplier = 4.0
+
+[node name="SignalRelay" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 2
+script = ExtResource("1_relay_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+shape = SubResource("CylinderShape3D_mast")
+
+[node name="MastMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+mesh = SubResource("CylinderMesh_mast")
+surface_material_override/0 = SubResource("StandardMaterial3D_mast")
+
+[node name="BeaconRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 0)
+mesh = SubResource("TorusMesh_beacon")
+surface_material_override/0 = SubResource("StandardMaterial3D_beacon")
+
+[node name="BeaconLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 0)
+light_color = Color(0, 0.95, 0.85, 1)
+light_energy = 3.5
+omni_range = 16.0

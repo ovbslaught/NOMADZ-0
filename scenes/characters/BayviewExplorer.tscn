@@ -1,0 +1,59 @@
+[gd_scene load_steps=8 format=3 uid="uid://c8bayviewexplorer01"]
+
+[ext_resource type="Script" path="res://scripts/player/BayviewPlayerController.gd" id="1_controller"]
+[ext_resource type="Script" path="res://scripts/player/AsepriteBillboardSprite3D.gd" id="2_billboard"]
+[ext_resource type="PackedScene" uid="uid://b6gchmalebasemesh" path="res://assets/models/characters/characters_male_base_mesh.glb" id="3_mesh"]
+[ext_resource type="PackedScene" uid="uid://cosmic_board_entity_001" path="res://scenes/vehicles/CosmicBoard.tscn" id="4_board"]
+[ext_resource type="PackedScene" uid="uid://hoverbike_entity_001" path="res://scenes/vehicles/Hoverbike.tscn" id="5_bike"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_sprite"]
+size = Vector2(64, 64)
+
+[node name="BayviewExplorer" type="CharacterBody3D"]
+floor_constant_speed = true
+floor_snap_length = 0.2
+script = ExtResource("1_controller")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Sprite3D" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+pixel_size = 0.0321429
+billboard = 2
+texture_filter = 0
+shaded = true
+alpha_cut = 1
+texture = SubResource("PlaceholderTexture2D_sprite")
+script = ExtResource("2_billboard")
+character_height_meters = 1.8
+drawn_pixels_height = 56
+
+[node name="ModelRig3D" parent="." instance=ExtResource("3_mesh")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+visible = false
+
+[node name="CosmicBoardMount" parent="." instance=ExtResource("4_board")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+visible = false
+
+[node name="HoverbikeMount" parent="." instance=ExtResource("5_bike")]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, 0, -0.1, 0)
+visible = false
+
+[node name="CameraPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
+spring_length = 3.2
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.15, 0)
+current = true
+fov = 75.0

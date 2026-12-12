@@ -1,0 +1,109 @@
+[gd_scene load_steps=8 format=3 uid="uid://b8m3y0x8g7k1a"]
+
+[ext_resource type="Script" path="res://scripts/terrain/OceanViewCoastalImporter.gd" id="1_ovgis"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_shore"]
+size = Vector2(12000, 800)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_piers"]
+size = Vector2(1600, 600)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bayview"]
+size = Vector2(9000, 2500)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_navaledge"]
+size = Vector2(3000, 5000)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_harborgate"]
+size = Vector2(2000, 1500)
+
+[node name="OceanView" type="Node2D"]
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="GIS_Importer" type="Node2D" parent="World"]
+script = ExtResource("1_ovgis")
+gis_data_path = "res://data/gis/ocean_view_coastal.json"
+auto_load_on_ready = true
+spawn_visual_vectors = true
+spawn_collision_shapes = true
+
+[node name="TileMap_Ground" type="Node2D" parent="World"]
+
+[node name="TileMap_Walls" type="Node2D" parent="World"]
+
+[node name="TileMap_Deco" type="Node2D" parent="World"]
+
+[node name="TileMap_Water" type="Node2D" parent="World"]
+
+[node name="Regions" type="Node2D" parent="World"]
+
+[node name="Region_Shoreline" type="Area2D" parent="World/Regions"]
+position = Vector2(0, -200)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Regions/Region_Shoreline"]
+shape = SubResource("RectangleShape2D_shore")
+
+[node name="Region_Piers" type="Area2D" parent="World/Regions"]
+position = Vector2(1200, -250)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Regions/Region_Piers"]
+shape = SubResource("RectangleShape2D_piers")
+
+[node name="Region_Bayview" type="Area2D" parent="World/Regions"]
+position = Vector2(0, 2200)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Regions/Region_Bayview"]
+shape = SubResource("RectangleShape2D_bayview")
+
+[node name="Region_NavalEdge" type="Area2D" parent="World/Regions"]
+position = Vector2(-4200, 1000)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Regions/Region_NavalEdge"]
+shape = SubResource("RectangleShape2D_navaledge")
+
+[node name="Region_HarborGate" type="Area2D" parent="World/Regions"]
+position = Vector2(-5200, 200)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="World/Regions/Region_HarborGate"]
+shape = SubResource("RectangleShape2D_harborgate")
+
+[node name="Points" type="Node2D" parent="World"]
+
+[node name="PlayerSpawn" type="Marker2D" parent="World/Points"]
+position = Vector2(0, 0)
+
+[node name="BunkerExitSpawn" type="Marker2D" parent="World/Points"]
+position = Vector2(-1500, 1800)
+
+[node name="Harbor_SavePoint" type="Marker2D" parent="World/Points"]
+position = Vector2(1200, -150)
+
+[node name="Arcade_Entrance" type="Marker2D" parent="World/Points"]
+position = Vector2(-800, 150)
+
+[node name="Actors" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="Triggers" type="Node2D" parent="World"]
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(0, 0)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="HUDRoot" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RegionLabel" type="Label" parent="HUD/HUDRoot"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 320.0
+offset_bottom = 50.0
+text = "Ocean View – Chesapeake Shoreline"

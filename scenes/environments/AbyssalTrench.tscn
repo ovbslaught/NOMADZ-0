@@ -1,0 +1,40 @@
+[gd_scene load_steps=6 format=3 uid="uid://abyssal_trench_ocean_001"]
+
+[ext_resource type="PackedScene" path="res://scenes/characters/CosmicPlayer.tscn" id="1_player"]
+
+[sub_resource type="Environment" id="Environment_abyss"]
+background_mode = 1
+background_color = Color(0.008, 0.02, 0.04, 1)
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.05
+volumetric_fog_albedo = Color(0.03, 0.12, 0.18, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_seabed"]
+size = Vector2(1000, 1000)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_watersurface"]
+size = Vector2(1500, 1500)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(1000, 2, 1000)
+
+[node name="AbyssalTrench" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_abyss")
+
+[node name="AbyssalSeabed" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -350, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AbyssalSeabed"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="SeabedMesh" type="MeshInstance3D" parent="AbyssalSeabed"]
+mesh = SubResource("PlaneMesh_seabed")
+
+[node name="OceanSurface" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("PlaneMesh_watersurface")
+
+[node name="CosmicPlayer" parent="." instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -80, 0)

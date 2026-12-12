@@ -1,0 +1,62 @@
+[gd_scene load_steps=8 format=3 uid="uid://b82j3q91m4k1"]
+
+[ext_resource type="Script" path="res://scripts/entities/SilverSurferFlightController.gd" id="1_flight"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_surfer"]
+radius = 0.4
+height = 1.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_board"]
+size = Vector3(0.55, 0.08, 2.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_chrome"]
+albedo_color = Color(0.9, 0.95, 1.0, 1)
+metallic = 1.0
+roughness = 0.05
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_surfer"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_silver"]
+albedo_color = Color(0.85, 0.9, 0.95, 1)
+metallic = 0.95
+roughness = 0.1
+
+[sub_resource type="QuadMesh" id="QuadMesh_trail"]
+size = Vector2(0.4, 3.0)
+
+[node name="SilverSurferPlayer" type="CharacterBody3D"]
+motion_mode = 1
+script = ExtResource("1_flight")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_surfer")
+
+[node name="CosmicBoardMesh" type="Node3D" parent="."]
+
+[node name="BoardInstance" type="MeshInstance3D" parent="CosmicBoardMesh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("BoxMesh_board")
+surface_material_override/0 = SubResource("StandardMaterial3D_chrome")
+
+[node name="SurferInstance" type="MeshInstance3D" parent="CosmicBoardMesh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, -0.1)
+mesh = SubResource("CapsuleMesh_surfer")
+surface_material_override/0 = SubResource("StandardMaterial3D_silver")
+
+[node name="WarpTrailMesh" type="MeshInstance3D" parent="CosmicBoardMesh"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0.04, 2.2)
+mesh = SubResource("QuadMesh_trail")
+
+[node name="CameraPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
+spring_length = 4.5
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
+current = true
+fov = 75.0

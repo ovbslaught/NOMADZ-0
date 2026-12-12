@@ -1,2 +1,3 @@
-# Normalize EOL for all files that Git considers text files.
+# NOMADZ-0 single root .gitattributes - union 2026-12-11, originals in C:\Ash\nomadz0-config-backup-2026-12-11-2354
 * text=auto eol=lf
+/benchmarks export-ignore

@@ -1,5 +1,5 @@
 extends Node
-class_name ShadowProfile
+# duplicate global class disabled 2026-12-10 (canonical file keeps it): class_name ShadowProfile
 
 const SAVE_PATH := "user://shadowprofile.json"
 

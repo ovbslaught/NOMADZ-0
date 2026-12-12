@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://dc5s5g30o4hxf"]
+
+[ext_resource type="Script" uid="uid://4b6olgwu8ssc" path="res://scenes/Main.gd" id="1_noarx"]
+[ext_resource type="Script" uid="uid://b12r6wjfsc8w5" path="res://autoloads/GameManager.gd" id="2_a0tk4"]
+
+[node name="Node3D" type="Node3D" unique_id=1702746693]
+script = ExtResource("1_noarx")
+
+[node name="Node3D" type="Node3D" parent="." unique_id=1700636160]
+script = ExtResource("2_a0tk4")

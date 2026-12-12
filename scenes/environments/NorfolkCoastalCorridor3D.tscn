@@ -1,0 +1,1027 @@
+[gd_scene load_steps=154 format=3 uid="uid://norfolkcorridor01"]
+
+[ext_resource type="PackedScene" uid="uid://c8bayviewexplorer01" path="res://scenes/characters/BayviewExplorer.tscn" id="1_player"]
+[ext_resource type="Shader" path="res://shaders/coastal/coastal_cel_pbr.gdshader" id="2_cel_shader"]
+[ext_resource type="Shader" path="res://shaders/coastal/chesapeake_coastal_water.gdshader" id="3_water_shader"]
+[ext_resource type="Shader" path="res://shaders/coastal/retro_pixel_quantizer.gdshader" id="4_post_shader"]
+[ext_resource type="PackedScene" uid="uid://bvgisnavhud01" path="res://scenes/ui/GisNavHud.tscn" id="5_hud"]
+[ext_resource type="PackedScene" uid="uid://cbcraterterminal01" path="res://scenes/entities/ChesapeakeSurveyTerminal.tscn" id="6_terminal"]
+[ext_resource type="Shader" path="res://shaders/atomic_crt_scanlines.gdshader" id="7_crt_shader"]
+[ext_resource type="Shader" path="res://shaders/cosmic/eldritch_vortex_sky.gdshader" id="8_eldritch_sky"]
+[ext_resource type="PackedScene" uid="uid://cbmonolithspire01" path="res://scenes/entities/ChesapeakeAbyssalMonolith.tscn" id="9_monolith"]
+[ext_resource type="PackedScene" uid="uid://wbriftgate01" path="res://scenes/entities/WilloughbyRiftGate.tscn" id="10_rift"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("8_eldritch_sky")
+shader_parameter/void_black = Color(0.04, 0.01, 0.08, 1)
+shader_parameter/eldritch_purple = Color(0.32, 0.05, 0.48, 1)
+shader_parameter/neon_magenta = Color(0.95, 0.12, 0.42, 1)
+shader_parameter/psychic_cyan = Color(0, 0.95, 0.85, 1)
+shader_parameter/eye_core_color = Color(1, 0.85, 0.3, 1)
+shader_parameter/vortex_speed = 0.25
+shader_parameter/pulse_frequency = 1.2
+shader_parameter/eye_scale = 0.85
+shader_parameter/celestial_glitch_intensity = 0.18
+[sub_resource type="Sky" id="Sky_eldritch"]
+sky_material = SubResource("ShaderMaterial_sky")
+[sub_resource type="Environment" id="Environment_corridor"]
+background_mode = 2
+sky = SubResource("Sky_eldritch")
+ambient_light_source = 3
+ambient_light_color = Color(0.65, 0.45, 0.85, 1)
+ambient_light_sky_contribution = 0.85
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 1.2
+glow_bloom = 0.25
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.006
+volumetric_fog_albedo = Color(0.18, 0.08, 0.32, 1)
+volumetric_fog_emission = Color(0, 0.85, 0.75, 1)
+volumetric_fog_emission_energy = 0.4
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sand"]
+render_priority = 0
+shader = ExtResource("2_cel_shader")
+shader_parameter/albedo_color = Color(0.72, 0.65, 0.55, 1)
+shader_parameter/roughness_scale = 0.95
+shader_parameter/metallic_scale = 0.0
+shader_parameter/uv_scale = Vector2(80, 80)
+shader_parameter/cel_steps = 4
+shader_parameter/enable_texel_snapping = true
+shader_parameter/texels_per_meter = 32.0
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wood"]
+render_priority = 0
+shader = ExtResource("2_cel_shader")
+shader_parameter/albedo_color = Color(0.48, 0.35, 0.28, 1)
+shader_parameter/roughness_scale = 0.85
+shader_parameter/metallic_scale = 0.0
+shader_parameter/uv_scale = Vector2(8, 20)
+shader_parameter/cel_steps = 4
+shader_parameter/enable_texel_snapping = true
+shader_parameter/texels_per_meter = 32.0
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_asphalt"]
+render_priority = 0
+shader = ExtResource("2_cel_shader")
+shader_parameter/albedo_color = Color(0.16, 0.16, 0.22, 1)
+shader_parameter/roughness_scale = 0.90
+shader_parameter/metallic_scale = 0.0
+shader_parameter/uv_scale = Vector2(16, 16)
+shader_parameter/cel_steps = 4
+shader_parameter/enable_texel_snapping = true
+shader_parameter/texels_per_meter = 32.0
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_highway"]
+render_priority = 0
+shader = ExtResource("2_cel_shader")
+shader_parameter/albedo_color = Color(0.12, 0.12, 0.18, 1)
+shader_parameter/roughness_scale = 0.88
+shader_parameter/metallic_scale = 0.0
+shader_parameter/uv_scale = Vector2(24, 24)
+shader_parameter/cel_steps = 4
+shader_parameter/enable_texel_snapping = true
+shader_parameter/texels_per_meter = 32.0
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_water"]
+render_priority = 0
+shader = ExtResource("3_water_shader")
+shader_parameter/shallow_color = Color(0.08, 0.35, 0.42, 0.9)
+shader_parameter/deep_color = Color(0.02, 0.05, 0.18, 0.98)
+shader_parameter/foam_color = Color(0, 0.95, 0.85, 0.9)
+shader_parameter/wave_speed = 1.4
+shader_parameter/wave_scale = 2.0
+shader_parameter/wave_height = 0.18
+shader_parameter/wave_steps = 4.0
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_post_pixel"]
+shader = ExtResource("4_post_shader")
+shader_parameter/target_resolution = Vector2(480, 270)
+shader_parameter/enable_pixelation = true
+shader_parameter/color_levels = 16.0
+shader_parameter/enable_dither = true
+shader_parameter/dither_strength = 0.22
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_post_crt"]
+shader = ExtResource("7_crt_shader")
+shader_parameter/barrel_curvature = Vector2(3.2, 3.8)
+shader_parameter/corner_roundness = 0.04
+shader_parameter/raster_lines = 360.0
+shader_parameter/scanline_strength = 0.25
+shader_parameter/scanline_sweep_speed = 0.8
+shader_parameter/scanline_sweep_intensity = 0.05
+shader_parameter/phosphor_mask_strength = 0.22
+shader_parameter/phosphor_darkness = 0.70
+shader_parameter/chromatic_aberration = 1.4
+shader_parameter/vignette_power = 0.25
+shader_parameter/bezel_darkness = 1.0
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_0"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 638.5)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_0"]
+size = Vector3(40, 1.5, 638.5)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_1"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 970.58)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_1"]
+size = Vector3(40, 1.5, 970.58)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_2"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 942.2)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_2"]
+size = Vector3(40, 1.5, 942.2)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_3"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 919.52)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_3"]
+size = Vector3(40, 1.5, 919.52)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_4"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 907.04)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_4"]
+size = Vector3(40, 1.5, 907.04)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_5"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 409.61)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_5"]
+size = Vector3(40, 1.5, 409.61)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_6"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 561.92)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_6"]
+size = Vector3(40, 1.5, 561.92)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_7"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 782.14)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_7"]
+size = Vector3(40, 1.5, 782.14)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_8"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 436.98)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_8"]
+size = Vector3(40, 1.5, 436.98)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_9"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 867.0)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_9"]
+size = Vector3(40, 1.5, 867.0)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_10"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 601.49)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_10"]
+size = Vector3(40, 1.5, 601.49)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_11"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 611.7)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_11"]
+size = Vector3(40, 1.5, 611.7)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_12"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 965.35)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_12"]
+size = Vector3(40, 1.5, 965.35)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_13"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 644.51)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_13"]
+size = Vector3(40, 1.5, 644.51)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_14"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 916.77)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_14"]
+size = Vector3(40, 1.5, 916.77)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_15"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 706.05)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_15"]
+size = Vector3(40, 1.5, 706.05)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_16"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 660.04)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_16"]
+size = Vector3(40, 1.5, 660.04)
+[sub_resource type="BoxMesh" id="BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_17"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(40, 1.5, 568.85)
+[sub_resource type="BoxShape3D" id="BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_17"]
+size = Vector3(40, 1.5, 568.85)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Bayview_Boulevard_0"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(12.0, 0.3, 750.76)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Bayview_Boulevard_0"]
+size = Vector3(12.0, 0.3, 750.76)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Bayview_Boulevard_1"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(12.0, 0.3, 853.27)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Bayview_Boulevard_1"]
+size = Vector3(12.0, 0.3, 853.27)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Bayview_Boulevard_2"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(12.0, 0.3, 659.09)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Bayview_Boulevard_2"]
+size = Vector3(12.0, 0.3, 659.09)
+[sub_resource type="BoxMesh" id="BoxMesh_road_1st_Bay_Street_0"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(10.0, 0.3, 726.7)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_1st_Bay_Street_0"]
+size = Vector3(10.0, 0.3, 726.7)
+[sub_resource type="BoxMesh" id="BoxMesh_road_1st_Bay_Street_1"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(10.0, 0.3, 446.06)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_1st_Bay_Street_1"]
+size = Vector3(10.0, 0.3, 446.06)
+[sub_resource type="BoxMesh" id="BoxMesh_road_15th_Bay_Street_0"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(10.0, 0.3, 561.89)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_15th_Bay_Street_0"]
+size = Vector3(10.0, 0.3, 561.89)
+[sub_resource type="BoxMesh" id="BoxMesh_road_15th_Bay_Street_1"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(10.0, 0.3, 452.67)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_15th_Bay_Street_1"]
+size = Vector3(10.0, 0.3, 452.67)
+[sub_resource type="BoxMesh" id="BoxMesh_road_30th_Bay_Street_0"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(10.0, 0.3, 452.67)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_30th_Bay_Street_0"]
+size = Vector3(10.0, 0.3, 452.67)
+[sub_resource type="BoxMesh" id="BoxMesh_road_30th_Bay_Street_1"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(10.0, 0.3, 344.56)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_30th_Bay_Street_1"]
+size = Vector3(10.0, 0.3, 344.56)
+[sub_resource type="BoxMesh" id="BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_0"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(16.0, 0.3, 1572.51)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_0"]
+size = Vector3(16.0, 0.3, 1572.51)
+[sub_resource type="BoxMesh" id="BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_1"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(16.0, 0.3, 1424.62)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_1"]
+size = Vector3(16.0, 0.3, 1424.62)
+[sub_resource type="BoxMesh" id="BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_2"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(16.0, 0.3, 1352.58)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_2"]
+size = Vector3(16.0, 0.3, 1352.58)
+[sub_resource type="BoxMesh" id="BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_3"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(16.0, 0.3, 387.36)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_3"]
+size = Vector3(16.0, 0.3, 387.36)
+[sub_resource type="BoxMesh" id="BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_4"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(16.0, 0.3, 1353.24)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_4"]
+size = Vector3(16.0, 0.3, 1353.24)
+[sub_resource type="BoxMesh" id="BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_5"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(16.0, 0.3, 1352.24)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_5"]
+size = Vector3(16.0, 0.3, 1352.24)
+[sub_resource type="BoxMesh" id="BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_6"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(16.0, 0.3, 1445.0)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_6"]
+size = Vector3(16.0, 0.3, 1445.0)
+[sub_resource type="BoxMesh" id="BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_7"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(16.0, 0.3, 1863.5)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_7"]
+size = Vector3(16.0, 0.3, 1863.5)
+[sub_resource type="BoxMesh" id="BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_8"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(16.0, 0.3, 1734.0)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_8"]
+size = Vector3(16.0, 0.3, 1734.0)
+[sub_resource type="BoxMesh" id="BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_9"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(16.0, 0.3, 1202.97)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_9"]
+size = Vector3(16.0, 0.3, 1202.97)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Interstate_64_HRBT_and_Norfolk_Expressway_0"]
+material = SubResource("ShaderMaterial_highway")
+size = Vector3(26.0, 0.3, 1917.43)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Interstate_64_HRBT_and_Norfolk_Expressway_0"]
+size = Vector3(26.0, 0.3, 1917.43)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Interstate_64_HRBT_and_Norfolk_Expressway_1"]
+material = SubResource("ShaderMaterial_highway")
+size = Vector3(26.0, 0.3, 1735.35)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Interstate_64_HRBT_and_Norfolk_Expressway_1"]
+size = Vector3(26.0, 0.3, 1735.35)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Interstate_64_HRBT_and_Norfolk_Expressway_2"]
+material = SubResource("ShaderMaterial_highway")
+size = Vector3(26.0, 0.3, 1621.45)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Interstate_64_HRBT_and_Norfolk_Expressway_2"]
+size = Vector3(26.0, 0.3, 1621.45)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Interstate_64_HRBT_and_Norfolk_Expressway_3"]
+material = SubResource("ShaderMaterial_highway")
+size = Vector3(26.0, 0.3, 2212.54)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Interstate_64_HRBT_and_Norfolk_Expressway_3"]
+size = Vector3(26.0, 0.3, 2212.54)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Interstate_64_HRBT_and_Norfolk_Expressway_4"]
+material = SubResource("ShaderMaterial_highway")
+size = Vector3(26.0, 0.3, 1777.05)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Interstate_64_HRBT_and_Norfolk_Expressway_4"]
+size = Vector3(26.0, 0.3, 1777.05)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Interstate_64_HRBT_and_Norfolk_Expressway_5"]
+material = SubResource("ShaderMaterial_highway")
+size = Vector3(26.0, 0.3, 2995.55)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Interstate_64_HRBT_and_Norfolk_Expressway_5"]
+size = Vector3(26.0, 0.3, 2995.55)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Interstate_64_HRBT_and_Norfolk_Expressway_6"]
+material = SubResource("ShaderMaterial_highway")
+size = Vector3(26.0, 0.3, 2436.2)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Interstate_64_HRBT_and_Norfolk_Expressway_6"]
+size = Vector3(26.0, 0.3, 2436.2)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Granby_Street_US_460_Regional_Spine_0"]
+material = SubResource("ShaderMaterial_highway")
+size = Vector3(16.0, 0.3, 1004.23)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Granby_Street_US_460_Regional_Spine_0"]
+size = Vector3(16.0, 0.3, 1004.23)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Granby_Street_US_460_Regional_Spine_1"]
+material = SubResource("ShaderMaterial_highway")
+size = Vector3(16.0, 0.3, 1669.74)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Granby_Street_US_460_Regional_Spine_1"]
+size = Vector3(16.0, 0.3, 1669.74)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Granby_Street_US_460_Regional_Spine_2"]
+material = SubResource("ShaderMaterial_highway")
+size = Vector3(16.0, 0.3, 3154.09)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Granby_Street_US_460_Regional_Spine_2"]
+size = Vector3(16.0, 0.3, 3154.09)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Granby_Street_US_460_Regional_Spine_3"]
+material = SubResource("ShaderMaterial_highway")
+size = Vector3(16.0, 0.3, 3025.98)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Granby_Street_US_460_Regional_Spine_3"]
+size = Vector3(16.0, 0.3, 3025.98)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Granby_Street_US_460_Regional_Spine_4"]
+material = SubResource("ShaderMaterial_highway")
+size = Vector3(16.0, 0.3, 3924.15)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Granby_Street_US_460_Regional_Spine_4"]
+size = Vector3(16.0, 0.3, 3924.15)
+[sub_resource type="BoxMesh" id="BoxMesh_road_East_Little_Creek_Road_VA_247_Lateral_Spine_0"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(14.0, 0.3, 1445.0)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_East_Little_Creek_Road_VA_247_Lateral_Spine_0"]
+size = Vector3(14.0, 0.3, 1445.0)
+[sub_resource type="BoxMesh" id="BoxMesh_road_East_Little_Creek_Road_VA_247_Lateral_Spine_1"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(14.0, 0.3, 1814.34)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_East_Little_Creek_Road_VA_247_Lateral_Spine_1"]
+size = Vector3(14.0, 0.3, 1814.34)
+[sub_resource type="BoxMesh" id="BoxMesh_road_East_Little_Creek_Road_VA_247_Lateral_Spine_2"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(14.0, 0.3, 2040.85)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_East_Little_Creek_Road_VA_247_Lateral_Spine_2"]
+size = Vector3(14.0, 0.3, 2040.85)
+[sub_resource type="BoxMesh" id="BoxMesh_road_East_Little_Creek_Road_VA_247_Lateral_Spine_3"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(14.0, 0.3, 2677.71)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_East_Little_Creek_Road_VA_247_Lateral_Spine_3"]
+size = Vector3(14.0, 0.3, 2677.71)
+[sub_resource type="BoxMesh" id="BoxMesh_road_East_Little_Creek_Road_VA_247_Lateral_Spine_4"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(14.0, 0.3, 3331.96)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_East_Little_Creek_Road_VA_247_Lateral_Spine_4"]
+size = Vector3(14.0, 0.3, 3331.96)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Tidewater_Drive_VA_168_Arterial_Spine_0"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(16.0, 0.3, 2457.99)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Tidewater_Drive_VA_168_Arterial_Spine_0"]
+size = Vector3(16.0, 0.3, 2457.99)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Tidewater_Drive_VA_168_Arterial_Spine_1"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(16.0, 0.3, 2786.81)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Tidewater_Drive_VA_168_Arterial_Spine_1"]
+size = Vector3(16.0, 0.3, 2786.81)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Tidewater_Drive_VA_168_Arterial_Spine_2"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(16.0, 0.3, 4027.62)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Tidewater_Drive_VA_168_Arterial_Spine_2"]
+size = Vector3(16.0, 0.3, 4027.62)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Tidewater_Drive_VA_168_Arterial_Spine_3"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(16.0, 0.3, 2781.96)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Tidewater_Drive_VA_168_Arterial_Spine_3"]
+size = Vector3(16.0, 0.3, 2781.96)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Waterside_Drive_Downtown_Waterfront_0"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(16.0, 0.3, 730.86)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Waterside_Drive_Downtown_Waterfront_0"]
+size = Vector3(16.0, 0.3, 730.86)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Waterside_Drive_Downtown_Waterfront_1"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(16.0, 0.3, 730.81)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Waterside_Drive_Downtown_Waterfront_1"]
+size = Vector3(16.0, 0.3, 730.81)
+[sub_resource type="BoxMesh" id="BoxMesh_pier_Ocean_View_Fishing_Pier_Full_515m_Deck_0"]
+material = SubResource("ShaderMaterial_wood")
+size = Vector3(6, 0.5, 174.55)
+[sub_resource type="BoxShape3D" id="BoxShape3D_pier_Ocean_View_Fishing_Pier_Full_515m_Deck_0"]
+size = Vector3(6, 0.5, 174.55)
+[sub_resource type="BoxMesh" id="BoxMesh_pier_Ocean_View_Fishing_Pier_Full_515m_Deck_1"]
+material = SubResource("ShaderMaterial_wood")
+size = Vector3(6, 0.5, 185.38)
+[sub_resource type="BoxShape3D" id="BoxShape3D_pier_Ocean_View_Fishing_Pier_Full_515m_Deck_1"]
+size = Vector3(6, 0.5, 185.38)
+[sub_resource type="BoxMesh" id="BoxMesh_pier_Ocean_View_Fishing_Pier_Full_515m_Deck_2"]
+material = SubResource("ShaderMaterial_wood")
+size = Vector3(6, 0.5, 164.26)
+[sub_resource type="BoxShape3D" id="BoxShape3D_pier_Ocean_View_Fishing_Pier_Full_515m_Deck_2"]
+size = Vector3(6, 0.5, 164.26)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Naval_Station_Norfolk_Chambers_Field_Runway_10_28_0"]
+material = SubResource("ShaderMaterial_highway")
+size = Vector3(45.0, 0.3, 2234.8)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Naval_Station_Norfolk_Chambers_Field_Runway_10_28_0"]
+size = Vector3(45.0, 0.3, 2234.8)
+[sub_resource type="BoxMesh" id="BoxMesh_road_Norfolk_International_Airport_Runway_05_23_0"]
+material = SubResource("ShaderMaterial_highway")
+size = Vector3(45.0, 0.3, 2505.14)
+[sub_resource type="BoxShape3D" id="BoxShape3D_road_Norfolk_International_Airport_Runway_05_23_0"]
+size = Vector3(45.0, 0.3, 2505.14)
+[sub_resource type="PlaneMesh" id="PlaneMesh_regional_water"]
+material = SubResource("ShaderMaterial_water")
+size = Vector2(24000, 12000)
+subdivide_width = 128
+subdivide_depth = 64
+[sub_resource type="BoxMesh" id="BoxMesh_continental_ground"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(24000, 2.0, 20000)
+[sub_resource type="BoxShape3D" id="BoxShape3D_continental_ground"]
+size = Vector3(24000, 2.0, 20000)
+
+[node name="NorfolkCoastalCorridor3D" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_corridor")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 60, 0)
+light_color = Color(1.0, 0.72, 0.85, 1)
+light_energy = 1.4
+shadow_enabled = true
+
+[node name="RegionalWaterPlane" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -4000)
+mesh = SubResource("PlaneMesh_regional_water")
+
+[node name="ContinentalGround" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.0, 4000)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ContinentalGround"]
+mesh = SubResource("BoxMesh_continental_ground")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ContinentalGround"]
+shape = SubResource("BoxShape3D_continental_ground")
+
+[node name="RegionalGisFeatures" type="Node3D" parent="."]
+
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg0" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.5040, 0, 0.8637, 0, 1, 0, -0.8637, 0, 0.5040, -4217.11, -1.5, -1361.37)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg0"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg0"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_0")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg1" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.4002, 0, 0.9164, 0, 1, 0, -0.9164, 0, 0.4002, -3496.62, -1.5, -1006.3)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg1"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg1"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_1")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg2" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.3297, 0, 0.9441, 0, 1, 0, -0.9441, 0, 0.3297, -2607.12, -1.5, -656.77)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg2"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg2"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_2")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg3" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.2534, 0, 0.9674, 0, 1, 0, -0.9674, 0, 0.2534, -1717.62, -1.5, -384.92)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg3"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg3"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_3")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg4" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.1957, 0, 0.9807, 0, 1, 0, -0.9807, 0, 0.1957, -828.12, -1.5, -179.65)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg4"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_4")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg4"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_4")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg5" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.3522, 0, 0.9359, 0, 1, 0, -0.9359, 0, 0.3522, -191.69, -1.5, -18.75)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg5"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg5"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_5")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg6" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.4344, 0, 0.9007, 0, 1, 0, -0.9007, 0, 0.4344, 253.06, -1.5, 175.43)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg6"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_6")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg6"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_6")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg7" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.6384, 0, 0.7697, 0, 1, 0, -0.7697, 0, 0.6384, 807.13, -1.5, 547.14)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg7"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_7")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg7"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_7")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg8" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.5079, 0, 0.8614, 0, 1, 0, -0.8614, 0, 0.5079, 1296.36, -1.5, 907.76)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg8"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg8"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_8")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg9" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.3840, 0, 0.9233, 0, 1, 0, -0.9233, 0, 0.3840, 1884.86, -1.5, 1185.16)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg9"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_9")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg9"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_9")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg10" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.4612, 0, 0.8873, 0, 1, 0, -0.8873, 0, 0.4612, 2551.98, -1.5, 1490.3)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg10"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_10")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg10"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_10")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg11" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.3265, 0, 0.9452, 0, 1, 0, -0.9452, 0, 0.3265, 3107.91, -1.5, 1728.87)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg11"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_11")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg11"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_11")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg12" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.2529, 0, 0.9675, 0, 1, 0, -0.9675, 0, 0.2529, 3863.99, -1.5, 1950.79)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg12"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_12")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg12"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_12")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg13" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.2582, 0, 0.9661, 0, 1, 0, -0.9661, 0, 0.2582, 4642.31, -1.5, 2156.06)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg13"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_13")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg13"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_13")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg14" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.2421, 0, 0.9703, 0, 1, 0, -0.9703, 0, 0.2421, 5398.38, -1.5, 2350.24)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg14"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_14")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg14"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_14")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg15" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.4715, 0, 0.8819, 0, 1, 0, -0.8819, 0, 0.4715, 6154.45, -1.5, 2627.64)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg15"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_15")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg15"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_15")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg16" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.5884, 0, 0.8086, 0, 1, 0, -0.8086, 0, 0.5884, 6732.63, -1.5, 2988.26)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg16"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_16")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg16"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_16")
+[node name="Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg17" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.7803, 0, 0.6254, 0, 1, 0, -0.6254, 0, 0.7803, 7177.38, -1.5, 3404.36)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg17"]
+mesh = SubResource("BoxMesh_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_17")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_Seg17"]
+shape = SubResource("BoxShape3D_coast_Chesapeake_Bay_Coastal_Shoreline_Willoughby_to_Little_Creek_17")
+[node name="Bayview_Boulevard_Seg0" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(-0.7686, 0, 0.6398, 0, 1, 0, -0.6398, 0, -0.7686, 710.72, 1.9, 2805.18)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Bayview_Boulevard_Seg0"]
+mesh = SubResource("BoxMesh_road_Bayview_Boulevard_0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Bayview_Boulevard_Seg0"]
+shape = SubResource("BoxShape3D_road_Bayview_Boulevard_0")
+[node name="Bayview_Boulevard_Seg1" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(-0.7803, 0, 0.6254, 0, 1, 0, -0.6254, 0, -0.7803, 1217.73, 1.5, 2183.8)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Bayview_Boulevard_Seg1"]
+mesh = SubResource("BoxMesh_road_Bayview_Boulevard_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Bayview_Boulevard_Seg1"]
+shape = SubResource("BoxShape3D_road_Bayview_Boulevard_1")
+[node name="Bayview_Boulevard_Seg2" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(-0.8417, 0, 0.5399, 0, 1, 0, -0.5399, 0, -0.8417, 1662.48, 1.1, 1573.52)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Bayview_Boulevard_Seg2"]
+mesh = SubResource("BoxMesh_road_Bayview_Boulevard_2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Bayview_Boulevard_Seg2"]
+shape = SubResource("BoxShape3D_road_Bayview_Boulevard_2")
+[node name="1st_Bay_Street_Seg0" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.9925, 0, -0.1224, 0, 1, 0, 0.1224, 0, 0.9925, 283.75, 1.2, 602.62)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/1st_Bay_Street_Seg0"]
+mesh = SubResource("BoxMesh_road_1st_Bay_Street_0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/1st_Bay_Street_Seg0"]
+shape = SubResource("BoxShape3D_road_1st_Bay_Street_0")
+[node name="1st_Bay_Street_Seg1" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.9950, 0, -0.0997, 0, 1, 0, 0.0997, 0, 0.9950, 217.04, 1.2, 1185.16)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/1st_Bay_Street_Seg1"]
+mesh = SubResource("BoxMesh_road_1st_Bay_Street_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/1st_Bay_Street_Seg1"]
+shape = SubResource("BoxShape3D_road_1st_Bay_Street_1")
+[node name="15th_Bay_Street_Seg0" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.9874, 0, -0.1583, 0, 1, 0, 0.1583, 0, 0.9874, 1440.11, 1.1, 1351.6)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/15th_Bay_Street_Seg0"]
+mesh = SubResource("BoxMesh_road_15th_Bay_Street_0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/15th_Bay_Street_Seg0"]
+shape = SubResource("BoxShape3D_road_15th_Bay_Street_0")
+[node name="15th_Bay_Street_Seg1" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.9805, 0, -0.1965, 0, 1, 0, 0.1965, 0, 0.9805, 1351.16, 1.45, 1850.92)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/15th_Bay_Street_Seg1"]
+mesh = SubResource("BoxMesh_road_15th_Bay_Street_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/15th_Bay_Street_Seg1"]
+shape = SubResource("BoxShape3D_road_15th_Bay_Street_1")
+[node name="30th_Bay_Street_Seg0" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.9805, 0, -0.1965, 0, 1, 0, 0.1965, 0, 0.9805, 2774.36, 0.8, 1961.88)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/30th_Bay_Street_Seg0"]
+mesh = SubResource("BoxMesh_road_30th_Bay_Street_0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/30th_Bay_Street_Seg0"]
+shape = SubResource("BoxShape3D_road_30th_Bay_Street_0")
+[node name="30th_Bay_Street_Seg1" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.9661, 0, -0.2581, 0, 1, 0, 0.2581, 0, 0.9661, 2685.4, 0.75, 2350.24)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/30th_Bay_Street_Seg1"]
+mesh = SubResource("BoxMesh_road_30th_Bay_Street_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/30th_Bay_Street_Seg1"]
+shape = SubResource("BoxShape3D_road_30th_Bay_Street_1")
+[node name="US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg0" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.5292, 0, 0.8485, 0, 1, 0, -0.8485, 0, 0.5292, -3718.99, 1.2, -1006.3)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg0"]
+mesh = SubResource("BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg0"]
+shape = SubResource("BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_0")
+[node name="US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg1" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.3505, 0, 0.9366, 0, 1, 0, -0.9366, 0, 0.3505, -2384.74, 1.1, -340.54)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg1"]
+mesh = SubResource("BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg1"]
+shape = SubResource("BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_1")
+[node name="US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg2" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.1641, 0, 0.9865, 0, 1, 0, -0.9865, 0, 0.1641, -1050.49, 1.2, 20.08)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg2"]
+mesh = SubResource("BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg2"]
+shape = SubResource("BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_2")
+[node name="US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg3" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.1432, 0, 0.9897, 0, 1, 0, -0.9897, 0, 0.1432, -191.69, 1.3, 158.78)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg3"]
+mesh = SubResource("BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg3"]
+shape = SubResource("BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_3")
+[node name="US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg4" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.5739, 0, 0.8189, 0, 1, 0, -0.8189, 0, 0.5739, 554.07, 1.1, 574.88)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg4"]
+mesh = SubResource("BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_4")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg4"]
+shape = SubResource("BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_4")
+[node name="US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg5" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.4924, 0, 0.8704, 0, 1, 0, -0.8704, 0, 0.4924, 1696.64, 0.8, 1296.12)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg5"]
+mesh = SubResource("BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg5"]
+shape = SubResource("BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_5")
+[node name="US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg6" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.3840, 0, 0.9233, 0, 1, 0, -0.9233, 0, 0.3840, 2952.26, 0.6, 1906.4)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg6"]
+mesh = SubResource("BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_6")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg6"]
+shape = SubResource("BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_6")
+[node name="US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg7" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.2977, 0, 0.9547, 0, 1, 0, -0.9547, 0, 0.2977, 4508.88, 0.4, 2461.2)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg7"]
+mesh = SubResource("BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_7")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg7"]
+shape = SubResource("BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_7")
+[node name="US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg8" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.3840, 0, 0.9233, 0, 1, 0, -0.9233, 0, 0.3840, 6198.93, 0.45, 3071.48)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg8"]
+mesh = SubResource("BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg8"]
+shape = SubResource("BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_8")
+[node name="US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg9" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.4612, 0, 0.8873, 0, 1, 0, -0.8873, 0, 0.4612, 7533.18, 0.85, 3681.76)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg9"]
+mesh = SubResource("BoxMesh_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_9")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_Seg9"]
+shape = SubResource("BoxShape3D_road_US_60_Coastal_Highway_Ocean_View_Ave___Shore_Dr_9")
+[node name="Interstate_64_HRBT_and_Norfolk_Expressway_Seg0" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.6597, 0, 0.7515, 0, 1, 0, -0.7515, 0, 0.6597, -3772.36, 4.05, -889.79)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Interstate_64_HRBT_and_Norfolk_Expressway_Seg0"]
+mesh = SubResource("BoxMesh_road_Interstate_64_HRBT_and_Norfolk_Expressway_0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Interstate_64_HRBT_and_Norfolk_Expressway_Seg0"]
+shape = SubResource("BoxShape3D_road_Interstate_64_HRBT_and_Norfolk_Expressway_0")
+[node name="Interstate_64_HRBT_and_Norfolk_Expressway_Seg1" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.6394, 0, 0.7689, 0, 1, 0, -0.7689, 0, 0.6394, -2384.74, 3.55, 297.48)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Interstate_64_HRBT_and_Norfolk_Expressway_Seg1"]
+mesh = SubResource("BoxMesh_road_Interstate_64_HRBT_and_Norfolk_Expressway_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Interstate_64_HRBT_and_Norfolk_Expressway_Seg1"]
+shape = SubResource("BoxShape3D_road_Interstate_64_HRBT_and_Norfolk_Expressway_1")
+[node name="Interstate_64_HRBT_and_Norfolk_Expressway_Seg2" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.7527, 0, 0.6583, 0, 1, 0, -0.6583, 0, 0.7527, -1183.92, 3.05, 1462.56)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Interstate_64_HRBT_and_Norfolk_Expressway_Seg2"]
+mesh = SubResource("BoxMesh_road_Interstate_64_HRBT_and_Norfolk_Expressway_2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Interstate_64_HRBT_and_Norfolk_Expressway_Seg2"]
+shape = SubResource("BoxShape3D_road_Interstate_64_HRBT_and_Norfolk_Expressway_2")
+[node name="Interstate_64_HRBT_and_Norfolk_Expressway_Seg3" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.8526, 0, 0.5226, 0, 1, 0, -0.5226, 0, 0.8526, -72.05, 2.55, 3016.0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Interstate_64_HRBT_and_Norfolk_Expressway_Seg3"]
+mesh = SubResource("BoxMesh_road_Interstate_64_HRBT_and_Norfolk_Expressway_3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Interstate_64_HRBT_and_Norfolk_Expressway_Seg3"]
+shape = SubResource("BoxShape3D_road_Interstate_64_HRBT_and_Norfolk_Expressway_3")
+[node name="Interstate_64_HRBT_and_Norfolk_Expressway_Seg4" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.9366, 0, 0.3504, 0, 1, 0, -0.3504, 0, 0.9366, 817.45, 2.3, 4791.36)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Interstate_64_HRBT_and_Norfolk_Expressway_Seg4"]
+mesh = SubResource("BoxMesh_road_Interstate_64_HRBT_and_Norfolk_Expressway_4")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Interstate_64_HRBT_and_Norfolk_Expressway_Seg4"]
+shape = SubResource("BoxShape3D_road_Interstate_64_HRBT_and_Norfolk_Expressway_4")
+[node name="Interstate_64_HRBT_and_Norfolk_Expressway_Seg5" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.5556, 0, 0.8314, 0, 1, 0, -0.8314, 0, 0.5556, 2374.08, 2.55, 6455.76)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Interstate_64_HRBT_and_Norfolk_Expressway_Seg5"]
+mesh = SubResource("BoxMesh_road_Interstate_64_HRBT_and_Norfolk_Expressway_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Interstate_64_HRBT_and_Norfolk_Expressway_Seg5"]
+shape = SubResource("BoxShape3D_road_Interstate_64_HRBT_and_Norfolk_Expressway_5")
+[node name="Interstate_64_HRBT_and_Norfolk_Expressway_Seg6" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.6832, 0, 0.7303, 0, 1, 0, -0.7303, 0, 0.6832, 4508.88, 2.8, 8120.16)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Interstate_64_HRBT_and_Norfolk_Expressway_Seg6"]
+mesh = SubResource("BoxMesh_road_Interstate_64_HRBT_and_Norfolk_Expressway_6")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Interstate_64_HRBT_and_Norfolk_Expressway_Seg6"]
+shape = SubResource("BoxShape3D_road_Interstate_64_HRBT_and_Norfolk_Expressway_6")
+[node name="Granby_Street_US_460_Regional_Spine_Seg0" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.9944, 0, 0.1054, 0, 1, 0, -0.1054, 0, 0.9944, 52.92, 1.5, 685.84)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Granby_Street_US_460_Regional_Spine_Seg0"]
+mesh = SubResource("BoxMesh_road_Granby_Street_US_460_Regional_Spine_0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Granby_Street_US_460_Regional_Spine_Seg0"]
+shape = SubResource("BoxShape3D_road_Granby_Street_US_460_Regional_Spine_0")
+[node name="Granby_Street_US_460_Regional_Spine_Seg1" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.9968, 0, -0.0799, 0, 1, 0, 0.0799, 0, 0.9968, 39.14, 1.65, 2017.36)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Granby_Street_US_460_Regional_Spine_Seg1"]
+mesh = SubResource("BoxMesh_road_Granby_Street_US_460_Regional_Spine_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Granby_Street_US_460_Regional_Spine_Seg1"]
+shape = SubResource("BoxShape3D_road_Granby_Street_US_460_Regional_Spine_1")
+[node name="Granby_Street_US_460_Regional_Spine_Seg2" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.9991, 0, -0.0423, 0, 1, 0, 0.0423, 0, 0.9991, -94.28, 2.15, 4425.19)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Granby_Street_US_460_Regional_Spine_Seg2"]
+mesh = SubResource("BoxMesh_road_Granby_Street_US_460_Regional_Spine_2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Granby_Street_US_460_Regional_Spine_Seg2"]
+shape = SubResource("BoxShape3D_road_Granby_Street_US_460_Regional_Spine_2")
+[node name="Granby_Street_US_460_Regional_Spine_Seg3" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.9754, 0, -0.2205, 0, 1, 0, 0.2205, 0, 0.9754, -494.56, 2.3, 7476.6)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Granby_Street_US_460_Regional_Spine_Seg3"]
+mesh = SubResource("BoxMesh_road_Granby_Street_US_460_Regional_Spine_3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Granby_Street_US_460_Regional_Spine_Seg3"]
+shape = SubResource("BoxShape3D_road_Granby_Street_US_460_Regional_Spine_3")
+[node name="Granby_Street_US_460_Regional_Spine_Seg4" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.9388, 0, -0.3446, 0, 1, 0, 0.3446, 0, 0.9388, -1504.14, 1.7, 10794.3)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Granby_Street_US_460_Regional_Spine_Seg4"]
+mesh = SubResource("BoxMesh_road_Granby_Street_US_460_Regional_Spine_4")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Granby_Street_US_460_Regional_Spine_Seg4"]
+shape = SubResource("BoxShape3D_road_Granby_Street_US_460_Regional_Spine_4")
+[node name="East_Little_Creek_Road_VA_247_Lateral_Spine_Seg0" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.3840, 0, 0.9233, 0, 1, 0, -0.9233, 0, 0.3840, -2384.74, 2.2, 4791.36)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/East_Little_Creek_Road_VA_247_Lateral_Spine_Seg0"]
+mesh = SubResource("BoxMesh_road_East_Little_Creek_Road_VA_247_Lateral_Spine_0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/East_Little_Creek_Road_VA_247_Lateral_Spine_Seg0"]
+shape = SubResource("BoxShape3D_road_East_Little_Creek_Road_VA_247_Lateral_Spine_0")
+[node name="East_Little_Creek_Road_VA_247_Lateral_Spine_Seg1" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.5137, 0, 0.8580, 0, 1, 0, -0.8580, 0, 0.5137, -939.31, 2.3, 5534.8)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/East_Little_Creek_Road_VA_247_Lateral_Spine_Seg1"]
+mesh = SubResource("BoxMesh_road_East_Little_Creek_Road_VA_247_Lateral_Spine_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/East_Little_Creek_Road_VA_247_Lateral_Spine_Seg1"]
+shape = SubResource("BoxShape3D_road_East_Little_Creek_Road_VA_247_Lateral_Spine_1")
+[node name="East_Little_Creek_Road_VA_247_Lateral_Spine_Seg2" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.1957, 0, 0.9807, 0, 1, 0, -0.9807, 0, 0.1957, 839.69, 2.2, 6200.56)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/East_Little_Creek_Road_VA_247_Lateral_Spine_Seg2"]
+mesh = SubResource("BoxMesh_road_East_Little_Creek_Road_VA_247_Lateral_Spine_2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/East_Little_Creek_Road_VA_247_Lateral_Spine_Seg2"]
+shape = SubResource("BoxShape3D_road_East_Little_Creek_Road_VA_247_Lateral_Spine_2")
+[node name="East_Little_Creek_Road_VA_247_Lateral_Spine_Seg3" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.0829, 0, 0.9966, 0, 1, 0, -0.9966, 0, 0.0829, 3174.63, 2.0, 6511.24)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/East_Little_Creek_Road_VA_247_Lateral_Spine_Seg3"]
+mesh = SubResource("BoxMesh_road_East_Little_Creek_Road_VA_247_Lateral_Spine_3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/East_Little_Creek_Road_VA_247_Lateral_Spine_Seg3"]
+shape = SubResource("BoxShape3D_road_East_Little_Creek_Road_VA_247_Lateral_Spine_3")
+[node name="East_Little_Creek_Road_VA_247_Lateral_Spine_Seg4" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(-0.3563, 0, 0.9344, 0, 1, 0, -0.9344, 0, -0.3563, 6065.51, 1.5, 6028.57)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/East_Little_Creek_Road_VA_247_Lateral_Spine_Seg4"]
+mesh = SubResource("BoxMesh_road_East_Little_Creek_Road_VA_247_Lateral_Spine_4")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/East_Little_Creek_Road_VA_247_Lateral_Spine_Seg4"]
+shape = SubResource("BoxShape3D_road_East_Little_Creek_Road_VA_247_Lateral_Spine_4")
+[node name="Tidewater_Drive_VA_168_Arterial_Spine_Seg0" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.9931, 0, 0.1169, 0, 1, 0, -0.1169, 0, 0.9931, 1251.89, 1.4, 2183.8)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Tidewater_Drive_VA_168_Arterial_Spine_Seg0"]
+mesh = SubResource("BoxMesh_road_Tidewater_Drive_VA_168_Arterial_Spine_0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Tidewater_Drive_VA_168_Arterial_Spine_Seg0"]
+shape = SubResource("BoxShape3D_road_Tidewater_Drive_VA_168_Arterial_Spine_0")
+[node name="Tidewater_Drive_VA_168_Arterial_Spine_Seg1" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.9954, 0, -0.0958, 0, 1, 0, 0.0958, 0, 0.9954, 1262.2, 2.0, 4791.36)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Tidewater_Drive_VA_168_Arterial_Spine_Seg1"]
+mesh = SubResource("BoxMesh_road_Tidewater_Drive_VA_168_Arterial_Spine_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Tidewater_Drive_VA_168_Arterial_Spine_Seg1"]
+shape = SubResource("BoxShape3D_road_Tidewater_Drive_VA_168_Arterial_Spine_1")
+[node name="Tidewater_Drive_VA_168_Arterial_Spine_Seg2" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.9642, 0, -0.2650, 0, 1, 0, 0.2650, 0, 0.9642, 595.08, 1.85, 8120.16)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Tidewater_Drive_VA_168_Arterial_Spine_Seg2"]
+mesh = SubResource("BoxMesh_road_Tidewater_Drive_VA_168_Arterial_Spine_2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Tidewater_Drive_VA_168_Arterial_Spine_Seg2"]
+shape = SubResource("BoxShape3D_road_Tidewater_Drive_VA_168_Arterial_Spine_2")
+[node name="Tidewater_Drive_VA_168_Arterial_Spine_Seg3" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.8775, 0, -0.4796, 0, 1, 0, 0.4796, 0, 0.8775, -605.74, 1.35, 11282.52)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Tidewater_Drive_VA_168_Arterial_Spine_Seg3"]
+mesh = SubResource("BoxMesh_road_Tidewater_Drive_VA_168_Arterial_Spine_3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Tidewater_Drive_VA_168_Arterial_Spine_Seg3"]
+shape = SubResource("BoxShape3D_road_Tidewater_Drive_VA_168_Arterial_Spine_3")
+[node name="Waterside_Drive_Downtown_Waterfront_Seg0" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.6832, 0, 0.7303, 0, 1, 0, -0.7303, 0, 0.6832, -2873.97, 1.1, 12641.78)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Waterside_Drive_Downtown_Waterfront_Seg0"]
+mesh = SubResource("BoxMesh_road_Waterside_Drive_Downtown_Waterfront_0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Waterside_Drive_Downtown_Waterfront_Seg0"]
+shape = SubResource("BoxShape3D_road_Waterside_Drive_Downtown_Waterfront_0")
+[node name="Waterside_Drive_Downtown_Waterfront_Seg1" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.2278, 0, 0.9737, 0, 1, 0, -0.9737, 0, 0.2278, -2251.32, 1.2, 12974.66)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Waterside_Drive_Downtown_Waterfront_Seg1"]
+mesh = SubResource("BoxMesh_road_Waterside_Drive_Downtown_Waterfront_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Waterside_Drive_Downtown_Waterfront_Seg1"]
+shape = SubResource("BoxShape3D_road_Waterside_Drive_Downtown_Waterfront_1")
+[node name="Ocean_View_Fishing_Pier_Full_515m_Deck_Seg0" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(-0.9656, 0, -0.2599, 0, 1, 0, 0.2599, 0, -0.9656, -22.68, 2.75, -84.28)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Ocean_View_Fishing_Pier_Full_515m_Deck_Seg0"]
+mesh = SubResource("BoxMesh_pier_Ocean_View_Fishing_Pier_Full_515m_Deck_0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Ocean_View_Fishing_Pier_Full_515m_Deck_Seg0"]
+shape = SubResource("BoxShape3D_pier_Ocean_View_Fishing_Pier_Full_515m_Deck_0")
+[node name="Ocean_View_Fishing_Pier_Full_515m_Deck_Seg1" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(-0.9577, 0, -0.2879, 0, 1, 0, 0.2879, 0, -0.9577, -72.05, 3.25, -257.31)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Ocean_View_Fishing_Pier_Full_515m_Deck_Seg1"]
+mesh = SubResource("BoxMesh_pier_Ocean_View_Fishing_Pier_Full_515m_Deck_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Ocean_View_Fishing_Pier_Full_515m_Deck_Seg1"]
+shape = SubResource("BoxShape3D_pier_Ocean_View_Fishing_Pier_Full_515m_Deck_1")
+[node name="Ocean_View_Fishing_Pier_Full_515m_Deck_Seg2" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(-0.9458, 0, -0.3249, 0, 1, 0, 0.3249, 0, -0.9458, -125.41, 3.75, -423.75)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Ocean_View_Fishing_Pier_Full_515m_Deck_Seg2"]
+mesh = SubResource("BoxMesh_pier_Ocean_View_Fishing_Pier_Full_515m_Deck_2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Ocean_View_Fishing_Pier_Full_515m_Deck_Seg2"]
+shape = SubResource("BoxShape3D_pier_Ocean_View_Fishing_Pier_Full_515m_Deck_2")
+[node name="Naval_Station_Norfolk_Chambers_Field_Runway_10_28_Seg0" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(0.0993, 0, 0.9951, 0, 1, 0, -0.9951, 0, 0.0993, -2829.49, 2.1, 2405.72)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Naval_Station_Norfolk_Chambers_Field_Runway_10_28_Seg0"]
+mesh = SubResource("BoxMesh_road_Naval_Station_Norfolk_Chambers_Field_Runway_10_28_0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Naval_Station_Norfolk_Chambers_Field_Runway_10_28_Seg0"]
+shape = SubResource("BoxShape3D_road_Naval_Station_Norfolk_Chambers_Field_Runway_10_28_0")
+[node name="Norfolk_International_Airport_Runway_05_23_Seg0" type="StaticBody3D" parent="RegionalGisFeatures"]
+transform = Transform3D(-0.7973, 0, 0.6036, 0, 1, 0, -0.6036, 0, -0.7973, 5087.06, 3.1, 7398.92)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RegionalGisFeatures/Norfolk_International_Airport_Runway_05_23_Seg0"]
+mesh = SubResource("BoxMesh_road_Norfolk_International_Airport_Runway_05_23_0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RegionalGisFeatures/Norfolk_International_Airport_Runway_05_23_Seg0"]
+shape = SubResource("BoxShape3D_road_Norfolk_International_Airport_Runway_05_23_0")
+
+[node name="ChesapeakeSurveyTerminal" parent="." instance=ExtResource("6_terminal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -152.1, 5.0, -501.43)
+
+[node name="ChesapeakeAbyssalMonolith" parent="." instance=ExtResource("9_monolith")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -383.37, -2.0, -1588.84)
+
+[node name="WilloughbyRiftGate" parent="." instance=ExtResource("10_rift")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4492.86, 2.0, -1522.26)
+
+[node name="BayviewExplorer" parent="." instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+
+[node name="GisNavHud" parent="." instance=ExtResource("5_hud")]
+
+[node name="PostProcessStack" type="CanvasLayer" parent="."]
+
+[node name="Layer1_PixelQuantizer" type="ColorRect" parent="PostProcessStack"]
+material = SubResource("ShaderMaterial_post_pixel")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Layer2_CrtApertureGrille" type="ColorRect" parent="PostProcessStack"]
+material = SubResource("ShaderMaterial_post_crt")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

@@ -1,0 +1,90 @@
+[gd_scene load_steps=11 format=3 uid="uid://norfolk_city_env_01"]
+
+[ext_resource type="Script" path="res://tools/citygen/osm_to_godot.gd" id="1_city"]
+[ext_resource type="PackedScene" uid="uid://c_alien_fish_bay" path="res://scenes/ambient/AlienFish.tscn" id="2_fish"]
+[ext_resource type="Script" path="res://scripts/terrain/OceanViewWorldStreamer.gd" id="3_streamer"]
+[ext_resource type="Script" path="res://scripts/terrain/OceanViewWaterTerrain.gd" id="4_water"]
+[ext_resource type="Script" path="res://scripts/terrain/OceanViewRoadBuilder.gd" id="5_roads"]
+[ext_resource type="Script" path="res://scripts/terrain/OceanViewBuildingGenerator.gd" id="6_bldgs"]
+[ext_resource type="Script" path="res://scripts/terrain/OceanViewPierBuilder.gd" id="7_piers"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_norfolk"]
+sky_top_color = Color(0.24, 0.56, 0.9, 1)
+sky_horizon_color = Color(0.72, 0.84, 0.96, 1)
+ground_bottom_color = Color(0.22, 0.28, 0.34, 1)
+ground_horizon_color = Color(0.55, 0.68, 0.82, 1)
+
+[sub_resource type="Sky" id="Sky_norfolk"]
+sky_material = SubResource("ProceduralSkyMaterial_norfolk")
+
+[sub_resource type="Environment" id="Environment_norfolk"]
+background_mode = 2
+sky = SubResource("Sky_norfolk")
+ambient_light_source = 2
+ambient_light_color = Color(0.68, 0.78, 0.9, 1)
+ambient_light_energy = 1.8
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.75
+glow_bloom = 0.2
+
+[node name="NorfolkCity" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_norfolk")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 40, 0)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 2.6
+shadow_enabled = true
+
+[node name="CityBuilder" type="Node" parent="."]
+script = ExtResource("1_city")
+city_json = "res://citygen/norfolk_city.json"
+build_on_ready = true
+
+[node name="WorldStreamer" type="Node3D" parent="."]
+script = ExtResource("3_streamer")
+chunk_size = 600.0
+rebase_distance_threshold = 1500.0
+active_chunk_radius = 1
+
+[node name="WaterTerrain" type="Node3D" parent="WorldStreamer"]
+script = ExtResource("4_water")
+water_width = 14000.0
+water_depth = 5000.0
+beach_width = 14000.0
+beach_depth = 400.0
+generate_on_ready = true
+
+[node name="RoadBuilder" type="Node3D" parent="WorldStreamer"]
+script = ExtResource("5_roads")
+gis_data_path = "res://data/gis/ocean_view_coastal.json"
+generate_on_ready = true
+generate_collision = true
+
+[node name="BuildingGenerator" type="Node3D" parent="WorldStreamer"]
+script = ExtResource("6_bldgs")
+gis_data_path = "res://data/gis/ocean_view_coastal.json"
+generate_on_ready = true
+generate_collision = true
+max_buildings_to_generate = 80
+
+[node name="PierBuilder" type="Node3D" parent="WorldStreamer"]
+script = ExtResource("7_piers")
+gis_data_path = "res://data/gis/ocean_view_coastal.json"
+generate_on_ready = true
+generate_collision = true
+
+[node name="BayFauna" type="Node3D" parent="."]
+
+[node name="AlienFishAlpha" parent="BayFauna" instance=ExtResource("2_fish")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -450)
+orbit_radius = 50.0
+
+[node name="AlienFishBeta" parent="BayFauna" instance=ExtResource("2_fish")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 0, -520)
+swim_speed = 4.8
+orbit_radius = 65.0
+base_depth = -4.0

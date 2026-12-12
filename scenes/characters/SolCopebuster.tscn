@@ -1,0 +1,72 @@
+[gd_scene load_steps=10 format=3 uid="uid://c_sol_copebuster_v1"]
+
+[ext_resource type="Script" path="res://src/player/PlayerController3D.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/male_base_mesh.glb" id="2_base"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/Ironman_Chassis.glb" id="3_suit"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/Cope_Head.glb" id="4_head"]
+[ext_resource type="PackedScene" path="res://combat/ProtonBlade.tscn" id="5_blade"]
+[ext_resource type="Script" path="res://combat/CombatManager.gd" id="6_combat"]
+[ext_resource type="Script" path="res://scripts/gdscript/SolSuitVFX.gd" id="7_suit_vfx"]
+[ext_resource type="Script" path="res://scripts/gdscript/MB_CopilotSocket.gd" id="8_mb_socket"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_sol"]
+radius = 0.45
+height = 1.9
+
+[node name="SolCopebuster" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_ctrl")
+character_name = "Sol (Copebuster v1)"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("CapsuleShape3D_sol")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="RiggedBase" parent="Visuals" instance=ExtResource("2_base")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+
+[node name="SuitShell" parent="Visuals" instance=ExtResource("3_suit")]
+transform = Transform3D(0.32, 0, 0, 0, 0.32, 0, 0, 0, 0.32, 0, 1.05, 0)
+visible = false
+
+[node name="CopeHead" parent="Visuals" instance=ExtResource("4_head")]
+transform = Transform3D(0.24, 0, 0, 0, 0.24, 0, 0, 0, 0.24, 0, 1.62, 0.02)
+
+[node name="ProtonBlade" parent="Visuals" instance=ExtResource("5_blade")]
+transform = Transform3D(0.3, -0.17, 0, 0.17, 0.3, 0, 0, 0, 0.35, 0.32, 1.15, -0.18)
+
+[node name="SolSuitVFX" type="Node3D" parent="Visuals"]
+script = ExtResource("7_suit_vfx")
+
+[node name="SolParticles" type="GPUParticles3D" parent="Visuals/SolSuitVFX"]
+emitting = false
+amount = 32
+
+[node name="SuitMesh" type="MeshInstance3D" parent="Visuals/SolSuitVFX"]
+
+[node name="AuraLight" type="OmniLight3D" parent="Visuals/SolSuitVFX"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+light_color = Color(0.2, 0.8, 1, 1)
+light_energy = 1.5
+omni_range = 4.5
+
+[node name="CombatManager" type="Node" parent="."]
+script = ExtResource("6_combat")
+
+[node name="MB_CopilotSocket" type="Node" parent="."]
+script = ExtResource("8_mb_socket")
+
+[node name="CameraPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 0, 0)
+spring_length = 3.5
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
+current = true
+fov = 75.0

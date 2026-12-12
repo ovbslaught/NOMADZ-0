@@ -1,0 +1,57 @@
+[gd_scene load_steps=5 format=3 uid="uid://cosmic_player_roster_001"]
+
+[ext_resource type="Script" path="res://scripts/core/CosmicRiderController.gd" id="1_crc"]
+[ext_resource type="PackedScene" path="res://scenes/vehicles/CosmicBoard.tscn" id="2_board"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.45
+height = 1.9
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_surfer_standin"]
+radius = 0.35
+height = 1.75
+
+[node name="CosmicPlayer" type="CharacterBody3D" node_paths=PackedStringArray("board_node", "camera_arm", "character_container")]
+motion_mode = 1
+script = ExtResource("1_crc")
+board_node = NodePath("CosmicBoard")
+camera_arm = NodePath("CameraPivot/SpringArm3D")
+character_container = NodePath("CharacterSlots")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="CharacterSlots" type="Node3D" parent="."]
+
+[node name="SilverSurfer" type="Node3D" parent="CharacterSlots"]
+
+[node name="SurferMesh" type="MeshInstance3D" parent="CharacterSlots/SilverSurfer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+mesh = SubResource("CapsuleMesh_surfer_standin")
+
+[node name="IronMan" type="Node3D" parent="CharacterSlots"]
+visible = false
+
+[node name="TantalusPilot" type="Node3D" parent="CharacterSlots"]
+visible = false
+
+[node name="DragonSuit" type="Node3D" parent="CharacterSlots"]
+visible = false
+
+[node name="TacticalOp" type="Node3D" parent="CharacterSlots"]
+visible = false
+
+[node name="CosmicBoard" parent="." instance=ExtResource("2_board")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+
+[node name="CameraPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
+spring_length = 4.2
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
+current = true
+fov = 75.0

@@ -1,0 +1,44 @@
+[gd_scene load_steps=5 format=3 uid="uid://b8nomadz0postprocess"]
+
+[ext_resource type="Shader" path="res://shaders/bayer_dither_palette.gdshader" id="1_dither_shader"]
+[ext_resource type="Shader" path="res://shaders/atomic_crt_scanlines.gdshader" id="2_crt_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dither"]
+shader = ExtResource("1_dither_shader")
+shader_parameter/quantization_levels = 8
+shader_parameter/dither_intensity = 0.35
+shader_parameter/dither_scale = 1.0
+shader_parameter/palette_mix = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
+shader = ExtResource("2_crt_shader")
+shader_parameter/barrel_curvature = Vector2(3.2, 3.8)
+shader_parameter/raster_lines = 360.0
+shader_parameter/scanline_strength = 0.28
+shader_parameter/scanline_sweep_speed = 0.85
+shader_parameter/scanline_sweep_intensity = 0.06
+shader_parameter/phosphor_mask_strength = 0.22
+shader_parameter/phosphor_darkness = 0.65
+shader_parameter/chromatic_aberration = 1.4
+shader_parameter/vignette_power = 0.25
+
+[node name="AtomicAgePostProcess" type="CanvasLayer"]
+layer = 120
+
+[node name="BayerDitherPass" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_dither")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CRTScanlinePass" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_crt")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

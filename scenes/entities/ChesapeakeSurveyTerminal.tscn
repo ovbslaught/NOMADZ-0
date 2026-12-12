@@ -1,0 +1,43 @@
+[gd_scene load_steps=5 format=3 uid="uid://cbcraterterminal01"]
+
+[ext_resource type="Script" path="res://scripts/entities/ChesapeakeSurveyTerminal.gd" id="1_term"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_pedestal"]
+size = Vector3(1.2, 1.4, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pedestal"]
+size = Vector3(1.2, 1.4, 0.8)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_interact"]
+radius = 3.5
+
+[node name="ChesapeakeSurveyTerminal" type="StaticBody3D"]
+script = ExtResource("1_term")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("BoxMesh_pedestal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("BoxShape3D_pedestal")
+
+[node name="TerminalLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(1, 0.75, 0.2, 1)
+light_energy = 2.5
+omni_range = 6.0
+
+[node name="PromptLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+billboard = 1
+text = "[PRESS 'E' TO SCAN CHESAPEAKE IMPACT CRATER]"
+font_size = 28
+outline_size = 8
+modulate = Color(1, 0.85, 0.3, 1)
+
+[node name="InteractionArea" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("SphereShape3D_interact")

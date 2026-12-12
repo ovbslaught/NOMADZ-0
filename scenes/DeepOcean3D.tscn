@@ -1,0 +1,71 @@
+[gd_scene load_steps=9 format=3 uid="uid://nomadz-deepocean-01"]
+
+[ext_resource type="Script" path="res://addons/nomadz_scene_kit/scripts/environment_manager.gd" id="1_env"]
+[ext_resource type="Script" path="res://addons/nomadz_scene_kit/scripts/underwater_post.gd" id="2_uw"]
+[ext_resource type="Script" path="res://scripts/terrain/VoxelFieldGenerator.gd" id="3_vfg"]
+[ext_resource type="PackedScene" uid="uid://dp71a3m8n9k2" path="res://scenes/player/SolIronCopePlayer.tscn" id="4_player"]
+[ext_resource type="PackedScene" path="res://scenes/entities/EnemyDrone.tscn" id="5_drone"]
+[ext_resource type="PackedScene" path="res://scenes/entities/SignalRelay.tscn" id="6_relay"]
+[ext_resource type="PackedScene" path="res://scenes/environment/ExtractionGate.tscn" id="7_gate"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_trench"]
+vertex_color_use_as_albedo = true
+roughness = 0.75
+metallic = 0.2
+
+[node name="DeepOceanWorld" type="Node3D"]
+
+[node name="EnvironmentManager" type="Node" parent="."]
+script = ExtResource("1_env")
+current_biome = 0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="EnvironmentManager"]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="EnvironmentManager"]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 20, 0)
+light_color = Color(0.12, 0.55, 0.82, 1)
+light_energy = 0.85
+shadow_enabled = true
+
+[node name="UnderwaterPost" type="CanvasLayer" parent="."]
+script = ExtResource("2_uw")
+
+[node name="VoxelAbyssalTrench" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -25, 0)
+script = ExtResource("3_vfg")
+chunk_size = Vector3i(48, 28, 48)
+voxel_scale = 1.0
+terrain_seed = 3301
+surface_frequency = 0.03
+surface_height = 14.0
+cave_frequency = 0.06
+cave_threshold = 0.38
+crystal_frequency = 0.09
+crystal_threshold = 0.65
+terrain_material = SubResource("Mat_trench")
+generate_collision = true
+
+[node name="SolIronCopePlayer" parent="." instance=ExtResource("4_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 2, 24)
+
+[node name="SubmergedDrone1" parent="." instance=ExtResource("5_drone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -4, 20)
+
+[node name="SubmergedDrone2" parent="." instance=ExtResource("5_drone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, -6, 30)
+
+[node name="SignalRelay_IvyBells" parent="." instance=ExtResource("6_relay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, -12, 16)
+relay_callsign = "IVY-BELLS-CABLE-01"
+frequency_band = 1
+transmission_frequency_khz = 14.2
+
+[node name="SignalRelay_Hydrothermal" parent="." instance=ExtResource("6_relay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, -10, 38)
+relay_callsign = "TRENCH-VENT-BEACON-02"
+frequency_band = 0
+transmission_frequency_khz = 0.022
+
+[node name="ExtractionGate" parent="." instance=ExtResource("7_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, -2, 42)
+required_beacons = 2

@@ -1,0 +1,211 @@
+[gd_scene load_steps=22 format=3 uid="uid://bv9oceanview3d01"]
+
+[ext_resource type="PackedScene" uid="uid://c8bayviewexplorer01" path="res://scenes/characters/BayviewExplorer.tscn" id="1_player"]
+[ext_resource type="Shader" path="res://shaders/coastal/coastal_cel_pbr.gdshader" id="2_cel_shader"]
+[ext_resource type="Shader" path="res://shaders/coastal/chesapeake_coastal_water.gdshader" id="3_water_shader"]
+[ext_resource type="Shader" path="res://shaders/coastal/retro_pixel_quantizer.gdshader" id="4_post_shader"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_coastal"]
+sky_top_color = Color(0.24, 0.52, 0.85, 1)
+sky_horizon_color = Color(0.76, 0.82, 0.88, 1)
+ground_bottom_color = Color(0.12, 0.20, 0.28, 1)
+ground_horizon_color = Color(0.76, 0.82, 0.88, 1)
+
+[sub_resource type="Sky" id="Sky_coastal"]
+sky_material = SubResource("ProceduralSkyMaterial_coastal")
+
+[sub_resource type="Environment" id="Environment_coastal"]
+background_mode = 2
+sky = SubResource("Sky_coastal")
+ambient_light_source = 3
+ambient_light_color = Color(0.85, 0.90, 0.95, 1)
+ambient_light_sky_contribution = 0.6
+tonemap_mode = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sand"]
+render_priority = 0
+shader = ExtResource("2_cel_shader")
+shader_parameter/albedo_color = Color(0.88, 0.80, 0.64, 1)
+shader_parameter/roughness_scale = 0.95
+shader_parameter/metallic_scale = 0.0
+shader_parameter/uv_scale = Vector2(30, 30)
+shader_parameter/cel_steps = 4
+shader_parameter/rim_threshold = 0.6
+shader_parameter/rim_smoothness = 0.05
+shader_parameter/rim_color = Color(1, 0.92, 0.75, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sand_floor"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(120, 1, 80)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sand_floor"]
+size = Vector3(120, 1, 80)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dune"]
+material = SubResource("ShaderMaterial_sand")
+size = Vector3(120, 4, 12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dune"]
+size = Vector3(120, 4, 12)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wood"]
+render_priority = 0
+shader = ExtResource("2_cel_shader")
+shader_parameter/albedo_color = Color(0.55, 0.42, 0.32, 1)
+shader_parameter/roughness_scale = 0.85
+shader_parameter/metallic_scale = 0.0
+shader_parameter/uv_scale = Vector2(8, 20)
+shader_parameter/cel_steps = 4
+shader_parameter/rim_threshold = 0.5
+shader_parameter/rim_smoothness = 0.05
+shader_parameter/rim_color = Color(0.9, 0.85, 0.7, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pier_deck"]
+material = SubResource("ShaderMaterial_wood")
+size = Vector3(6, 0.5, 70)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pier_deck"]
+size = Vector3(6, 0.5, 70)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_piling"]
+material = SubResource("ShaderMaterial_wood")
+top_radius = 0.25
+bottom_radius = 0.28
+height = 6.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_water"]
+render_priority = 0
+shader = ExtResource("3_water_shader")
+shader_parameter/shallow_color = Color(0.12, 0.45, 0.42, 0.85)
+shader_parameter/deep_color = Color(0.04, 0.18, 0.32, 0.95)
+shader_parameter/foam_color = Color(0.92, 0.96, 0.95, 0.9)
+shader_parameter/wave_speed = 1.2
+shader_parameter/wave_scale = 1.8
+shader_parameter/wave_height = 0.12
+shader_parameter/wave_steps = 4.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_water"]
+material = SubResource("ShaderMaterial_water")
+size = Vector2(160, 100)
+subdivide_width = 32
+subdivide_depth = 32
+
+[sub_resource type="BoxMesh" id="BoxMesh_cottage"]
+material = SubResource("ShaderMaterial_wood")
+size = Vector3(8, 4.5, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cottage"]
+size = Vector3(8, 4.5, 10)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_post"]
+shader = ExtResource("4_post_shader")
+shader_parameter/target_resolution = Vector2(480, 270)
+shader_parameter/enable_pixelation = true
+shader_parameter/color_levels = 16.0
+shader_parameter/enable_dither = true
+shader_parameter/dither_strength = 0.2
+
+[node name="BayviewOceanView3D" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_coastal")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 25, 0)
+light_color = Color(1.0, 0.95, 0.88, 1)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="BeachTerrain" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="SandMesh" type="MeshInstance3D" parent="BeachTerrain"]
+mesh = SubResource("BoxMesh_sand_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BeachTerrain"]
+shape = SubResource("BoxShape3D_sand_floor")
+
+[node name="DuneBerm" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -25)
+
+[node name="DuneMesh" type="MeshInstance3D" parent="DuneBerm"]
+mesh = SubResource("BoxMesh_dune")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DuneBerm"]
+shape = SubResource("BoxShape3D_dune")
+
+[node name="ChesapeakeWater" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 45)
+mesh = SubResource("PlaneMesh_water")
+
+[node name="OceanViewPier" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 25)
+
+[node name="PierDeck" type="MeshInstance3D" parent="OceanViewPier"]
+mesh = SubResource("BoxMesh_pier_deck")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="OceanViewPier"]
+shape = SubResource("BoxShape3D_pier_deck")
+
+[node name="Piling1" type="MeshInstance3D" parent="OceanViewPier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -3.0, -25)
+mesh = SubResource("CylinderMesh_piling")
+
+[node name="Piling2" type="MeshInstance3D" parent="OceanViewPier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -3.0, -25)
+mesh = SubResource("CylinderMesh_piling")
+
+[node name="Piling3" type="MeshInstance3D" parent="OceanViewPier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -3.0, 0)
+mesh = SubResource("CylinderMesh_piling")
+
+[node name="Piling4" type="MeshInstance3D" parent="OceanViewPier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -3.0, 0)
+mesh = SubResource("CylinderMesh_piling")
+
+[node name="Piling5" type="MeshInstance3D" parent="OceanViewPier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, -3.0, 25)
+mesh = SubResource("CylinderMesh_piling")
+
+[node name="Piling6" type="MeshInstance3D" parent="OceanViewPier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -3.0, 25)
+mesh = SubResource("CylinderMesh_piling")
+
+[node name="BeachCottageStilts" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 4.0, -15)
+
+[node name="CottageMesh" type="MeshInstance3D" parent="BeachCottageStilts"]
+mesh = SubResource("BoxMesh_cottage")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BeachCottageStilts"]
+shape = SubResource("BoxShape3D_cottage")
+
+[node name="Stilt1" type="MeshInstance3D" parent="BeachCottageStilts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, -3.5, -4.5)
+mesh = SubResource("CylinderMesh_piling")
+
+[node name="Stilt2" type="MeshInstance3D" parent="BeachCottageStilts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -3.5, -4.5)
+mesh = SubResource("CylinderMesh_piling")
+
+[node name="Stilt3" type="MeshInstance3D" parent="BeachCottageStilts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, -3.5, 4.5)
+mesh = SubResource("CylinderMesh_piling")
+
+[node name="Stilt4" type="MeshInstance3D" parent="BeachCottageStilts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -3.5, 4.5)
+mesh = SubResource("CylinderMesh_piling")
+
+[node name="BayviewExplorer" parent="." instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -5)
+
+[node name="PostProcessLayer" type="CanvasLayer" parent="."]
+
+[node name="PixelPostProcessRect" type="ColorRect" parent="PostProcessLayer"]
+material = SubResource("ShaderMaterial_post")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

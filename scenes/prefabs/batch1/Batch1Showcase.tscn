@@ -1,0 +1,46 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scenes/prefabs/batch1/Batch1Verifier.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch1/SaberBladeWeapon.tscn" id="2_SaberBladeWeapon"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch1/OrbitalSpaceSector.tscn" id="3_OrbitalSpaceSector"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch1/RugenBeachCliff.tscn" id="4_RugenBeachCliff"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch1/BioluminescentGrassClusterA.tscn" id="5_BioluminescentGrassClusterA"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch1/BioluminescentGrassClusterB.tscn" id="6_BioluminescentGrassClusterB"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch1/EnergyBlastProp.tscn" id="7_EnergyBlastProp"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch1/LightRaysBeacon.tscn" id="8_LightRaysBeacon"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch1/AbyssalLeviathanFish.tscn" id="9_AbyssalLeviathanFish"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch1/ChromeSentinelStatue.tscn" id="10_ChromeSentinelStatue"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch1/Mark1GarrisonSentry.tscn" id="11_Mark1GarrisonSentry"]
+
+[node name="Batch1Showcase" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="SaberBladeWeapon" parent="." instance=ExtResource("2_SaberBladeWeapon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 0)
+
+[node name="OrbitalSpaceSector" parent="." instance=ExtResource("3_OrbitalSpaceSector")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 0, 0)
+
+[node name="RugenBeachCliff" parent="." instance=ExtResource("4_RugenBeachCliff")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.0, 0, 0)
+
+[node name="BioluminescentGrassClusterA" parent="." instance=ExtResource("5_BioluminescentGrassClusterA")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 0, 0)
+
+[node name="BioluminescentGrassClusterB" parent="." instance=ExtResource("6_BioluminescentGrassClusterB")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0, 0, 0)
+
+[node name="EnergyBlastProp" parent="." instance=ExtResource("7_EnergyBlastProp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.0, 0, 0)
+
+[node name="LightRaysBeacon" parent="." instance=ExtResource("8_LightRaysBeacon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 0, 0)
+
+[node name="AbyssalLeviathanFish" parent="." instance=ExtResource("9_AbyssalLeviathanFish")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.0, 0, 0)
+
+[node name="ChromeSentinelStatue" parent="." instance=ExtResource("10_ChromeSentinelStatue")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.0, 0, 0)
+
+[node name="Mark1GarrisonSentry" parent="." instance=ExtResource("11_Mark1GarrisonSentry")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.0, 0, 0)

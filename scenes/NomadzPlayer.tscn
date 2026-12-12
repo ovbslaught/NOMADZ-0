@@ -1,0 +1,44 @@
+[gd_scene load_steps=5 format=3 uid="uid://c8n2p5q3r7y6t"]
+
+[ext_resource type="Script" path="res://NOMADZ_FLEET/NOMADZ-0/scripts/gdscript/PlayerController.gd" id="1_controller"]
+[ext_resource type="PackedScene" path="res://assets/models/Ironman/Ironman_Chassis.glb" id="2_body"]
+[ext_resource type="PackedScene" path="res://assets/models/Cope/Cope_Head.glb" id="3_head"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_n1"]
+radius = 0.5
+height = 2.0
+
+[node name="Player" type="CharacterBody3D"]
+script = ext_resource("1_controller")
+move_speed = 7.0
+run_speed = 12.0
+fly_speed = 25.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = Sub_resource("CapsuleShape3D_n1")
+
+[node name="Visuals" type="Node3D" parent="."]
+
+[node name="IronmanBody" parent="Visuals" instance=ext_resource("2_body")]
+
+[node name="CopeHead" parent="Visuals/IronmanBody" instance=ext_resource("3_head")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+spring_length = 4.0
+margin = 0.1
+
+[node name="Camera3D" type="Camera3D" parent="SpringArm3D"]
+current = true
+
+[node name="StateMachine" type="Node" parent="."]
+
+[node name="Idle" type="Node" parent="StateMachine"]
+[node name="Walk" type="Node" parent="StateMachine"]
+[node name="Run" type="Node" parent="StateMachine"]
+[node name="Jump" type="Node" parent="StateMachine"]
+[node name="Inair" type="Node" parent="StateMachine"]
+[node name="Fly" type="Node" parent="StateMachine"]
+[node name="Dash" type="Node" parent="StateMachine"]

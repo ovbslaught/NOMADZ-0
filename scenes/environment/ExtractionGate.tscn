@@ -1,0 +1,67 @@
+[gd_scene load_steps=8 format=3 uid="uid://extractiongate_001"]
+
+[ext_resource type="Script" path="res://scripts/environment/ExtractionGate.gd" id="1_gate_script"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gate"]
+size = Vector3(5, 6, 2)
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+inner_radius = 2.8
+outer_radius = 3.3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ring"]
+albedo_color = Color(0.12, 0.14, 0.18, 1)
+metallic = 0.9
+roughness = 0.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_portal"]
+top_radius = 2.7
+bottom_radius = 2.7
+height = 0.1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_portal"]
+transparency = 1
+albedo_color = Color(1, 0.2, 0.1, 0.4)
+emission_enabled = true
+emission = Color(1, 0.2, 0.1, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_vortex"]
+size = Vector3(0.1, 0.1, 0.1)
+
+[node name="ExtractionGate" type="Area3D"]
+collision_layer = 1
+collision_mask = 2
+script = ExtResource("1_gate_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_gate")
+
+[node name="ArchRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 3, 0)
+mesh = SubResource("TorusMesh_ring")
+surface_material_override/0 = SubResource("StandardMaterial3D_ring")
+
+[node name="PortalMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 3, 0)
+material_override = SubResource("StandardMaterial3D_portal")
+mesh = SubResource("CylinderMesh_portal")
+
+[node name="GateLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+light_color = Color(1, 0.2, 0.1, 1)
+light_energy = 2.0
+omni_range = 8.0
+
+[node name="VortexParticles" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+emitting = false
+amount = 40
+lifetime = 0.6
+mesh = SubResource("BoxMesh_vortex")
+emission_shape = 1
+emission_sphere_radius = 2.5
+gravity = Vector3(0, 0, 0)
+radial_accel_min = -8.0
+radial_accel_max = -4.0
+color = Color(0, 0.95, 1, 1)

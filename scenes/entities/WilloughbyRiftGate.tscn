@@ -1,0 +1,41 @@
+[gd_scene load_steps=5 format=3 uid="uid://wbriftgate01"]
+
+[ext_resource type="Shader" path="res://shaders/cosmic/psy_fi_reality_glitch.gdshader" id="1_glitch"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rift"]
+render_priority = 0
+shader = ExtResource("1_glitch")
+shader_parameter/monolith_base_color = Color(0.05, 0, 0.08, 1)
+shader_parameter/eldritch_glow_color = Color(0.95, 0.1, 0.5, 1)
+shader_parameter/psychic_vein_color = Color(0.3, 0.8, 1, 1)
+shader_parameter/warp_intensity = 0.85
+shader_parameter/warp_speed = 3.5
+shader_parameter/pulse_speed = 4.0
+shader_parameter/holographic_bands = 24.0
+shader_parameter/metallic_value = 0.95
+shader_parameter/roughness_value = 0.08
+
+[sub_resource type="TorusMesh" id="TorusMesh_gate"]
+material = SubResource("ShaderMaterial_rift")
+inner_radius = 18.0
+outer_radius = 24.0
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_gate"]
+height = 8.0
+radius = 24.0
+
+[node name="WilloughbyRiftGate" type="StaticBody3D"]
+
+[node name="GateMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.1736, -0.9848, 0, 0.9848, 0.1736, 0, 24, 0)
+mesh = SubResource("TorusMesh_gate")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24, 0)
+shape = SubResource("CylinderShape3D_gate")
+
+[node name="RiftCoreLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24, 0)
+light_color = Color(0.95, 0.15, 0.55, 1)
+light_energy = 10.0
+omni_range = 250.0

@@ -1,0 +1,38 @@
+[gd_scene load_steps=4 format=3 uid="uid://nomadz-char-ironman_chassis"]
+
+[ext_resource type="Script" path="res://src/player/PlayerController3D.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/Ironman_Chassis.glb" id="2_mesh"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_root"]
+radius = 0.5
+height = 1.8
+
+[node name="Ironman_chassis" type="CharacterBody3D"]
+script = ExtResource("1_ctrl")
+move_speed = 7.0
+run_speed = 12.0
+fly_speed = 25.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_root")
+
+[node name="Model" parent="." instance=ExtResource("2_mesh")]
+
+[node name="SpringArm3D" type="SpringArm3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+spring_length = 4.0
+margin = 0.1
+
+[node name="Camera3D" type="Camera3D" parent="SpringArm3D"]
+current = true
+
+[node name="StateMachine" type="Node" parent="."]
+
+[node name="Idle" type="Node" parent="StateMachine"]
+[node name="Walk" type="Node" parent="StateMachine"]
+[node name="Run" type="Node" parent="StateMachine"]
+[node name="Jump" type="Node" parent="StateMachine"]
+[node name="Inair" type="Node" parent="StateMachine"]
+[node name="Fly" type="Node" parent="StateMachine"]
+[node name="Dash" type="Node" parent="StateMachine"]

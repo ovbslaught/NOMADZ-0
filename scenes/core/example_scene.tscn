@@ -1,0 +1,188 @@
+[gd_scene load_steps=12 format=3 uid="uid://nomadz-challenger-deep"]
+
+; NOMADZ-0 :: SpaceChallengerDeep.tscn
+; VCN-3.1 | Sol [GEO-LOGOS-AGI] | 2026-05-20
+; Scene: Iron Man + Silver Surfer + Kaela in deep space, orbiting Alien Pyramid
+; Palette: #00FFFF #FF00FF #FFFF00 #000080
+
+[ext_resource type="Script" path="res://core/MainScene.gd" id="1"]
+[ext_resource type="Script" path="res://core/PlayerController.gd" id="2"]
+[ext_resource type="Script" path="res://core/CameraSystem.gd" id="3"]
+[ext_resource type="Script" path="res://core/LightingManager.gd" id="4"]
+[ext_resource type="Script" path="res://core/AudioManager.gd" id="5"]
+[ext_resource type="Script" path="res://core/DebugTools.gd" id="6"]
+[ext_resource type="Script" path="res://npcs/KaelaSilentEcho.gd" id="7"]
+[ext_resource type="Script" path="res://npcs/DroneSwarm.gd" id="8"]
+[ext_resource type="Shader" path="res://shaders/PyramidNeon.gdshader" id="9"]
+[ext_resource type="Script" path="res://combat/CombatManager.gd" id="10"]
+[ext_resource type="Script" path="res://combat/ProtonBlade.gd" id="11"]
+
+[node name="SpaceChallengerDeep" type="Node3D"]
+script = ExtResource("1")
+
+; ── ENVIRONMENT ─────────────────────────────────────────────
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env_space")
+
+[node name="StarfieldParticles" type="GPUParticles3D" parent="."]
+amount = 2000
+lifetime = 60.0
+visibility_aabb = AABB(-500, -500, -500, 1000, 1000, 1000)
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, 0,0,0)
+
+[node name="DirectionalLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.707,0,-0.707, 0,1,0, 0.707,0,0.707, 0,200,0)
+light_color = Color(0.6, 0.8, 1.0)
+light_energy = 0.3
+
+; ── ALIEN PYRAMID ────────────────────────────────────────────
+[node name="AlienPyramid" type="Node3D" parent="."]
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, 0,-30,0)
+
+[node name="PyramidMesh" type="MeshInstance3D" parent="AlienPyramid"]
+; Attach PyramidMesh.res — scaled pyramid with neon vein shader
+transform = Transform3D(8,0,0, 0,12,0, 0,0,8, 0,0,0)
+
+[node name="PyramidNeonShader" type="ShaderMaterial" parent="AlienPyramid/PyramidMesh"]
+shader = ExtResource("9")
+shader_parameter/pulse_speed = 0.618
+shader_parameter/vein_color = Color(0.0, 1.0, 1.0, 1.0)
+
+[node name="PyramidOmniLight" type="OmniLight3D" parent="AlienPyramid"]
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, 0,6,0)
+light_color = Color(0.0, 1.0, 1.0)
+light_energy = 4.0
+omni_range = 40.0
+
+[node name="PyramidCollision" type="StaticBody3D" parent="AlienPyramid"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AlienPyramid/PyramidCollision"]
+; shape = PyramidConvexShape.res
+
+; ── IRON MAN RIG ─────────────────────────────────────────────
+[node name="IronManRig" type="RigidBody3D" parent="."]
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, 15,5,-10)
+script = ExtResource("2")
+mass = 80.0
+gravity_scale = 0.0
+
+[node name="IronManMesh" type="MeshInstance3D" parent="IronManRig"]
+; Attach IronManSuit.res — cyberpunk gold-orange mech suit
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, 0,0,0)
+
+[node name="RepulsorLeft" type="OmniLight3D" parent="IronManRig"]
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, -0.5,0,0.5)
+light_color = Color(0.0, 1.0, 1.0)
+light_energy = 2.0
+omni_range = 5.0
+
+[node name="RepulsorRight" type="OmniLight3D" parent="IronManRig"]
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, 0.5,0,0.5)
+light_color = Color(0.0, 1.0, 1.0)
+light_energy = 2.0
+omni_range = 5.0
+
+[node name="SpiderMechLegs" type="Node3D" parent="IronManRig"]
+; 4x RigidBody3D legs — crouching/jump with rumble
+[node name="Leg_FL" type="RigidBody3D" parent="IronManRig/SpiderMechLegs"]
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, 0.4,-0.8,0.4)
+gravity_scale = 0.0
+[node name="Leg_FR" type="RigidBody3D" parent="IronManRig/SpiderMechLegs"]
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, -0.4,-0.8,0.4)
+gravity_scale = 0.0
+[node name="Leg_BL" type="RigidBody3D" parent="IronManRig/SpiderMechLegs"]
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, 0.4,-0.8,-0.4)
+gravity_scale = 0.0
+[node name="Leg_BR" type="RigidBody3D" parent="IronManRig/SpiderMechLegs"]
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, -0.4,-0.8,-0.4)
+gravity_scale = 0.0
+
+[node name="CombatManager" type="Node" parent="IronManRig"]
+script = ExtResource("10")
+
+[node name="ProtonBlade" type="Node3D" parent="IronManRig"]
+script = ExtResource("11")
+
+; ── SILVER SURFER RIG ────────────────────────────────────────
+[node name="SilverSurferRig" type="RigidBody3D" parent="."]
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, -15,8,-8)
+mass = 60.0
+gravity_scale = 0.0
+
+[node name="SurferMesh" type="MeshInstance3D" parent="SilverSurferRig"]
+; Attach SilverSurfer.res — metallic suit, hooded dark trails
+
+[node name="Surfboard" type="MeshInstance3D" parent="SilverSurferRig"]
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, 0,-0.5,0)
+; Attach Surfboard.res
+
+[node name="SurfboardGPUParticles3D" type="GPUParticles3D" parent="SilverSurferRig"]
+; Cosmic trail — cyan-magenta spiral
+amount = 500
+lifetime = 1.2
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, 0,-0.4,0.8)
+
+[node name="SurfboardOmniLight" type="OmniLight3D" parent="SilverSurferRig"]
+light_color = Color(0.0, 1.0, 1.0)
+light_energy = 1.5
+omni_range = 8.0
+
+; ── KAELA SILENT ECHO NPC ────────────────────────────────────
+[node name="KaelaNPC" type="RigidBody3D" parent="."]
+transform = Transform3D(1,0,0, 0,1,0, 0,0,1, 0,2,20)
+script = ExtResource("7")
+gravity_scale = 0.0
+
+[node name="SuitHoodMask" type="MeshInstance3D" parent="KaelaNPC"]
+; Cyber-hood variant — hooded cyborg nomad aesthetic
+
+[node name="SuitRightArmMechClaw" type="Node3D" parent="KaelaNPC"]
+; Mechanical claw arm — spider-grip gesture
+
+[node name="SuitArmsHands" type="Node3D" parent="KaelaNPC"]
+; Sign language gesture animation nodes
+
+[node name="SuitOmniLight" type="OmniLight3D" parent="KaelaNPC"]
+light_color = Color(0.0, 1.0, 1.0)
+light_energy = 0.8
+omni_range = 12.0
+
+[node name="DroneSwarm" type="Node3D" parent="KaelaNPC"]
+script = ExtResource("8")
+
+; ── CAMERA ───────────────────────────────────────────────────
+[node name="CameraSystem" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraSystem"]
+spring_length = 5.0
+
+[node name="Camera3D" type="Camera3D" parent="CameraSystem/SpringArm3D"]
+transform = Transform3D(1,0,0, 0,0.985,-0.174, 0,0.174,0.985, 0,0,0)
+fov = 75.0
+
+; ── LIGHTING + AUDIO + DEBUG ─────────────────────────────────
+[node name="WorldLighting" type="Node3D" parent="."]
+script = ExtResource("4")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="WorldLighting"]
+[node name="OmniLightCyan" type="OmniLight3D" parent="WorldLighting"]
+light_color = Color(0.0, 1.0, 1.0)
+light_energy = 1.0
+
+[node name="AudioManager" type="Node" parent="."]
+script = ExtResource("5")
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="AudioManager"]
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="AudioManager"]
+
+[node name="DebugTools" type="CanvasLayer" parent="."]
+script = ExtResource("6")
+[node name="DebugLabel" type="Label" parent="DebugTools"]
+offset_left = 10.0
+offset_top = 10.0
+[node name="DirectorLabel" type="Label" parent="DebugTools"]
+offset_left = 10.0
+offset_top = 30.0
+
+; ── CONNECTIONS ──────────────────────────────────────────────
+[connection signal="sonar_ping" from="KaelaNPC" to="IronManRig" method="_on_kaela_sonar_ping"]
+[connection signal="sonar_ping" from="KaelaNPC" to="SilverSurferRig" method="_on_kaela_sonar_ping"]

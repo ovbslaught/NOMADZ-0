@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3 uid="uid://buvec4hcm355q"]
+
+[ext_resource type="Script" uid="uid://duvjmybr0nhx6" path="res://character_controller/scripts/controller.gd" id="1_3i38e"]
+[ext_resource type="Script" uid="uid://oa7vxuhk6bhc" path="res://addons/g4climbnglide/CharacterController.gd" id="2_pqbo1"]
+
+[node name="ai" type="Node3D"]
+
+[node name="Window" type="Window" parent="."]
+oversampling_override = 1.0
+
+[node name="Controller" type="Node" parent="."]
+script = ExtResource("1_3i38e")
+metadata/_custom_type_script = "uid://duvjmybr0nhx6"
+
+[node name="CharacterController" type="CharacterBody3D" parent="Controller"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.034774184, 0.015921354)
+script = ExtResource("2_pqbo1")
+metadata/_custom_type_script = "uid://oa7vxuhk6bhc"

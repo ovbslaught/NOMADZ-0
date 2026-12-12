@@ -1,0 +1,54 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scenes/prefabs/batch3/Batch3Verifier.gd" id="1_ver"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch3/MilkyWaySpiralGalaxy.tscn" id="b3_1"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch3/ProceduralMoonCelestial.tscn" id="b3_2"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch3/ArachnidWarriorBug.tscn" id="b3_3"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch3/StylizedSciFiSoldier.tscn" id="b3_4"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch3/FlyingForkliftVehicle.tscn" id="b3_5"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch3/HeavyMekaExosuit.tscn" id="b3_6"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch3/WeaponRackArsenal.tscn" id="b3_7"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch3/TacticalSpanBridge.tscn" id="b3_8"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch3/QuantumButterflyFauna.tscn" id="b3_9"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch3/ParatroopaScout.tscn" id="b3_10"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch3/SwissolinaOperative.tscn" id="b3_11"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/batch3/HumanoidBaseChassis.tscn" id="b3_12"]
+
+[node name="Batch3Showcase" type="Node3D"]
+script = ExtResource("1_ver")
+
+[node name="MilkyWaySpiralGalaxy" parent="." instance=ExtResource("b3_1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 0, 0)
+
+[node name="ProceduralMoonCelestial" parent="." instance=ExtResource("b3_2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0, 0, 0)
+
+[node name="ArachnidWarriorBug" parent="." instance=ExtResource("b3_3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.0, 0, 0)
+
+[node name="StylizedSciFiSoldier" parent="." instance=ExtResource("b3_4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 0, 0)
+
+[node name="FlyingForkliftVehicle" parent="." instance=ExtResource("b3_5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.0, 0, 0)
+
+[node name="HeavyMekaExosuit" parent="." instance=ExtResource("b3_6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 0, 0)
+
+[node name="WeaponRackArsenal" parent="." instance=ExtResource("b3_7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 0)
+
+[node name="TacticalSpanBridge" parent="." instance=ExtResource("b3_8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 0, 0)
+
+[node name="QuantumButterflyFauna" parent="." instance=ExtResource("b3_9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.0, 0, 0)
+
+[node name="ParatroopaScout" parent="." instance=ExtResource("b3_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 0, 0)
+
+[node name="SwissolinaOperative" parent="." instance=ExtResource("b3_11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0, 0, 0)
+
+[node name="HumanoidBaseChassis" parent="." instance=ExtResource("b3_12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.0, 0, 0)
