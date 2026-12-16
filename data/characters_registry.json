@@ -1,0 +1,54 @@
+{
+  "last_updated": "2026-08-24T18:00:15.904794+00:00",
+  "total_characters": 6,
+  "characters": {
+    "meka": {
+      "name": "Meka",
+      "model_path": "res://assets/models/characters/meka.glb",
+      "scene_path": "res://scenes/characters/meka.tscn",
+      "controller": "res://core/PlayerController.gd",
+      "status": "WIRED_AND_LAUNCH_READY",
+      "file_size": 143088
+    },
+    "Ironman_Chassis": {
+      "name": "Ironman_chassis",
+      "model_path": "res://assets/models/characters/Ironman_Chassis.glb",
+      "scene_path": "res://scenes/characters/Ironman_Chassis.tscn",
+      "controller": "res://core/PlayerController.gd",
+      "status": "WIRED_AND_LAUNCH_READY",
+      "file_size": 143088
+    },
+    "male_base_mesh": {
+      "name": "Male_base_mesh",
+      "model_path": "res://assets/models/characters/male_base_mesh.glb",
+      "scene_path": "res://scenes/characters/male_base_mesh.tscn",
+      "controller": "res://core/PlayerController.gd",
+      "status": "WIRED_AND_LAUNCH_READY",
+      "file_size": 93600
+    },
+    "Cope_Head": {
+      "name": "Cope_head",
+      "model_path": "res://assets/models/characters/Cope_Head.glb",
+      "scene_path": "res://scenes/characters/Cope_Head.tscn",
+      "controller": "res://core/PlayerController.gd",
+      "status": "WIRED_AND_LAUNCH_READY",
+      "file_size": 143088
+    },
+    "Kaela": {
+      "name": "Kaela",
+      "title": "Advanced Scout & Persistent Signal Tracer (SP043)",
+      "class": "NOMADZ Operative",
+      "scene_path": "res://scenes/characters/Kaela.tscn",
+      "script": "res://scripts/operatives/KaelaOperative.gd",
+      "status": "WIRED_AND_LAUNCH_READY"
+    },
+    "Sol": {
+      "name": "Sol: The Sun Toucher",
+      "title": "Creator, Anchor & GEP Architect",
+      "class": "NOMADZ Lead Anchor",
+      "scene_path": "res://scenes/characters/Sol.tscn",
+      "script": "res://core/PlayerController.gd",
+      "status": "WIRED_AND_LAUNCH_READY"
+    }
+  }
+}

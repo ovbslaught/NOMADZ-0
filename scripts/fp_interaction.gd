@@ -3,7 +3,7 @@ extends Node3D
 ## enabling it adds 6 autoloads, so this uses none of it).
 ## Works in FP (V / R3, camera_mode.gd) and third person: a camera
 ## RayCast3D finds NOMADZ NPCs (layer 2), portal Area3Ds, and anything
-## in group "interactable". F / joypad X (E is dash) shows a caption. Terrain and
+## in group "interactable". L / T (F is fly, Y is crouch, E is dash) shows a caption. Terrain and
 ## city never prompt. Captions are text, always (deaf-friendly).
 @export var reach: float = 6.0
 
@@ -19,10 +19,10 @@ func _ready() -> void:
 	if not InputMap.has_action("interact"):
 		InputMap.add_action("interact")
 		var k := InputEventKey.new()
-		k.physical_keycode = KEY_F
+		k.physical_keycode = KEY_T
 		InputMap.action_add_event("interact", k)
 		var b := InputEventJoypadButton.new()
-		b.button_index = JOY_BUTTON_X
+		b.button_index = JOY_BUTTON_LEFT_SHOULDER
 		InputMap.action_add_event("interact", b)
 	var cam := get_node_or_null("../CameraPivot/SpringArm3D/Camera3D") as Camera3D
 	if cam == null:
@@ -80,7 +80,7 @@ func _process(delta: float) -> void:
 	var text := _describe(_target)
 	if text == "":
 		_target = null
-	_prompt.text = ("[F]  " + text) if text != "" else ""
+	_prompt.text = ("[L]  " + text) if text != "" else ""
 	if _caption_t > 0.0:
 		_caption_t -= delta
 		if _caption_t <= 0.0:

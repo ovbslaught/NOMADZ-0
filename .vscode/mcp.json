@@ -16,13 +16,17 @@
       "type": "http",
       "url": "https://api.githubcopilot.com/mcp"
     },
+    "godot-ai": {
+      "type": "http",
+      "url": "http://127.0.0.1:9080/mcp"
+    },
     "filesystem": {
       "type": "stdio",
       "command": "npx",
       "args": [
         "-y",
         "@modelcontextprotocol/server-filesystem",
-        "/workspaces/NOMADZ-0"
+        "C:\\Users\\NewUser\\Documents\\NOMADZ-0"
       ]
     },
     "firecrawl": {
@@ -55,8 +59,21 @@
         "@modelcontextprotocol/server-gdrive"
       ],
       "env": {
-        "GDRIVE_CREDENTIALS_PATH": "/workspaces/NOMADZ-0/.gdrive_credentials.json"
+        "GDRIVE_CREDENTIALS_PATH": "C:\\Users\\NewUser\\Documents\\NOMADZ-0\\.gdrive_credentials.json"
       }
+    },
+    "memory": {
+      "command": "java",
+      "args": [
+        "-jar",
+        "c:\\Users\\NewUser\\AppData\\Roaming\\VSCodium\\User\\globalStorage\\allansantos-dv.mcp-memory-server\\mcp-memory-server.jar",
+        "--workspace",
+        "${workspaceFolder}",
+        "--transport",
+        "both",
+        "--port",
+        "3000"
+      ]
     }
   }
 }

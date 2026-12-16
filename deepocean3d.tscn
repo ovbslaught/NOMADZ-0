@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://bsxg43rpvlhju"]
+
+[ext_resource type="Script" uid="uid://cg78dwrpab2d1" path="res://scene/world_config.gd" id="1_lt1ue"]
+[ext_resource type="PackedScene" uid="uid://c7m2a8qaq4x1" path="res://scenes/ocean/SunkenCityScene.tscn" id="2_n0bqb"]
+
+[node name="Node3D" type="Node3D" unique_id=978176594]
+script = ExtResource("1_lt1ue")
+
+[node name="SunkenCityScene" parent="." unique_id=288978484 instance=ExtResource("2_n0bqb")]
+transform = Transform3D(26.766018, 0, 0, 0, -0.7762342, 0, 0, 0, -51.79878, 0, 0, 0)
+
+[node name="Node3D" type="Node3D" parent="SunkenCityScene" unique_id=2001110872]

@@ -1,0 +1,86 @@
+[gd_scene load_steps=8 format=3 uid="uid://env_cyberpunk_city"]
+
+[sub_resource type="GDScript" id="GDScript_cyber"]
+script/source = "extends Node3D
+
+func _ready() -> void:
+	print(\"[CyberpunkCity] Environment loaded. Neon night horizon initialized.\")
+	# Lazy GLTF streamer for 1.9M vertex scene
+	if not has_node(\"CityModel\") and FileAccess.file_exists(\"res://assets/environments/cyberpunk_city/source/scene.glb\"):
+		_load_city_async()
+
+func _load_city_async() -> void:
+	var gltf = GLTFDocument.new()
+	var state = GLTFState.new()
+	var err = gltf.append_from_file(\"res://assets/environments/cyberpunk_city/source/scene.glb\", state)
+	if err == OK:
+		var root = gltf.generate_scene(state)
+		root.name = \"CityModel\"
+		add_child(root)
+		print(\"[CyberpunkCity] scene.glb mesh hierarchy attached successfully.\")
+"
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cyber"]
+sky_top_color = Color(0.04, 0.05, 0.12, 1)
+sky_horizon_color = Color(0.2, 0.08, 0.35, 1)
+ground_bottom_color = Color(0.02, 0.02, 0.05, 1)
+ground_horizon_color = Color(0.15, 0.05, 0.25, 1)
+
+[sub_resource type="Sky" id="Sky_cyber"]
+sky_material = SubResource("ProceduralSkyMaterial_cyber")
+
+[sub_resource type="Environment" id="Environment_cyber"]
+background_mode = 2
+sky = SubResource("Sky_cyber")
+tonemap_mode = 3
+glow_enabled = true
+glow_bloom = 0.4
+fog_enabled = true
+fog_light_color = Color(0.18, 0.1, 0.28, 1)
+fog_density = 0.005
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(300, 1, 300)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wet_asphalt"]
+albedo_color = Color(0.08, 0.08, 0.1, 1)
+metallic = 0.6
+roughness = 0.2
+
+[sub_resource type="BoxMesh" id="BoxMesh_asphalt"]
+material = SubResource("StandardMaterial3D_wet_asphalt")
+size = Vector3(300, 1, 300)
+
+[node name="CyberpunkCityEnvironment" type="Node3D"]
+script = SubResource("GDScript_cyber")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_cyber")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 40, 0)
+light_color = Color(0.6, 0.7, 1, 1)
+light_energy = 0.6
+
+[node name="NeonLightPink" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5, 10)
+light_color = Color(1, 0.1, 0.6, 1)
+light_energy = 4.0
+omni_range = 25.0
+
+[node name="NeonLightCyan" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 5, -10)
+light_color = Color(0, 0.9, 1, 1)
+light_energy = 4.0
+omni_range = 25.0
+
+[node name="FloorPlane" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+collision_layer = 1
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FloorPlane"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="FloorPlane"]
+mesh = SubResource("BoxMesh_asphalt")

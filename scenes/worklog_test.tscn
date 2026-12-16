@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/worklog_hud.gd" id="1_hud"]
+
+[node name="WorklogTest" type="Node3D"]
+
+[node name="WorklogHUD" type="CanvasLayer" parent="."]
+script = ExtResource("1_hud")
+start_visible = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 6)
+current = true

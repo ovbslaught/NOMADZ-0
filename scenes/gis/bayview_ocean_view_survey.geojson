@@ -1,0 +1,565 @@
+{
+  "type": "FeatureCollection",
+  "name": "Bayview_OceanView_Norfolk_VA_Survey",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "datum": "WGS84",
+    "projection_method": "Local Tangent Plane (ENU) centered on Ocean View Fishing Pier",
+    "anchor_lat": 36.960681,
+    "anchor_lon": -76.26069,
+    "anchor_elev": 2.0,
+    "survey_region": "Bayview & Ocean View, Norfolk, Virginia"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ocean View Fishing Pier Footprint Anchor",
+        "category": "datum_anchor",
+        "address": "414 W Ocean View Ave, Norfolk, VA 23503",
+        "elevation_msl_meters": 2.0,
+        "description": "Primary WGS84 projection origin for NOMADZ-0 Chesapeake Bay sector"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.26069,
+          36.960681,
+          2.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ocean View Fishing Pier Deck",
+        "category": "pier_deck",
+        "width_meters": 6.0,
+        "length_meters": 515.0,
+        "elevation_msl_meters": 4.5
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.26069,
+            36.960681,
+            3.0
+          ],
+          [
+            -76.2612,
+            36.9622,
+            3.5
+          ],
+          [
+            -76.2618,
+            36.9638,
+            4.0
+          ],
+          [
+            -76.2624,
+            36.9652,
+            4.5
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Chesapeake Bay Coastal Shoreline",
+        "category": "coastline",
+        "elevation_msl_meters": 0.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.285,
+            36.968,
+            0.0
+          ],
+          [
+            -76.272,
+            36.9635,
+            0.0
+          ],
+          [
+            -76.26069,
+            36.9602,
+            0.0
+          ],
+          [
+            -76.252,
+            36.956,
+            0.0
+          ],
+          [
+            -76.248232,
+            36.9535,
+            0.0
+          ],
+          [
+            -76.238,
+            36.949,
+            0.0
+          ],
+          [
+            -76.2225,
+            36.9442,
+            0.0
+          ],
+          [
+            -76.208,
+            36.941,
+            0.0
+          ],
+          [
+            -76.185,
+            36.938,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ocean View Primary Coastal Dune Crest",
+        "category": "dune_crest",
+        "average_height_meters": 3.8
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.272,
+            36.9631,
+            3.5
+          ],
+          [
+            -76.26069,
+            36.9598,
+            3.8
+          ],
+          [
+            -76.248232,
+            36.953,
+            4.2
+          ],
+          [
+            -76.238,
+            36.9485,
+            3.9
+          ],
+          [
+            -76.2225,
+            36.9438,
+            3.6
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ocean View Beach Park & Bandshell",
+        "category": "public_park",
+        "address": "100 W Ocean View Ave, Norfolk, VA 23503",
+        "area_sq_meters": 32000.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.2492,
+              36.9525,
+              2.5
+            ],
+            [
+              -76.2472,
+              36.9515,
+              2.5
+            ],
+            [
+              -76.2468,
+              36.9538,
+              1.5
+            ],
+            [
+              -76.2488,
+              36.9545,
+              1.5
+            ],
+            [
+              -76.2492,
+              36.9525,
+              2.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ocean View Avenue (VA-60)",
+        "category": "arterial_road",
+        "lanes": 4,
+        "width_meters": 14.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.275,
+            36.963,
+            3.0
+          ],
+          [
+            -76.26069,
+            36.959,
+            3.2
+          ],
+          [
+            -76.248232,
+            36.952,
+            2.8
+          ],
+          [
+            -76.235,
+            36.946,
+            2.6
+          ],
+          [
+            -76.22,
+            36.941,
+            2.4
+          ],
+          [
+            -76.195,
+            36.936,
+            2.2
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Granby Street (US-460)",
+        "category": "major_highway",
+        "lanes": 4,
+        "width_meters": 16.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.255,
+            36.935,
+            3.5
+          ],
+          [
+            -76.257,
+            36.945,
+            3.2
+          ],
+          [
+            -76.2595,
+            36.955,
+            3.0
+          ],
+          [
+            -76.26069,
+            36.959,
+            3.2
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Bayview Boulevard",
+        "category": "connector_road",
+        "lanes": 2,
+        "width_meters": 10.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.2554,
+            36.9328,
+            4.0
+          ],
+          [
+            -76.25,
+            36.938,
+            3.5
+          ],
+          [
+            -76.245,
+            36.944,
+            3.0
+          ],
+          [
+            -76.243,
+            36.949,
+            2.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Chesapeake Boulevard (VA-168)",
+        "category": "arterial_road",
+        "lanes": 4,
+        "width_meters": 14.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.242,
+            36.93,
+            4.2
+          ],
+          [
+            -76.245,
+            36.94,
+            3.6
+          ],
+          [
+            -76.248232,
+            36.952,
+            2.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Pretty Lake Brackish Inlet",
+        "category": "water_inlet",
+        "water_type": "brackish_estuary",
+        "elevation_msl_meters": 0.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.215,
+              36.938,
+              0.0
+            ],
+            [
+              -76.205,
+              36.937,
+              0.0
+            ],
+            [
+              -76.198,
+              36.934,
+              0.0
+            ],
+            [
+              -76.202,
+              36.931,
+              0.0
+            ],
+            [
+              -76.212,
+              36.933,
+              0.0
+            ],
+            [
+              -76.215,
+              36.938,
+              0.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ocean View Stilt Cottage Cluster A",
+        "category": "stilt_cottage_footprint",
+        "foundation": "wooden_stilts_on_cinderblock",
+        "stories": 2,
+        "stilt_height_meters": 2.5
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.25815,
+              36.95785,
+              3.2
+            ],
+            [
+              -76.25784999999999,
+              36.95785,
+              3.2
+            ],
+            [
+              -76.25784999999999,
+              36.958149999999996,
+              3.2
+            ],
+            [
+              -76.25815,
+              36.958149999999996,
+              3.2
+            ],
+            [
+              -76.25815,
+              36.95785,
+              3.2
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ocean View Stilt Cottage Cluster B",
+        "category": "stilt_cottage_footprint",
+        "foundation": "wooden_stilts_on_cinderblock",
+        "stories": 2,
+        "stilt_height_meters": 2.5
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.25415000000001,
+              36.95535,
+              3.0
+            ],
+            [
+              -76.25385,
+              36.95535,
+              3.0
+            ],
+            [
+              -76.25385,
+              36.95565,
+              3.0
+            ],
+            [
+              -76.25415000000001,
+              36.95565,
+              3.0
+            ],
+            [
+              -76.25415000000001,
+              36.95535,
+              3.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "East Ocean View Cottage Row C",
+        "category": "stilt_cottage_footprint",
+        "foundation": "wooden_stilts_on_cinderblock",
+        "stories": 2,
+        "stilt_height_meters": 2.5
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.24215000000001,
+              36.949850000000005,
+              2.8
+            ],
+            [
+              -76.24185,
+              36.949850000000005,
+              2.8
+            ],
+            [
+              -76.24185,
+              36.95015,
+              2.8
+            ],
+            [
+              -76.24215000000001,
+              36.95015,
+              2.8
+            ],
+            [
+              -76.24215000000001,
+              36.949850000000005,
+              2.8
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "East Ocean View Cottage Row D",
+        "category": "stilt_cottage_footprint",
+        "foundation": "wooden_stilts_on_cinderblock",
+        "stories": 2,
+        "stilt_height_meters": 2.5
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.23015000000001,
+              36.94485,
+              2.6
+            ],
+            [
+              -76.22985,
+              36.94485,
+              2.6
+            ],
+            [
+              -76.22985,
+              36.94515,
+              2.6
+            ],
+            [
+              -76.23015000000001,
+              36.94515,
+              2.6
+            ],
+            [
+              -76.23015000000001,
+              36.94485,
+              2.6
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

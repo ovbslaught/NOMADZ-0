@@ -1,0 +1,110 @@
+name: Godot CI - Validation, Export & Diagnostics
+
+on:
+  push:
+    branches: [ "main", "Cosmic-key", "develop" ]
+  pull_request:
+    branches: [ "main", "Cosmic-key", "develop" ]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.3"
+  RELEASE_STATUS: "stable"
+
+jobs:
+  lint-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Linting Tools
+        run: pip install gdtoolkit
+
+      - name: Lint GDScript
+        run: |
+          GD_FILES=$(find . -name "*.gd" -not -path "*/.godot/*" -not -path "*/addons/*")
+          if [ -n "$GD_FILES" ]; then
+            gdlint $GD_FILES || true
+          else
+            echo "No custom GDScript files found to lint."
+          fi
+
+  headless-verify-and-export:
+    needs: lint-and-validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code with Submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Validate Project Configuration
+        run: |
+          if [ ! -f "project.godot" ]; then
+            echo "::error::project.godot not found in repository root."
+            exit 1
+          fi
+          if [ ! -f "export_presets.cfg" ]; then
+            echo "::warning::export_presets.cfg is missing. Builds requiring preset definitions will fail."
+          fi
+
+      - name: Install Godot 4.3 Engine & Export Templates
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          
+          # Fetch official Godot 4.3 stable binary
+          curl -fsSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-${RELEASE_STATUS}/Godot_v${GODOT_VERSION}-${RELEASE_STATUS}_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot_bin
+          mv /tmp/godot_bin/Godot_v* "$HOME/.local/bin/godot"
+          chmod +x "$HOME/.local/bin/godot"
+          
+          # Fetch and unpack official export templates
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${RELEASE_STATUS}"
+          curl -fsSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-${RELEASE_STATUS}/Godot_v${GODOT_VERSION}-${RELEASE_STATUS}_export_templates.tpz" -o /tmp/templates.tpz
+          unzip -q /tmp/templates.tpz -d /tmp/templates_unzip
+          mv /tmp/templates_unzip/templates/* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.${RELEASE_STATUS}/"
+          
+          godot --version
+
+      - name: Headless Scene & Dependency Integrity Check
+        run: |
+          echo "Executing headless check-only engine run..."
+          godot --headless --check-only --quit 2>&1 | tee /tmp/godot_check.log
+          if [ ${PIPESTATUS[0]} -ne 0 ]; then
+            echo "::warning::Godot headless check returned warnings/errors. Inspect /tmp/godot_check.log."
+          fi
+
+      - name: Export Linux Build
+        run: |
+          mkdir -p dist/linux
+          godot --headless --export-release "Linux/X11" dist/linux/nomadz_linux.x86_64 2>&1 | tee /tmp/godot_export_linux.log
+
+      - name: Export Windows Desktop Build
+        run: |
+          mkdir -p dist/windows
+          godot --headless --export-release "Windows Desktop" dist/windows/nomadz_win64.exe 2>&1 | tee /tmp/godot_export_windows.log
+
+      - name: Upload Build Artifacts (Linux & Windows)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nomadz-0-release-builds
+          path: dist/
+
+      - name: Upload Debug Diagnostics on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-ci-diagnostic-logs
+          path: |
+            /tmp/godot_check.log
+            /tmp/godot_export_*.log
+            ~/.local/share/godot/app_userdata/
+            ~/.config/godot/

@@ -10,7 +10,7 @@ extends Node3D
 ## Rings sit 20-30 m from spawn so arrival never chain-triggers.
 
 const MENU := "res://entry.tscn"
-const COAT := "res://bk_assets/models/cyberpunk-rigged-character/cyberpunk-rigged-character_gltf_godot.glb"
+const COAT := "res://assets/bk_assets/models/cyberpunk-rigged-character/cyberpunk-rigged-character_gltf_godot.glb"
 # root name -> [label, scene, ring position, colour]
 const PORTALS := {
 	"NorfolkGraybox": [

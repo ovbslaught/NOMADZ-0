@@ -4,7 +4,7 @@
 ## Attach as child of Player. Auto-finds AnimatedSprite2D material.
 ## VultureCode / Sol / NOMADZ Universe
 
-class_name PlayerShaderController
+# ASH 2026-12-16 duplicate global class held, was in ignored scripts, existing cache binding unchanged: class_name PlayerShaderController
 extends Node
 
 @onready var _sprite : AnimatedSprite2D = null

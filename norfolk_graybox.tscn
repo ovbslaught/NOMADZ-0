@@ -1,0 +1,183 @@
+[gd_scene format=3 uid="uid://cdioh4pyarjok"]
+
+[ext_resource type="Script" uid="uid://bexynuyfeh3u3" path="res://scripts/norfolk_graybox.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Assets2Godot/bk_assets/hdrs/deep-dark-space-with-stars/deep-dark-space-with-stars_2K.exr" id="2"]
+[ext_resource type="Script" uid="uid://dw71txn4nktxo" path="res://scripts/player_controller.gd" id="3_player"]
+[ext_resource type="Shader" uid="uid://ddsc003b41r0q" path="res://shaders/ocean_water.gdshader" id="4_water"]
+[ext_resource type="PackedScene" uid="uid://bkv3vyom1dcqy" path="res://assets/bk_assets/models/cyberpunk-rigged-character/cyberpunk-rigged-character_gltf_godot.glb" id="5_rj38k"]
+[ext_resource type="Script" uid="uid://bqogi7jh5ax0h" path="res://scripts/digitizing_gear.gd" id="6_j5k0a"]
+[ext_resource type="Script" uid="uid://ddtqj0k1qmjbq" path="res://scripts/camera_mode.gd" id="8_86jeg"]
+[ext_resource type="Script" uid="uid://kj0rljq7y1uh" path="res://scripts/bayview_city.gd" id="8_x7b2o"]
+[ext_resource type="Script" uid="uid://bl50kjv0vlbmm" path="res://scripts/character_roster.gd" id="9_m5lf7"]
+[ext_resource type="Script" uid="uid://0cwlel1chhcs" path="res://scripts/lan_second_screen.gd" id="10_dn8eo"]
+[ext_resource type="Script" uid="uid://cx5xtpsslle2q" path="res://scripts/fp_interaction.gd" id="10_oehel"]
+[ext_resource type="Shader" uid="uid://t8yj2aon3mje" path="res://shaders/glitch_wave.gdshader" id="11_dn8eo"]
+[ext_resource type="Script" uid="uid://dkdhak7mpiajm" path="res://scripts/glitch_wave_panel.gd" id="11_rsgkv"]
+[ext_resource type="PackedScene" path="res://underground.tscn" id="13_rsgkv"]
+[ext_resource type="Script" uid="uid://bsll37ox8c8j6" path="res://scripts/nomadz_npcs.gd" id="14_npcs"]
+[ext_resource type="Script" uid="uid://cg7cs5xx5kevj" path="res://scripts/ai_status_hud.gd" id="17_dcd22"]
+[ext_resource type="Script" uid="uid://cwxxe4opf3u4f" path="res://scripts/world_fell_silent.gd" id="18_un22p"]
+[ext_resource type="Script" path="res://scripts/one_world_merge.gd" id="20_merge"]
+[ext_resource type="Script" path="res://scripts/blendkit_scene_attachments.gd" id="21_bk"]
+
+[sub_resource type="PanoramaSkyMaterial" id="sky_mat"]
+panorama = ExtResource("2")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.5, 0.75, 1)
+ambient_light_energy = 0.4
+fog_enabled = false
+fog_mode = 1
+fog_light_color = Color(0.02, 0.01, 0.05, 1)
+fog_density = 1.0
+fog_sky_affect = 0.0
+fog_depth_begin = 3000.0
+fog_depth_end = 10000.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_water"]
+render_priority = 0
+shader = ExtResource("4_water")
+shader_parameter/shallow_color = Color(0.15, 0.55, 0.65, 1)
+shader_parameter/deep_color = Color(0.02, 0.25, 0.45, 1)
+shader_parameter/wave_height = 0.35
+shader_parameter/wave_speed = 1.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_water"]
+material = SubResource("ShaderMaterial_water")
+size = Vector2(10287, 5502)
+subdivide_width = 128
+subdivide_depth = 128
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_outer_ocean"]
+material = SubResource("ShaderMaterial_water")
+top_radius = 8200.0
+bottom_radius = 8200.0
+height = 6.0
+radial_segments = 128
+rings = 1
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rsgkv"]
+render_priority = 0
+shader = ExtResource("11_dn8eo")
+shader_parameter/color_a = Color(0.05, 0.85, 1, 1)
+shader_parameter/color_b = Color(1, 0.2, 0.75, 1)
+shader_parameter/speed = 1.6
+shader_parameter/wave_amp = 0.12
+
+[sub_resource type="QuadMesh" id="QuadMesh_m5lf7"]
+material = SubResource("ShaderMaterial_rsgkv")
+size = Vector2(2.4, 3)
+subdivide_width = 24
+subdivide_depth = 32
+
+[node name="NorfolkGraybox" type="Node3D" unique_id=363748646]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=644616357]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1795887457]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 0, 0)
+light_color = Color(1, 0.76, 0.58, 1)
+light_energy = 1.15
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=194177553]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 900, 1400)
+far = 16000.0
+
+[node name="BayviewTerrain" type="MeshInstance3D" parent="." unique_id=451683053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3788.5, 0, -835)
+script = ExtResource("1")
+W = 10287.0
+D = 5502.0
+heightmap_file = "north-norfolk-heightmap.png"
+STEP = 4
+
+[node name="Ocean" type="MeshInstance3D" parent="." unique_id=446624848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3788.5, 0, -835)
+mesh = SubResource("PlaneMesh_water")
+
+[node name="OuterOcean" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3788.5, -3.7, -835)
+mesh = SubResource("CylinderMesh_outer_ocean")
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1935663671]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9, -300)
+script = ExtResource("3_player")
+
+[node name="Collision" type="CollisionShape3D" parent="Player" unique_id=1818333754]
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Model" type="Node3D" parent="Player" unique_id=1464059173]
+
+[node name="CyberpunkSkin" parent="Player/Model" unique_id=1770411900 instance=ExtResource("5_rj38k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 0)
+
+[node name="DigitizingGear" type="Node3D" parent="Player/Model" unique_id=828600368]
+script = ExtResource("6_j5k0a")
+
+[node name="CameraPivot" type="Node3D" parent="Player" unique_id=186073052]
+transform = Transform3D(1, 0, 0, 0, 0.9838437, 0.17902958, 0, -0.17902958, 0.9838437, 0, 0.7, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Player/CameraPivot" unique_id=1825406202]
+spring_length = 6.0
+margin = 0.3
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot/SpringArm3D" unique_id=1593539024]
+current = true
+far = 12000.0
+
+[node name="CameraMode" type="Node3D" parent="Player" unique_id=1859637955]
+script = ExtResource("8_86jeg")
+
+[node name="CharacterRoster" type="Node" parent="Player" unique_id=37254486]
+script = ExtResource("9_m5lf7")
+
+[node name="FPInteraction" type="Node3D" parent="Player" unique_id=469277372]
+script = ExtResource("10_oehel")
+
+[node name="BayviewCity" type="MeshInstance3D" parent="." unique_id=7730511]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3788.5, 0, -835)
+script = ExtResource("8_x7b2o")
+W = 10287.0
+D = 5502.0
+STEP = 4
+heightmap_file = "north-norfolk-heightmap.png"
+city_file = "north-norfolk-city.json"
+
+[node name="LanSecondScreen" type="Node" parent="." unique_id=471216879]
+script = ExtResource("10_dn8eo")
+
+[node name="GlitchWavePanel" type="MeshInstance3D" parent="." unique_id=1001733891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 5.362, -307)
+visibility_range_end = 600.0
+visibility_range_end_margin = 100.0
+mesh = SubResource("QuadMesh_m5lf7")
+script = ExtResource("11_rsgkv")
+
+[node name="Underground" parent="." unique_id=883072989 instance=ExtResource("13_rsgkv")]
+
+[node name="NomadzNPCs" type="Node3D" parent="." unique_id=1297366150]
+script = ExtResource("14_npcs")
+
+[node name="AIStatusHUD" type="CanvasLayer" parent="." unique_id=310777791]
+script = ExtResource("17_dcd22")
+
+[node name="WorldFellSilent" type="AudioStreamPlayer" parent="." unique_id=1772100400]
+script = ExtResource("18_un22p")
+
+[node name="OneWorldMerge" type="Node3D" parent="."]
+script = ExtResource("20_merge")
+
+[node name="BlendKitAttachments" type="Node3D" parent="."]
+script = ExtResource("21_bk")
+scene_profile = "norfolk"

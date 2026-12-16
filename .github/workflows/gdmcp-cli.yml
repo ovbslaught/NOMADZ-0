@@ -1,0 +1,97 @@
+name: gdmcp CLI
+
+on:
+  push:
+    paths:
+      - "cli/gdmcp/**"
+      - "addons/godot_mcp/cli_release.json"
+      - "addons/godot_mcp/ui/mcp_cli_installer.gd"
+      - "addons/godot_mcp/ui/mcp_panel_native.gd"
+      - "addons/godot_mcp/translations/mcp_panel.csv"
+      - "addons/godot_mcp/native_mcp/cli_*.gd"
+      - "addons/godot_mcp/native_mcp/tool_*.gd"
+      - "addons/godot_mcp/native_mcp/mcp_server_core*.gd"
+      - "addons/godot_mcp/native_mcp/mcp_http_server*.gd"
+      - "test/unit/native_mcp/**"
+      - "test/integration/test_cli_api_flow.py"
+      - "test/integration/test_gdmcp_packaging.py"
+      - "test/integration/test_manual_release_workflow.py"
+      - "test/integration/test_cli_installer_contract.py"
+      - "docs/current/gdmcp-cli-reference.md"
+      - ".github/workflows/gdmcp-cli.yml"
+      - ".github/workflows/manual-gdmcp-release.yml"
+  pull_request:
+    paths:
+      - "cli/gdmcp/**"
+      - "addons/godot_mcp/cli_release.json"
+      - "addons/godot_mcp/ui/mcp_cli_installer.gd"
+      - "addons/godot_mcp/ui/mcp_panel_native.gd"
+      - "addons/godot_mcp/translations/mcp_panel.csv"
+      - "addons/godot_mcp/native_mcp/cli_*.gd"
+      - "addons/godot_mcp/native_mcp/tool_*.gd"
+      - "addons/godot_mcp/native_mcp/mcp_server_core*.gd"
+      - "addons/godot_mcp/native_mcp/mcp_http_server*.gd"
+      - "test/unit/native_mcp/**"
+      - "test/integration/test_cli_api_flow.py"
+      - "test/integration/test_gdmcp_packaging.py"
+      - "test/integration/test_manual_release_workflow.py"
+      - "test/integration/test_cli_installer_contract.py"
+      - "docs/current/gdmcp-cli-reference.md"
+      - ".github/workflows/gdmcp-cli.yml"
+      - ".github/workflows/manual-gdmcp-release.yml"
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Format
+        run: cargo fmt --manifest-path cli/gdmcp/Cargo.toml --check
+      - name: Clippy
+        run: cargo clippy --manifest-path cli/gdmcp/Cargo.toml --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --manifest-path cli/gdmcp/Cargo.toml --locked
+      - name: Build release
+        run: cargo build --manifest-path cli/gdmcp/Cargo.toml --release --locked
+
+  python-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile integration tests
+        run: python -m py_compile test/integration/test_cli_api_flow.py test/integration/test_gdmcp_packaging.py test/integration/test_manual_release_workflow.py test/integration/test_cli_installer_contract.py
+      - name: Packaging contract tests
+        run: python test/integration/test_gdmcp_packaging.py
+      - name: Manual release workflow contracts
+        run: python test/integration/test_manual_release_workflow.py
+      - name: CLI installer contracts
+        run: python test/integration/test_cli_installer_contract.py
+      - name: POSIX script syntax
+        run: bash -n cli/gdmcp/scripts/install-dev.sh cli/gdmcp/scripts/package.sh cli/gdmcp/packaging/install.sh
+
+  godot-script-parse:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: "4.6.1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Godot
+        run: |
+          curl --fail --location --retry 3 \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" \
+            --output /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x "/tmp/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+      - name: Parse CLI installer script
+        run: |
+          "/tmp/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" \
+            --headless \
+            --path . \
+            --script addons/godot_mcp/ui/mcp_cli_installer.gd \
+            --check-only

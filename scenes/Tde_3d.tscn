@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://db2fbl0pgekrj"]
+
+[ext_resource type="PackedScene" uid="uid://dhntmcte4wuug" path="res://scenes/multi_agent_demo.tscn" id="1_b1t2r"]
+
+[node name="Node3D" type="Node3D" unique_id=643485448]
+
+[node name="MultiAgentDemo" parent="." unique_id=451726257 instance=ExtResource("1_b1t2r")]

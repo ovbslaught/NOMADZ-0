@@ -1,7 +1,7 @@
 # NOMADZ-0 :: core/PlayerController.gd
 # Enhanced controller extending NomadzCharacterController3D for unified character rigs.
 extends NomadzCharacterController3D
-class_name PlayerController
+# class_name PlayerController (deduped; canonical in scripts/core/PlayerController.gd)
 
 # Legacy backward-compatibility aliases
 @export var air_dash_force: float = 8.0

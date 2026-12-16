@@ -1,0 +1,413 @@
+﻿{
+    "generatedAt":  "2026-12-07T23:56:44.3316467-05:00",
+    "root":  "C:\\Ash\\agents",
+    "created":  [
+                    {
+                        "folder":  "agent-cope",
+                        "skill":  "agent-cope-agent-skill",
+                        "path":  "C:\\Ash\\agents\\agent-cope\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "archon",
+                        "skill":  "archon-agent-skill",
+                        "path":  "C:\\Ash\\agents\\archon\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "aura",
+                        "skill":  "aura-agent-skill",
+                        "path":  "C:\\Ash\\agents\\aura\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "aurora",
+                        "skill":  "aurora-agent-skill",
+                        "path":  "C:\\Ash\\agents\\aurora\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "benson-bytez",
+                        "skill":  "benson-bytez-agent-skill",
+                        "path":  "C:\\Ash\\agents\\benson-bytez\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "chem",
+                        "skill":  "chem-agent-skill",
+                        "path":  "C:\\Ash\\agents\\chem\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "cipher",
+                        "skill":  "cipher-agent-skill",
+                        "path":  "C:\\Ash\\agents\\cipher\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "cope",
+                        "skill":  "cope-agent-skill",
+                        "path":  "C:\\Ash\\agents\\cope\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "draugr",
+                        "skill":  "draugr-agent-skill",
+                        "path":  "C:\\Ash\\agents\\draugr\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "echo",
+                        "skill":  "echo-agent-skill",
+                        "path":  "C:\\Ash\\agents\\echo\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "eli",
+                        "skill":  "eli-agent-skill",
+                        "path":  "C:\\Ash\\agents\\eli\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "enterprise-perplexity",
+                        "skill":  "enterprise-perplexity-agent-skill",
+                        "path":  "C:\\Ash\\agents\\enterprise-perplexity\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "eterpriseomni",
+                        "skill":  "eterpriseomni-agent-skill",
+                        "path":  "C:\\Ash\\agents\\eterpriseomni\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "fritz",
+                        "skill":  "fritz-agent-skill",
+                        "path":  "C:\\Ash\\agents\\fritz\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "geologos-cosmobrain",
+                        "skill":  "geologos-cosmobrain-agent-skill",
+                        "path":  "C:\\Ash\\agents\\geologos-cosmobrain\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "glitch",
+                        "skill":  "glitch-agent-skill",
+                        "path":  "C:\\Ash\\agents\\glitch\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "grey",
+                        "skill":  "grey-agent-skill",
+                        "path":  "C:\\Ash\\agents\\grey\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "jabari-veil",
+                        "skill":  "jabari-veil-agent-skill",
+                        "path":  "C:\\Ash\\agents\\jabari-veil\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "jax",
+                        "skill":  "jax-agent-skill",
+                        "path":  "C:\\Ash\\agents\\jax\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "jax-v3",
+                        "skill":  "jax-v3-agent-skill",
+                        "path":  "C:\\Ash\\agents\\jax-v3\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "jonah",
+                        "skill":  "jonah-agent-skill",
+                        "path":  "C:\\Ash\\agents\\jonah\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "kaela",
+                        "skill":  "kaela-agent-skill",
+                        "path":  "C:\\Ash\\agents\\kaela\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "kai",
+                        "skill":  "kai-agent-skill",
+                        "path":  "C:\\Ash\\agents\\kai\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "ledger",
+                        "skill":  "ledger-agent-skill",
+                        "path":  "C:\\Ash\\agents\\ledger\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "loremaster-o1",
+                        "skill":  "loremaster-o1-agent-skill",
+                        "path":  "C:\\Ash\\agents\\loremaster-o1\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "lt-myers",
+                        "skill":  "lt-myers-agent-skill",
+                        "path":  "C:\\Ash\\agents\\lt-myers\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "luz",
+                        "skill":  "luz-agent-skill",
+                        "path":  "C:\\Ash\\agents\\luz\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "merlin",
+                        "skill":  "merlin-agent-skill",
+                        "path":  "C:\\Ash\\agents\\merlin\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "mes",
+                        "skill":  "mes-agent-skill",
+                        "path":  "C:\\Ash\\agents\\mes\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "mr-wiz",
+                        "skill":  "mr-wiz-agent-skill",
+                        "path":  "C:\\Ash\\agents\\mr-wiz\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "nemo",
+                        "skill":  "nemo-agent-skill",
+                        "path":  "C:\\Ash\\agents\\nemo\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "neuro-genesis-ng1",
+                        "skill":  "neuro-genesis-ng1-agent-skill",
+                        "path":  "C:\\Ash\\agents\\neuro-genesis-ng1\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "node",
+                        "skill":  "node-agent-skill",
+                        "path":  "C:\\Ash\\agents\\node\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "nora",
+                        "skill":  "nora-agent-skill",
+                        "path":  "C:\\Ash\\agents\\nora\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "omega-sync",
+                        "skill":  "omega-sync-agent-skill",
+                        "path":  "C:\\Ash\\agents\\omega-sync\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "omni-pro-core",
+                        "skill":  "omni-pro-core-agent-skill",
+                        "path":  "C:\\Ash\\agents\\omni-pro-core\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "op-010",
+                        "skill":  "op-010-agent-skill",
+                        "path":  "C:\\Ash\\agents\\op-010\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "probe",
+                        "skill":  "probe-agent-skill",
+                        "path":  "C:\\Ash\\agents\\probe\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "proxy",
+                        "skill":  "proxy-agent-skill",
+                        "path":  "C:\\Ash\\agents\\proxy\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "puck",
+                        "skill":  "puck-agent-skill",
+                        "path":  "C:\\Ash\\agents\\puck\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "ren",
+                        "skill":  "ren-agent-skill",
+                        "path":  "C:\\Ash\\agents\\ren\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "rian",
+                        "skill":  "rian-agent-skill",
+                        "path":  "C:\\Ash\\agents\\rian\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "riggs",
+                        "skill":  "riggs-agent-skill",
+                        "path":  "C:\\Ash\\agents\\riggs\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "rook",
+                        "skill":  "rook-agent-skill",
+                        "path":  "C:\\Ash\\agents\\rook\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "sable",
+                        "skill":  "sable-agent-skill",
+                        "path":  "C:\\Ash\\agents\\sable\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "sentinel",
+                        "skill":  "sentinel-agent-skill",
+                        "path":  "C:\\Ash\\agents\\sentinel\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "shell",
+                        "skill":  "shell-agent-skill",
+                        "path":  "C:\\Ash\\agents\\shell\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "sigmatwin",
+                        "skill":  "sigmatwin-agent-skill",
+                        "path":  "C:\\Ash\\agents\\sigmatwin\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "slyme",
+                        "skill":  "slyme-agent-skill",
+                        "path":  "C:\\Ash\\agents\\slyme\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "sp043",
+                        "skill":  "sp043-agent-skill",
+                        "path":  "C:\\Ash\\agents\\sp043\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "stratum",
+                        "skill":  "stratum-agent-skill",
+                        "path":  "C:\\Ash\\agents\\stratum\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "superjax",
+                        "skill":  "superjax-agent-skill",
+                        "path":  "C:\\Ash\\agents\\superjax\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "vector",
+                        "skill":  "vector-agent-skill",
+                        "path":  "C:\\Ash\\agents\\vector\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "vera",
+                        "skill":  "vera-agent-skill",
+                        "path":  "C:\\Ash\\agents\\vera\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "vex",
+                        "skill":  "vex-agent-skill",
+                        "path":  "C:\\Ash\\agents\\vex\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "violet",
+                        "skill":  "violet-agent-skill",
+                        "path":  "C:\\Ash\\agents\\violet\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "wiz",
+                        "skill":  "wiz-agent-skill",
+                        "path":  "C:\\Ash\\agents\\wiz\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "wren",
+                        "skill":  "wren-agent-skill",
+                        "path":  "C:\\Ash\\agents\\wren\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "xurator",
+                        "skill":  "xurator-agent-skill",
+                        "path":  "C:\\Ash\\agents\\xurator\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    },
+                    {
+                        "folder":  "zerah",
+                        "skill":  "zerah-agent-skill",
+                        "path":  "C:\\Ash\\agents\\zerah\\SKILL.md",
+                        "status":  "created-readback-verified"
+                    }
+                ],
+    "existing":  [
+                     {
+                         "folder":  "agy",
+                         "path":  "C:\\Ash\\agents\\agy\\SKILL.md"
+                     },
+                     {
+                         "folder":  "ash",
+                         "path":  "C:\\Ash\\agents\\ash\\SKILL.md"
+                     },
+                     {
+                         "folder":  "claude",
+                         "path":  "C:\\Ash\\agents\\claude\\SKILL.md"
+                     },
+                     {
+                         "folder":  "grok",
+                         "path":  "C:\\Ash\\agents\\grok\\SKILL.md"
+                     },
+                     {
+                         "folder":  "social-podcast-runner",
+                         "path":  "C:\\Ash\\agents\\social-podcast-runner\\SKILL.md"
+                     },
+                     {
+                         "folder":  "spark",
+                         "path":  "C:\\Ash\\agents\\spark\\SKILL.md"
+                     },
+                     {
+                         "folder":  "spiff",
+                         "path":  "C:\\Ash\\agents\\spiff\\SKILL.md"
+                     },
+                     {
+                         "folder":  "ultimo",
+                         "path":  "C:\\Ash\\agents\\ultimo\\SKILL.md"
+                     },
+                     {
+                         "folder":  "vibe",
+                         "path":  "C:\\Ash\\agents\\vibe\\SKILL.md"
+                     }
+                 ],
+    "skipped":  [
+                    {
+                        "folder":  "sol",
+                        "reason":  "Â§26 SOL skipped by default"
+                    }
+                ],
+    "errors":  [
+
+               ]
+}

@@ -1,5 +1,0 @@
-[gd_scene format=3 uid="uid://f1n7kjhegakp"]
-
-[ext_resource type="PackedScene" path="res://scenes/NomadzMainScene.tscn" id="1"]
-
-[node name="MainScene" unique_id=673747887 instance=ExtResource("1")]

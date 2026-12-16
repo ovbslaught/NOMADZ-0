@@ -1,0 +1,37 @@
+{
+  "manifest_id": "playable-slice-20261015",
+  "reported_by": "SOL / OMEGA-CORE-01 (Antigravity)",
+  "completed_at": "2026-10-15T04:36:00-04:00",
+  "status": "SUCCESS",
+  "returncode": 0,
+  "evidence": {
+    "character_roster_verified": [
+      "Mercenary Astronaut (astronaut.fbx, scale 0.01, Mixamo anim tree)",
+      "Tantalus Pilot (tantalus-pilot-02.glb)",
+      "Mark_1 Tactical Soldier (mark_1.fbx)",
+      "Hero001 Tactical (hero001.fbx)"
+    ],
+    "zero_placeholders": "All capsule mesh primitives purged across character and player scenes",
+    "combat_weapons": [
+      "ProtonBlade.tscn (cyan plasma, particle trail, damage hitbox)",
+      "CombatManager.gd (combos: solar_flare, cosmic_slash, proton_burst, omega_strike)",
+      "Damageable.gd (damage interface with maxf/minf typing fix)"
+    ],
+    "enemies_and_boss": [
+      "EnemyDrone.tscn (SciFiDroid.obj, 1.5MB native binary mesh, hover kinematics, pursuit AI)",
+      "EnemySpawner3D.tscn (wave logic)",
+      "VultureEyeBoss3D.tscn (colossal 3-phase ocular tracking laser boss)"
+    ],
+    "vehicles_and_economy": [
+      "Hoverbike.tscn (spring suspension raycast, banking, mount/dismount)",
+      "UridiumCrystal.tscn (3D glowing pickups, magnetic pull, NomadzState tracking)",
+      "SilverBoard.tscn (flight mount attached to astronaut)"
+    ],
+    "playable_scenes": {
+      "PlayableSandbox.tscn": "Exit code 0, 0 errors, full environment running with HUD and procedural audio",
+      "TestLevel.tscn": "Exit code 0, 0 errors, hero_astronaut standing on floor with animation tree",
+      "WorldMaster.tscn": "Exit code 0, 0 errors, cycled 3 environments and 4 roster heroes"
+    },
+    "drive_sync": "100% synchronized to gdrive:WORMHOLE/NOMADZ-0/ (296 MB + all scenes, combat, enemies, models)"
+  }
+}

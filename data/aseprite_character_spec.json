@@ -1,0 +1,132 @@
+{
+  "project": "NOMADZ-0",
+  "subsystem": "Character & Environment Metric Alignment",
+  "engine_scale": {
+    "godot_unit_in_meters": 1.0,
+    "target_player_height_meters": 1.8,
+    "capsule_radius_meters": 0.4,
+    "capsule_height_meters": 1.8,
+    "capsule_center_y": 0.9,
+    "first_person_eye_height_meters": 1.62,
+    "third_person_pivot_height_meters": 1.4,
+    "third_person_spring_length_meters": 3.2,
+    "third_person_shoulder_offset": [
+      0.45,
+      0.15,
+      0.0
+    ]
+  },
+  "aseprite_canvas_presets": {
+    "16_bit_classic": {
+      "canvas_width": 32,
+      "canvas_height": 64,
+      "drawn_character_height_px": 52,
+      "padding_top_px": 6,
+      "padding_bottom_px": 6,
+      "godot_pixel_size": 0.0346154,
+      "pixels_per_meter": 28.89,
+      "target_bit_depth": "16-bit (RGB565 / 16 color indexed)"
+    },
+    "32_bit_standard_recommended": {
+      "canvas_width": 64,
+      "canvas_height": 64,
+      "drawn_character_height_px": 56,
+      "padding_top_px": 4,
+      "padding_bottom_px": 4,
+      "godot_pixel_size": 0.0321429,
+      "pixels_per_meter": 31.11,
+      "target_bit_depth": "32-bit (32-64 color indexed)"
+    },
+    "128_bit_arcade_hd": {
+      "canvas_width": 128,
+      "canvas_height": 128,
+      "drawn_character_height_px": 108,
+      "padding_top_px": 10,
+      "padding_bottom_px": 10,
+      "godot_pixel_size": 0.0166667,
+      "pixels_per_meter": 60.0,
+      "target_bit_depth": "128-bit / Full Truecolor Cel-Shaded"
+    }
+  },
+  "character_proportions_64px": {
+    "total_drawn_height_px": 56,
+    "head_and_hair_px": [
+      48,
+      56
+    ],
+    "chest_and_torso_px": [
+      32,
+      47
+    ],
+    "pelvis_and_legs_px": [
+      6,
+      31
+    ],
+    "feet_and_boots_px": [
+      0,
+      5
+    ],
+    "shoulder_width_px": 24,
+    "head_to_body_ratio": "1:6.2 (stylized semi-realism)"
+  },
+  "animation_tag_frame_counts": {
+    "idle": {
+      "frames": 6,
+      "duration_ms": 150,
+      "direction": "Forward/Loop"
+    },
+    "walk": {
+      "frames": 8,
+      "duration_ms": 120,
+      "direction": "Forward/Loop"
+    },
+    "run": {
+      "frames": 8,
+      "duration_ms": 80,
+      "direction": "Forward/Loop"
+    },
+    "jump_anticipation": {
+      "frames": 2,
+      "duration_ms": 60,
+      "direction": "PlayOnce"
+    },
+    "jump_rise": {
+      "frames": 2,
+      "duration_ms": 100,
+      "direction": "Hold"
+    },
+    "fall": {
+      "frames": 3,
+      "duration_ms": 100,
+      "direction": "Forward/Loop"
+    },
+    "land": {
+      "frames": 2,
+      "duration_ms": 70,
+      "direction": "PlayOnce"
+    },
+    "interact": {
+      "frames": 4,
+      "duration_ms": 110,
+      "direction": "PlayOnce"
+    }
+  },
+  "palette_coastal_bayview": [
+    "#0a121e",
+    "#1b2a3a",
+    "#29465b",
+    "#3d687a",
+    "#598b96",
+    "#81adb0",
+    "#b2d0cb",
+    "#e6f2ee",
+    "#2b1e16",
+    "#4a3222",
+    "#735137",
+    "#a6784d",
+    "#cfa46e",
+    "#e8cb97",
+    "#f5e4bd",
+    "#fff6dc"
+  ]
+}

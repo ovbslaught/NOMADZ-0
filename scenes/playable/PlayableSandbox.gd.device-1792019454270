@@ -1,0 +1,29 @@
+# ==============================================================================
+# NOMADZ-0 // PLAYABLE SANDBOX MASTER CONTROLLER
+# Connects Player, Camera Rig, HUD, and Low-Orbit Staging.
+# ==============================================================================
+extends Node3D
+
+@onready var player: CharacterBody3D = $NomadzPlayer
+@onready var camera_rig: Node3D = $NomadzCameraRig
+@onready var hud: CanvasLayer = $NomadzHUD
+@onready var low_orbit_planet: Node3D = $LowOrbitPlanetBackdrop
+
+func _ready() -> void:
+	# Link Player, Camera Rig, and HUD
+	if player and camera_rig:
+		player.camera_rig = camera_rig
+		camera_rig.target = player
+		camera_rig.global_position = player.global_position + Vector3(0, 1.4, 0)
+		
+	if hud and player:
+		hud.setup_player_target(player)
+		
+	# Notify initial sector load
+	EventBus.biome_zone_entered.emit("BOREAL_FOREST", 1042.0, 14.5)
+	print("[PlayableSandbox] NOMADZ-0 Playable Environment initialized successfully.")
+
+func _process(delta: float) -> void:
+	# Slowly rotate low-orbit planet backdrop for celestial motion
+	if low_orbit_planet:
+		low_orbit_planet.rotate_y(delta * 0.008)

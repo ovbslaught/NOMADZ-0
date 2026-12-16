@@ -3,6 +3,8 @@ class_name VultureProtonBlade
 extends Node3D
 ## Blade exists only during the swing window. Hits group members inside
 ## range + arc once per swing (no multi-hit per frame).
+const DAMAGE := preload("res://scripts/vulture_logic/damage_util.gd")
+# 2026-12-16: preload, not global class - scripts/.gdignore keeps Vulture* unregistered (proven headless parse error).
 signal swing_started
 signal hit(target: Node, damage: float)
 @export var damage: float = 26.0
@@ -28,7 +30,7 @@ func _sweep() -> void:
 		if to.length() > reach or to.length() < 0.001: continue
 		if rad_to_deg(fwd.angle_to(to.normalized())) > arc_degrees * 0.5: continue
 		_hit[n.get_instance_id()] = true
-		var dealt := VultureDamage.apply(n, damage, get_parent())
+		var dealt := DAMAGE.apply(n, damage, get_parent())
 		if dealt > 0.0: hit.emit(n, dealt)
 func _process(delta: float) -> void:
 	_cool = maxf(0.0, _cool - delta)

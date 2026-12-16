@@ -6,7 +6,7 @@ extends CogitoItem
 @export var is_harmonic: bool = true
 
 func use(player_interaction: Node) -> bool:
-if signal_charge > 0.0:
-signal_charge -= 10.0
-return true
-return false
+	if signal_charge > 0.0:
+		signal_charge -= 10.0
+		return true
+	return false

@@ -1,0 +1,188 @@
+[gd_scene format=3 uid="uid://d0lryi26yd36c"]
+
+[ext_resource type="Shader" uid="uid://co6tg6rrl1u7h" path="res://shaders/fever_dream_sky.gdshader" id="1_sky"]
+[ext_resource type="Mesh" uid="uid://bv1qll4m6ekrm" path="res://assets/vehicles/BattleSpaceship.obj" id="2_ship"]
+[ext_resource type="Script" uid="uid://dw71txn4nktxo" path="res://scripts/player_controller.gd" id="3_player"]
+[ext_resource type="Script" uid="uid://ddtqj0k1qmjbq" path="res://scripts/camera_mode.gd" id="4_cam"]
+[ext_resource type="Script" uid="uid://cx5xtpsslle2q" path="res://scripts/fp_interaction.gd" id="5_fp"]
+[ext_resource type="Script" path="res://scripts/ship_fp_start.gd" id="6_start"]
+[ext_resource type="Script" path="res://scripts/district_travel.gd" id="7_travel"]
+
+[sub_resource type="ShaderMaterial" id="sky_mat"]
+shader = ExtResource("1_sky")
+shader_parameter/zenith_plum = Color(0.32549, 0.098039, 0.384314, 1)
+shader_parameter/dusty_rose = Color(0.705882, 0.501961, 0.607843, 1)
+shader_parameter/hot_magenta = Color(0.560784, 0.086275, 0.345098, 1)
+shader_parameter/sun_orange = Color(0.901961, 0.184314, 0, 1)
+shader_parameter/peach_horizon = Color(1, 0.611765, 0.341176, 1)
+shader_parameter/sun_core = Color(1, 1, 1, 1)
+shader_parameter/pink_fog = Color(0.901961, 0.415686, 0.478431, 1)
+shader_parameter/sun_direction = Vector3(-0.38, 0.1, -0.92)
+shader_parameter/sun_size = 0.105
+shader_parameter/star_strength = 0.55
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.705882, 0.501961, 0.607843, 1)
+ambient_light_energy = 0.4
+
+[sub_resource type="StandardMaterial3D" id="ground_mat"]
+albedo_color = Color(0.07, 0.06, 0.1, 1)
+metallic = 0.25
+roughness = 0.7
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+material = SubResource("ground_mat")
+size = Vector2(160, 160)
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(160, 1, 160)
+
+[sub_resource type="StandardMaterial3D" id="hull_mat"]
+albedo_color = Color(0.22, 0.24, 0.3, 1)
+metallic = 0.75
+roughness = 0.38
+
+[sub_resource type="BoxShape3D" id="ship_shape"]
+size = Vector3(19, 6.5, 34)
+
+[sub_resource type="StandardMaterial3D" id="cyan_mat"]
+shading_mode = 0
+albedo_color = Color(0.05, 0.85, 1, 1)
+emission_enabled = true
+emission = Color(0.05, 0.85, 1, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="TorusMesh" id="ring_mesh"]
+material = SubResource("cyan_mat")
+inner_radius = 20.6
+outer_radius = 21.0
+rings = 64
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="orange_mat"]
+shading_mode = 0
+albedo_color = Color(1, 0.45, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.45, 0.1, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="BoxMesh" id="strip_mesh"]
+material = SubResource("orange_mat")
+size = Vector3(0.25, 0.06, 18)
+
+[sub_resource type="SphereShape3D" id="interact_shape"]
+radius = 2.5
+
+[sub_resource type="CapsuleShape3D" id="player_shape"]
+radius = 0.35
+height = 1.8
+
+[node name="ship" type="Node3D" unique_id=537279191]
+
+[node name="Node3D" type="Node3D" parent="." unique_id=265486857]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 0, 0)
+light_color = Color(1, 0.76, 0.58, 1)
+light_energy = 1.15
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("ground_mesh")
+
+[node name="GroundBody" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Collision" type="CollisionShape3D" parent="GroundBody"]
+shape = SubResource("ground_shape")
+
+[node name="BattleSpaceship" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.102463, 0, -0.688895, 0, 1.3, 0, 0.688895, 0, 1.102463, 0, -1.2, -26)
+mesh = ExtResource("2_ship")
+material_override = SubResource("hull_mat")
+
+[node name="ShipBody" type="StaticBody3D" parent="."]
+transform = Transform3D(0.848048, 0, -0.529919, 0, 1, 0, 0.529919, 0, 0.848048, 0, 3, -26)
+
+[node name="Collision" type="CollisionShape3D" parent="ShipBody"]
+shape = SubResource("ship_shape")
+
+[node name="LandingRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -26)
+mesh = SubResource("ring_mesh")
+
+[node name="StripL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.05, 0)
+mesh = SubResource("strip_mesh")
+
+[node name="StripR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.05, 0)
+mesh = SubResource("strip_mesh")
+
+[node name="CyanGlow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3, -14)
+light_color = Color(0.1, 0.8, 1, 1)
+light_energy = 2.0
+omni_range = 26.0
+
+[node name="MagentaGlow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 4, -36)
+light_color = Color(1, 0.2, 0.65, 1)
+light_energy = 2.0
+omni_range = 30.0
+
+[node name="ShipLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.5, -26)
+billboard = 1
+pixel_size = 0.02
+font_size = 128
+modulate = Color(0.65, 0.9, 1, 1)
+outline_size = 16
+text = "NOMADZ SHIP"
+
+[node name="ShipInteract" type="Area3D" parent="." groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -5)
+metadata/interact_label = "NOMADZ SHIP - BlendKit hull pending offline conversion, light hull standing in"
+
+[node name="Collision" type="CollisionShape3D" parent="ShipInteract"]
+shape = SubResource("interact_shape")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 10)
+script = ExtResource("3_player")
+
+[node name="Collision" type="CollisionShape3D" parent="Player"]
+shape = SubResource("player_shape")
+
+[node name="Model" type="Node3D" parent="Player"]
+
+[node name="CameraPivot" type="Node3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Player/CameraPivot"]
+spring_length = 0.0
+margin = 0.3
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot/SpringArm3D"]
+current = true
+far = 2000.0
+
+[node name="CameraMode" type="Node3D" parent="Player"]
+script = ExtResource("4_cam")
+
+[node name="FPInteraction" type="Node3D" parent="Player"]
+script = ExtResource("5_fp")
+
+[node name="ShipFPStart" type="Node3D" parent="Player"]
+script = ExtResource("6_start")
+
+[node name="DistrictTravel" type="Node3D" parent="."]
+script = ExtResource("7_travel")

@@ -1,0 +1,59 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/universal_character.gd" id="1"]
+
+[sub_resource type="CapsuleShape3D" id="capsule"]
+radius = 0.3
+height = 1.7
+
+[node name="UniversalCharacter" type="CharacterBody3D"]
+script = ExtResource("1")
+character_name = "sol"
+model_path = "res://assets/avatars/sol_quaternius_animated.glb"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("capsule")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="MeshSlots" type="Node3D" parent="."]
+
+[node name="Head" type="Node3D" parent="MeshSlots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+
+[node name="Torso" type="Node3D" parent="MeshSlots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+
+[node name="Arms" type="Node3D" parent="MeshSlots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.42, 0)
+
+[node name="Legs" type="Node3D" parent="MeshSlots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+
+[node name="MaterialSlots" type="Node" parent="."]
+
+[node name="AnimationHook" type="Node" parent="."]
+
+[node name="Gear" type="Node3D" parent="."]
+
+[node name="Cannon" type="Node3D" parent="Gear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.35, 0)
+
+[node name="Blade" type="Node3D" parent="Gear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 1.05, 0)
+
+[node name="Board" type="Node3D" parent="Gear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+
+[node name="CameraPivot" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0.988771, 0.149438, 0, 0.149438, -0.988771, 0, 1.65, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
+spring_length = 4.0
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
+current = true
+far = 2500.0
+fov = 60.0

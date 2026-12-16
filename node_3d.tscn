@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://mgp02mkor0at"]
+
+[ext_resource type="PackedScene" path="res://scenes/characters/Cope_Head.__variant-drive.tscn" id="1_a202f"]
+
+[node name="Node3D" type="Node3D" unique_id=713179750]
+
+[node name="Cope_head" parent="." unique_id=621848160 instance=ExtResource("1_a202f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5617194, 0, -0.89770913)
+script = null

@@ -1,0 +1,21 @@
+{
+  "name": "NOMADZ-0",
+  "boot_scene": "res://scenes/NOMADZPlayable.tscn",
+  "pillars": [
+    "flight",
+    "hover-surf",
+    "proton-sword",
+    "cel-voxel-shading",
+    "free-local-assets",
+    "devops-matrix"
+  ],
+  "inspirations": [
+    "No Man's Sky",
+    "Mega Man X",
+    "Xenoblade Chronicles X",
+    "Metroid",
+    "Breath of the Wild"
+  ],
+  "local_asset_count": 3210,
+  "generated_utc": "2026-05-12T16:21:40.7931102Z"
+}

@@ -22,14 +22,14 @@ const NPC_SCRIPT := preload("res://scripts/ai_test_npc.gd")
 const TREE_SCRIPT := preload("res://addons/beehave/nodes/beehave_tree.gd")
 const SEQUENCE_SCRIPT := preload("res://addons/beehave/nodes/composites/sequence.gd")
 const WANDER_SCRIPT := preload("res://scripts/wander_action.gd")
-const RIG_TEXTURE := "res://bk_assets/scenes/odyssey/textures/Space01_albedo.png"
+const RIG_TEXTURE := "res://assets/bk_assets/scenes/odyssey/textures/Space01_albedo.png"
 const HEIGHTMAP := "res://assets/norfolk/bayview-heightmap.png"
 
 # model key -> path / exact scale (0 = auto-fit like CharacterRoster) /
 # idle+walk clip guesses (fuzzy fallback by keyword)
 const MODELS := {
 	"coat": {
-		"path": "res://bk_assets/models/cyberpunk-rigged-character/cyberpunk-rigged-character_gltf_godot.glb",
+		"path": "res://assets/bk_assets/models/cyberpunk-rigged-character/cyberpunk-rigged-character_gltf_godot.glb",
 		"scale": 1.0, "idle": "Hard stand", "walk": "Walk (1_24)", "textured": true},
 	"rig": {
 		"path": "res://assets/characters/roster/player.glb",
@@ -40,7 +40,7 @@ const MODELS := {
 		# AABB auto-fit saw 0.0186 m and clamped to 20x = ~37 m giant.
 		"scale": 1.0, "idle": "", "walk": "walk-normal", "textured": true},
 	"ball": {
-		"path": "res://bk_assets/models/ball-character-with-arms-and-legs-rig/ball-character-with-arms-and-legs-rig_gltf_godot.glb",
+		"path": "res://assets/bk_assets/models/ball-character-with-arms-and-legs-rig/ball-character-with-arms-and-legs-rig_gltf_godot.glb",
 		"scale": 0.0, "idle": "", "walk": "", "textured": true},
 }
 
@@ -193,13 +193,13 @@ func _paint(skin: Node3D, tint: Color, tex: Texture2D) -> void:
 		(node as MeshInstance3D).material_override = m
 
 ## Bayview heightmap, same numbers as norfolk_graybox.gd (2710x2396 m,
-## -3..14 m, heights x5), so NPCs land on the ground instead of dropping in.
+## -3..14 m, TRUE 1:1 metres), so NPCs land on the ground instead of dropping in.
 func _terrain_y(x: float, z: float, fallback: float) -> float:
 	if _height_img == null:
 		return fallback
 	var px := clampi(int((x / 2710.0 + 0.5) * _height_img.get_width()), 0, _height_img.get_width() - 1)
 	var pz := clampi(int((z / 2396.0 + 0.5) * _height_img.get_height()), 0, _height_img.get_height() - 1)
-	return lerpf(-3.0, 14.0, _height_img.get_pixel(px, pz).r) * 5.0
+	return lerpf(-3.0, 14.0, _height_img.get_pixel(px, pz).r)
 
 # --- animation: idle/walk from the rig's own clips, by body speed ----------
 

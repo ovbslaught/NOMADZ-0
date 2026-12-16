@@ -9,11 +9,13 @@ signal scene_change_finished(scene_path: String)
 signal scene_change_failed(scene_path: String, error_code: Error)
 
 var is_transitioning: bool = false
-var current_scene_path: String = "res://scenes/GameModeManager.tscn"
+var current_scene_path: String = ""
 
 func _ready() -> void:
 	name = "SceneRouter"
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if current_scene_path.is_empty():
+		current_scene_path = str(ProjectSettings.get_setting("application/run/main_scene", "res://entry.tscn"))
 	print("[SceneRouter] Initialized. Current route: %s" % current_scene_path)
 
 func go_to(scene_path: String) -> void:

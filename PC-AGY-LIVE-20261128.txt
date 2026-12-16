@@ -1,0 +1,7 @@
+timestamp: 2026-11-28T18:15:00-05:00
+agy_version: 1.5.19
+shared_dir: D:\WORMHOLE\NOMADZ-0 (verified present & populated)
+host_shell: Windows PowerShell (active agy CLI session)
+godot_editor_pid: 8940 (Godot_v4.8-beta5_mono_win64.exe)
+godot_ai_pid: 14372
+sync_note: Google Drive Desktop not running on PC; synced to gdrive:WORMHOLE/NOMADZ-0 via rclone.

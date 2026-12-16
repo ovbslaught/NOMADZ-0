@@ -1,0 +1,550 @@
+{
+  "metadata": {
+    "name": "NOMADZ-0 Coastal Chunk GIS",
+    "origin": {
+      "name": "Ocean View Beach Park",
+      "latitude": 36.9546116,
+      "longitude": -76.2509107,
+      "local_coordinate": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    "bounds_wgs84": {
+      "south": 36.915,
+      "west": -76.315,
+      "north": 36.972,
+      "east": -76.18
+    },
+    "bounds_local_meters": {
+      "min_x": -7529.73,
+      "max_x": 7787.49,
+      "min_z": -5198.02,
+      "max_z": 5323.93,
+      "width_meters": 15317.22,
+      "depth_meters": 10521.95
+    },
+    "timestamp": "2026-10-06T18:20:27Z",
+    "total_features": 6384,
+    "layer_counts": {
+      "shoreline_water": 76,
+      "piers_maritime": 156,
+      "military_naval": 10,
+      "roads_primary": 593,
+      "roads_secondary": 253,
+      "roads_local": 4832,
+      "buildings": 417,
+      "amenities_pois": 47
+    },
+    "region_counts": {
+      "Region_Shoreline": 1269,
+      "Region_Piers": 156,
+      "Region_NavalEdge": 1547,
+      "Region_Bayview": 2716,
+      "Region_HarborGate": 696
+    }
+  },
+  "sample_landmarks": [
+    {
+      "name": "Oceanview Fishing Pier",
+      "type": "pier",
+      "region": "Region_Piers",
+      "center": {
+        "x": -745.01,
+        "z": -835.08,
+        "y_2d": -835.08
+      }
+    },
+    {
+      "name": "Meadow Creek Pond",
+      "type": "water",
+      "region": "Region_Bayview",
+      "center": {
+        "x": 2231.01,
+        "z": 2991.35,
+        "y_2d": 2991.35
+      }
+    },
+    {
+      "name": "Shreveport Crescent Pond",
+      "type": "water",
+      "region": "Region_Bayview",
+      "center": {
+        "x": 1997.27,
+        "z": 3156.81,
+        "y_2d": 3156.81
+      }
+    },
+    {
+      "name": "Point Willoughby Sailing Center",
+      "type": "marina",
+      "region": "Region_Piers",
+      "center": {
+        "x": -4032.87,
+        "z": -1263.96,
+        "y_2d": -1263.96
+      }
+    },
+    {
+      "name": "Willoughby Harbor Partners",
+      "type": "marina",
+      "region": "Region_Piers",
+      "center": {
+        "x": -3993.06,
+        "z": -1280.38,
+        "y_2d": -1280.38
+      }
+    },
+    {
+      "name": "Willoughby Harbor Marina",
+      "type": "marina",
+      "region": "Region_Piers",
+      "center": {
+        "x": -3913.68,
+        "z": -1191.31,
+        "y_2d": -1191.31
+      }
+    },
+    {
+      "name": "Willoughby Beach",
+      "type": "beach",
+      "region": "Region_Shoreline",
+      "center": {
+        "x": -198.96,
+        "z": -101.04,
+        "y_2d": -101.04
+      }
+    },
+    {
+      "name": "Naval Support Activity Norfolk",
+      "type": "military_landuse",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -4641.71,
+        "z": 3344.74,
+        "y_2d": 3344.74
+      }
+    },
+    {
+      "name": "Special Designated Area",
+      "type": "naval_base",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -6012.29,
+        "z": 3713.74,
+        "y_2d": 3713.74
+      }
+    },
+    {
+      "name": "SP-94A",
+      "type": "checkpoint",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -1451.03,
+        "z": 693.24,
+        "y_2d": 693.24
+      }
+    },
+    {
+      "name": "NM-151",
+      "type": "checkpoint",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -1648.66,
+        "z": 2909.23,
+        "y_2d": 2909.23
+      }
+    },
+    {
+      "name": "SP-59",
+      "type": "checkpoint",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -1978.02,
+        "z": 1047.63,
+        "y_2d": 1047.63
+      }
+    },
+    {
+      "name": "Naval Station Norfolk",
+      "type": "military_landuse",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -3945.08,
+        "z": 927.29,
+        "y_2d": 927.29
+      }
+    },
+    {
+      "name": "Joint Expeditionary Base Little Creek - Fort Story East",
+      "type": "military_landuse",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": 5862.79,
+        "z": 4647.2,
+        "y_2d": 4647.2
+      }
+    },
+    {
+      "name": "Norfolk Naval Station (Chambers Field)",
+      "type": "airfield",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -3629.33,
+        "z": 1803.14,
+        "y_2d": 1803.14
+      }
+    },
+    {
+      "name": "Norfolk Naval Station Airport",
+      "type": "airfield",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -4799.31,
+        "z": 287.03,
+        "y_2d": 287.03
+      }
+    },
+    {
+      "name": "O Connor Crescent",
+      "type": "tertiary",
+      "region": "Region_Shoreline",
+      "center": {
+        "x": -1298.9,
+        "z": -75.81,
+        "y_2d": -75.81
+      }
+    },
+    {
+      "name": "Chesapeake Boulevard",
+      "type": "secondary",
+      "region": "Region_Bayview",
+      "center": {
+        "x": 653.4,
+        "z": 2938.18,
+        "y_2d": 2938.18
+      }
+    },
+    {
+      "name": "Admiral Taussig Boulevard",
+      "type": "motorway",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -5118.99,
+        "z": 1144.59,
+        "y_2d": 1144.59
+      }
+    },
+    {
+      "name": "Mall Drive",
+      "type": "tertiary",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -5653.66,
+        "z": 1455.49,
+        "y_2d": 1455.49
+      }
+    },
+    {
+      "name": "Seabee Road",
+      "type": "tertiary",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -5697.14,
+        "z": 1433.34,
+        "y_2d": 1433.34
+      }
+    },
+    {
+      "name": "Gilbert Street",
+      "type": "tertiary",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -5432.17,
+        "z": 771.03,
+        "y_2d": 771.03
+      }
+    },
+    {
+      "name": "Maple Avenue",
+      "type": "tertiary",
+      "region": "Region_Shoreline",
+      "center": {
+        "x": -731.18,
+        "z": 835.66,
+        "y_2d": 835.66
+      }
+    },
+    {
+      "name": "Towway Drive",
+      "type": "secondary",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -3718.92,
+        "z": 1070.25,
+        "y_2d": 1070.25
+      }
+    },
+    {
+      "name": "5th Avenue",
+      "type": "tertiary",
+      "region": "Region_Bayview",
+      "center": {
+        "x": -2291.65,
+        "z": 1658.1,
+        "y_2d": 1658.1
+      }
+    },
+    {
+      "name": "East Bay Avenue",
+      "type": "tertiary",
+      "region": "Region_Bayview",
+      "center": {
+        "x": -604.71,
+        "z": 1517.65,
+        "y_2d": 1517.65
+      }
+    },
+    {
+      "name": "Mariners Way",
+      "type": "tertiary",
+      "region": "Region_Bayview",
+      "center": {
+        "x": 173.46,
+        "z": 1720.25,
+        "y_2d": 1720.25
+      }
+    },
+    {
+      "name": "Norfolk Crossing Avenue",
+      "type": "tertiary",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -3989.73,
+        "z": 3436.34,
+        "y_2d": 3436.34
+      }
+    },
+    {
+      "name": "Old Ocean View Road",
+      "type": "tertiary",
+      "region": "Region_Bayview",
+      "center": {
+        "x": -87.73,
+        "z": 4339.76,
+        "y_2d": 4339.76
+      }
+    },
+    {
+      "name": "East Bayview Boulevard",
+      "type": "tertiary",
+      "region": "Region_Bayview",
+      "center": {
+        "x": -462.9,
+        "z": 2388.35,
+        "y_2d": 2388.35
+      }
+    },
+    {
+      "name": "Terminal Boulevard",
+      "type": "secondary",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -5275.21,
+        "z": 4115.84,
+        "y_2d": 4115.84
+      }
+    },
+    {
+      "name": "A Street",
+      "type": "tertiary",
+      "region": "Region_Shoreline",
+      "center": {
+        "x": -2659.03,
+        "z": 899.7,
+        "y_2d": 899.7
+      }
+    },
+    {
+      "name": "4th View Street",
+      "type": "tertiary",
+      "region": "Region_Shoreline",
+      "center": {
+        "x": -1305.52,
+        "z": -315.13,
+        "y_2d": -315.13
+      }
+    },
+    {
+      "name": "Elementary Drive",
+      "type": "tertiary",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -4339.72,
+        "z": 2927.24,
+        "y_2d": 2927.24
+      }
+    },
+    {
+      "name": "Chesapeake Boulevard",
+      "type": "secondary",
+      "region": "Region_Bayview",
+      "center": {
+        "x": 649.21,
+        "z": 2988.05,
+        "y_2d": 2988.05
+      }
+    },
+    {
+      "name": "Helmick Street",
+      "type": "tertiary",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -5454.98,
+        "z": 3167.31,
+        "y_2d": 3167.31
+      }
+    },
+    {
+      "name": "Heutte Drive",
+      "type": "tertiary",
+      "region": "Region_HarborGate",
+      "center": {
+        "x": 4644.24,
+        "z": 4529.84,
+        "y_2d": 4529.84
+      }
+    },
+    {
+      "name": "West Ocean View Avenue",
+      "type": "primary",
+      "region": "Region_Shoreline",
+      "center": {
+        "x": -894.51,
+        "z": -560.64,
+        "y_2d": -560.64
+      }
+    },
+    {
+      "name": "West Ocean View Avenue",
+      "type": "tertiary",
+      "region": "Region_Shoreline",
+      "center": {
+        "x": -954.4,
+        "z": -624.3,
+        "y_2d": -624.3
+      }
+    },
+    {
+      "name": "East Admiral Taussig Boulevard",
+      "type": "secondary",
+      "region": "Region_Bayview",
+      "center": {
+        "x": -1645.65,
+        "z": 4160.7,
+        "y_2d": 4160.7
+      }
+    },
+    {
+      "name": "Mason Creek Road",
+      "type": "primary",
+      "region": "Region_Shoreline",
+      "center": {
+        "x": -578.43,
+        "z": -229.89,
+        "y_2d": -229.89
+      }
+    },
+    {
+      "name": "Helmick Street",
+      "type": "tertiary",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -5392.93,
+        "z": 3171.62,
+        "y_2d": 3171.62
+      }
+    },
+    {
+      "name": "Bainbridge Avenue",
+      "type": "secondary",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -4883.09,
+        "z": 952.66,
+        "y_2d": 952.66
+      }
+    },
+    {
+      "name": "Granby Street",
+      "type": "primary",
+      "region": "Region_Bayview",
+      "center": {
+        "x": -910.05,
+        "z": 1506.96,
+        "y_2d": 1506.96
+      }
+    },
+    {
+      "name": "Hampton Roads Bridge-Tunnel",
+      "type": "motorway",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -4269.58,
+        "z": -1545.34,
+        "y_2d": -1545.34
+      }
+    },
+    {
+      "name": "First View Street",
+      "type": "tertiary",
+      "region": "Region_Shoreline",
+      "center": {
+        "x": -1225.89,
+        "z": 769.22,
+        "y_2d": 769.22
+      }
+    },
+    {
+      "name": "Maple Avenue",
+      "type": "tertiary",
+      "region": "Region_Shoreline",
+      "center": {
+        "x": -744.05,
+        "z": 832.38,
+        "y_2d": 832.38
+      }
+    },
+    {
+      "name": "Rippard Avenue",
+      "type": "tertiary",
+      "region": "Region_Shoreline",
+      "center": {
+        "x": -1457.05,
+        "z": 224.48,
+        "y_2d": 224.48
+      }
+    },
+    {
+      "name": "East Ocean Avenue",
+      "type": "tertiary",
+      "region": "Region_Bayview",
+      "center": {
+        "x": -422.31,
+        "z": 1484.62,
+        "y_2d": 1484.62
+      }
+    },
+    {
+      "name": "Massey Hughes Drive",
+      "type": "secondary",
+      "region": "Region_NavalEdge",
+      "center": {
+        "x": -5615.87,
+        "z": 26.27,
+        "y_2d": 26.27
+      }
+    }
+  ]
+}

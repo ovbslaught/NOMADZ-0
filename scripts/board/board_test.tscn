@@ -1,0 +1,148 @@
+[gd_scene load_steps=12 format=3]
+
+; BOARD TEST CHUNK — first fracture-stream. Open this scene, press play, fly.
+; Weave the pillars, climb to the platforms. This is chunk #1.
+
+[ext_resource type="PackedScene" path="res://playground/board/board.tscn" id="1"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky"]
+sky_top_color = Color(0.05, 0.02, 0.12, 1)
+sky_horizon_color = Color(0.45, 0.15, 0.55, 1)
+ground_bottom_color = Color(0.02, 0.01, 0.05, 1)
+ground_horizon_color = Color(0.25, 0.08, 0.35, 1)
+
+[sub_resource type="Sky" id="skyres"]
+sky_material = SubResource("sky")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("skyres")
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.35, 0.7, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+size = Vector2(220, 220)
+
+[sub_resource type="StandardMaterial3D" id="ground_mat"]
+albedo_color = Color(0.1, 0.11, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="WorldBoundaryShape3D" id="ground_col"]
+
+[sub_resource type="BoxMesh" id="pillar_mesh"]
+size = Vector3(4, 40, 4)
+
+[sub_resource type="BoxShape3D" id="pillar_col"]
+size = Vector3(4, 40, 4)
+
+[sub_resource type="StandardMaterial3D" id="pillar_mat"]
+albedo_color = Color(0.15, 0.08, 0.3, 1)
+emission_enabled = true
+emission = Color(0.55, 0.15, 0.95, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="BoxMesh" id="platform_mesh"]
+size = Vector3(12, 1, 12)
+
+[sub_resource type="BoxShape3D" id="platform_col"]
+size = Vector3(12, 1, 12)
+
+[sub_resource type="StandardMaterial3D" id="platform_mat"]
+albedo_color = Color(0.12, 0.2, 0.28, 1)
+emission_enabled = true
+emission = Color(0.1, 0.5, 0.8, 1)
+emission_energy_multiplier = 0.8
+
+[node name="BoardTest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7, -0.5, 0.4, 0, 0.6, 0.8, -0.5, 0.5, 0.6, 0, 30, 0)
+light_color = Color(0.9, 0.75, 1, 1)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("ground_col")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("ground_mesh")
+surface_material_override/0 = SubResource("ground_mat")
+
+[node name="Pillar1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 20, -12)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Pillar1"]
+shape = SubResource("pillar_col")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Pillar1"]
+mesh = SubResource("pillar_mesh")
+surface_material_override/0 = SubResource("pillar_mat")
+
+[node name="Pillar2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 20, 8)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Pillar2"]
+shape = SubResource("pillar_col")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Pillar2"]
+mesh = SubResource("pillar_mesh")
+surface_material_override/0 = SubResource("pillar_mat")
+
+[node name="Pillar3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 20, 30)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Pillar3"]
+shape = SubResource("pillar_col")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Pillar3"]
+mesh = SubResource("pillar_mesh")
+surface_material_override/0 = SubResource("pillar_mat")
+
+[node name="Pillar4" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 20, -30)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Pillar4"]
+shape = SubResource("pillar_col")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Pillar4"]
+mesh = SubResource("pillar_mesh")
+surface_material_override/0 = SubResource("pillar_mat")
+
+[node name="Platform1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 25, -45)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Platform1"]
+shape = SubResource("platform_col")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Platform1"]
+mesh = SubResource("platform_mesh")
+surface_material_override/0 = SubResource("platform_mat")
+
+[node name="Platform2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 38, -20)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Platform2"]
+shape = SubResource("platform_col")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Platform2"]
+mesh = SubResource("platform_mesh")
+surface_material_override/0 = SubResource("platform_mat")
+
+[node name="Platform3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 52, 15)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Platform3"]
+shape = SubResource("platform_col")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Platform3"]
+mesh = SubResource("platform_mesh")
+surface_material_override/0 = SubResource("platform_mat")
+
+[node name="Board" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 10)

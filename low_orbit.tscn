@@ -1,0 +1,22 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/low_orbit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/blendkit_scene_attachments.gd" id="2_bk"]
+
+[node name="LowOrbit" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 20, 0)
+light_energy = 1.1
+shadow_enabled = false
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9, 0.436, 0, -0.436, 0.9, 0, 10, 30)
+current = true
+fov = 60.0
+far = 600.0
+
+[node name="BlendKitAttachments" type="Node3D" parent="."]
+script = ExtResource("2_bk")
+scene_profile = "low_orbit"

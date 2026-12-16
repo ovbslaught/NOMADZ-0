@@ -1,0 +1,105 @@
+[gd_scene format=3 uid="uid://ccnqt2ccpwvco"]
+
+[ext_resource type="Script" path="res://scripts/player_3d.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/starter_orbital_holder.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/starter_suit_colors.gd" id="3"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/state_machine_script.gd" id="4"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/idle_state_script.gd" id="5"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/walk_state_script.gd" id="6"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/run_state_script.gd" id="7"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/jump_state_script.gd" id="8"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/inair_state_script.gd" id="9"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/fly_state_script.gd" id="10"]
+[ext_resource type="PackedScene" path="res://player/safety_first_super_hero_-_animated.glb" id="11"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 0.3
+height = 1.3875
+
+[sub_resource type="SphereShape3D" id="ArmSphere"]
+radius = 0.1
+
+[node name="Player" type="CharacterBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+input_ray_pickable = false
+script = ExtResource("1")
+model_base_scale = Vector3(0.6, 0.6, 0.6)
+jump_height = 3.0
+jump_time_to_peak = 0.8
+jump_time_to_fall = 0.9
+
+[node name="Hitbox" type="CollisionShape3D" parent="."]
+shape = SubResource("Capsule")
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+
+[node name="SuitColors" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="CameraHolder" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+script = ExtResource("2")
+
+[node name="SpringArm" type="SpringArm3D" parent="CameraHolder"]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, 0, 0)
+shape = SubResource("ArmSphere")
+spring_length = 3.0
+
+[node name="ArmEnd" type="Node3D" parent="CameraHolder/SpringArm"]
+
+[node name="Camera3D" type="Camera3D" parent="CameraHolder"]
+current = true
+fov = 90.0
+
+[node name="StateMachine" type="Node" parent="."]
+script = ExtResource("4")
+initial_state = NodePath("IdleState")
+
+[node name="IdleState" type="Node" parent="StateMachine"]
+script = ExtResource("5")
+
+[node name="WalkState" type="Node" parent="StateMachine"]
+script = ExtResource("6")
+
+[node name="RunState" type="Node" parent="StateMachine"]
+script = ExtResource("7")
+
+[node name="JumpState" type="Node" parent="StateMachine"]
+script = ExtResource("8")
+
+[node name="InairState" type="Node" parent="StateMachine"]
+script = ExtResource("9")
+
+[node name="FlyState" type="Node" parent="StateMachine"]
+script = ExtResource("10")
+
+[node name="FloorCheck" type="RayCast3D" parent="."]
+target_position = Vector3(0, -1.5, 0)
+
+[node name="WallrunFloorCheck" type="RayCast3D" parent="."]
+target_position = Vector3(0, -1.5, 0)
+
+[node name="SlideFloorCheck" type="RayCast3D" parent="."]
+target_position = Vector3(0, -1.5, 0)
+
+[node name="LeftWallCheck" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+target_position = Vector3(-1.2, 0, 0)
+
+[node name="RightWallCheck" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+target_position = Vector3(1.2, 0, 0)
+
+[node name="CeilingCheck" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+target_position = Vector3(0, 1.5, 0)
+
+[node name="DebugHUD" type="CanvasLayer" parent="."]
+
+[node name="DebugLabel" type="Label" parent="DebugHUD"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 640.0
+offset_bottom = 48.0
+text = "PC: --"

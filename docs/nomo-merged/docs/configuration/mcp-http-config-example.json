@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "godot-mcp": {
+      "url": "http://localhost:9080/mcp",
+      "headers": {
+        "Authorization": "Bearer your-secret-token-here"
+      }
+    }
+  }
+}

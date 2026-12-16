@@ -1,0 +1,52 @@
+[gd_scene load_steps=6 format=3 uid="uid://norfolk_city_env_01"]
+
+[ext_resource type="Script" path="res://tools/citygen/osm_to_godot.gd" id="1_city"]
+[ext_resource type="PackedScene" uid="uid://c_alien_fish_bay" path="res://scenes/ambient/AlienFish.tscn" id="2_fish"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_norfolk"]
+sky_top_color = Color(0.04, 0.08, 0.16, 1)
+sky_horizon_color = Color(0.12, 0.22, 0.35, 1)
+ground_bottom_color = Color(0.02, 0.03, 0.05, 1)
+ground_horizon_color = Color(0.08, 0.14, 0.22, 1)
+
+[sub_resource type="Sky" id="Sky_norfolk"]
+sky_material = SubResource("ProceduralSkyMaterial_norfolk")
+
+[sub_resource type="Environment" id="Environment_norfolk"]
+background_mode = 2
+sky = SubResource("Sky_norfolk")
+ambient_light_source = 2
+ambient_light_color = Color(0.15, 0.2, 0.3, 1)
+ambient_light_energy = 0.8
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.75
+glow_bloom = 0.2
+
+[node name="NorfolkCity" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_norfolk")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 40, 0)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.8
+shadow_enabled = true
+
+[node name="CityBuilder" type="Node" parent="."]
+script = ExtResource("1_city")
+city_json = "res://citygen/norfolk_city.json"
+build_on_ready = true
+
+[node name="BayFauna" type="Node3D" parent="."]
+
+[node name="AlienFishAlpha" parent="BayFauna" instance=ExtResource("2_fish")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -450)
+orbit_radius = 50.0
+
+[node name="AlienFishBeta" parent="BayFauna" instance=ExtResource("2_fish")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 0, -520)
+swim_speed = 4.8
+orbit_radius = 65.0
+base_depth = -4.0

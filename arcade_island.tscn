@@ -1,0 +1,48 @@
+[gd_scene load_steps=8 format=3 uid="uid://dcvpcs7m6frmk"]
+
+[ext_resource type="Script" path="res://scripts/starter_island_addition.gd" id="1_island"]
+[ext_resource type="PackedScene" path="res://scenes/characters/hero_astronaut.tscn" id="2_player"]
+[ext_resource type="Shader" path="res://shaders/star_sky.gdshader" id="5_sky"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("5_sky")
+
+[sub_resource type="Sky" id="Sky_arcade"]
+sky_material = SubResource("ShaderMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_arcade"]
+background_mode = 2
+sky = SubResource("Sky_arcade")
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.5, 0.7, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_moon"]
+size = Vector3(420, 260, 420)
+
+[node name="ArcadeIsland" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_arcade")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8660254, -0.35355338, 0.35355338, 0, 0.70710677, 0.70710677, -0.5, -0.61237246, 0.61237246, 0, 30, 0)
+light_color = Color(1, 0.9, 0.85, 1)
+light_energy = 1.4
+shadow_enabled = true
+
+[node name="MoonGravity" type="Area3D" parent="."]
+gravity_space_override = 3
+gravity = 4.5
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MoonGravity"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 40, 0)
+shape = SubResource("BoxShape3D_moon")
+
+[node name="StarterIsland" type="Node3D" parent="."]
+script = ExtResource("1_island")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)

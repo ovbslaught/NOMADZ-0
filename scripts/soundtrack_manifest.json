@@ -1,0 +1,65 @@
+{
+  "note": "Brett soundtrack, streamed from PC folders. Full Songs on Drive: 213 files, 204 usable audio, 1385648045 bytes; Instrumentals folder 0 (checked 2026-12-14). Reasonable MD5-verified set copied to F:/NOMADZ-0/audio/music; drop more songs into any external_folders path and they join on next launch. Instrumentals below are the labeled ones already on PC in FUCKYALIFE/STEMS.",
+  "external_folders": [
+    "C:/Users/NewUser/Music/FUCKYALIFE/Full Songs",
+    "C:/Users/NewUser/Music/FUCKYALIFE/Instrumentals",
+    "F:/NOMADZ-0/audio/music"
+  ],
+  "tracks": [
+    {
+      "path": "F:/NOMADZ-0/audio/music/collided.mp3",
+      "title": "collided",
+      "category": "full_song"
+    },
+    {
+      "path": "F:/NOMADZ-0/audio/music/draugr-dec-8-vocals.mp3",
+      "title": "draugr-dec-8-vocals",
+      "category": "full_song"
+    },
+    {
+      "path": "F:/NOMADZ-0/audio/music/sift-dec-8-vocals.mp3",
+      "title": "sift-dec-8-vocals",
+      "category": "full_song"
+    },
+    {
+      "path": "F:/NOMADZ-0/audio/music/soul-dec-8.mp3",
+      "title": "soul-dec-8",
+      "category": "full_song"
+    },
+    {
+      "path": "F:/NOMADZ-0/audio/music/xur.mp3",
+      "title": "xur",
+      "category": "full_song"
+    },
+    {
+      "path": "F:/NOMADZ-0/audio/music/xur-feat-draugr.mp3",
+      "title": "xur-feat-draugr",
+      "category": "full_song"
+    },
+    {
+      "path": "C:/Users/NewUser/Music/FUCKYALIFE/STEMS/draugr-dec-8/INSTRUMENTAL - draugr-dec-8.mp3",
+      "title": "draugr-dec-8 (instrumental)",
+      "category": "instrumental"
+    },
+    {
+      "path": "C:/Users/NewUser/Music/FUCKYALIFE/STEMS/sift-dec-8/INSTRUMENTAL - sift-dec-8.mp3",
+      "title": "sift-dec-8 (instrumental)",
+      "category": "instrumental"
+    },
+    {
+      "path": "C:/Users/NewUser/Music/FUCKYALIFE/STEMS/no-work-no-play/INSTRUMENTAL - no work no play slob jerk no pay instrumental.mp3",
+      "title": "no work no play (instrumental)",
+      "category": "instrumental"
+    },
+    {
+      "path": "C:/Users/NewUser/Music/FUCKYALIFE/STEMS/poopdeck/INSTRUMENTAL - poopdeckinstrumental.mp3",
+      "title": "poopdeck (instrumental)",
+      "category": "instrumental"
+    },
+    {
+      "path": "F:/NOMADZ-0/audio/music/the_world_fell_silent_loop.ogg",
+      "title": "the world fell silent (loop)",
+      "category": "existing_game_music"
+    }
+  ]
+}

@@ -1,86 +1,152 @@
 class_name CharacterRoster
 extends Node
-## Practical roster skin swap for the SolOS Player (Godot 4). Attach as a child
-## of Player (CharacterBody3D), beside Model. No addon, no autoload, no
-## project.godot input-map edit.
+## Practical roster skin swap and full controller-rig animation binder for the
+## SolOS Player (Godot 4). Attach as a child of Player (CharacterBody3D), beside Model.
 ##
-## Only the visual skin under Player/Model changes. Collision, controller,
-## DigitizingGear and camera are never touched. Skins MUST live under Model:
-## player_controller.gd caches _model = $Model and yaws it toward the move
-## direction, so a skin parented anywhere else would not face travel.
-##
-## Entry 0 with path "" adopts the skin already in the scene (coat guy), with
-## its exact transform. Other entries load lazily on first swap and stay
-## cached, hidden. A missing/unloadable path is skipped, never a crash, so
-## placeholder rows are safe to leave in.
-##
-## Input: Tab + JOY_BUTTON_BACK (4). NOT raw button 8 -- in Godot 4 that is
-## JOY_BUTTON_RIGHT_STICK, which CameraMode already uses for the FP toggle.
-## See SWAP-DESIGN.md.
+## Entry 0 with path "" adopts the skin already in the scene (Coat Guy).
+## Other entries load lazily on swap (via ResourceLoader or GLTFDocument fallback),
+## merge Mixamo clips when requested, or bind RigLocomotionDriver so zero rigs
+## ever glide in T-pose. Driven directly by SolPlayerController3D state + actions.
 
 signal character_changed(index: int, character_name: String)
 
-## name / path (res:// .glb/.gltf/.fbx/.tscn, "" = adopt existing skin) /
-## scale (0 = auto-normalize+ground, >0 = exact) / y_offset / yaw_deg
-## (180 if a model walks backwards) / idle, walk, run = exact animation
-## guesses, "" or a miss falls back to fuzzy name matching.
-## Rows copied PC-local 2026-12-10 (see BLACK-BOX.log); absent/unimported
-## files are skipped at runtime. space_survivor is deliberately NOT a row.
+const MIXAMO_CLIPS := {
+	"Idle": [
+		"res://player/astronaut_MixamoIdle.fbx",
+		"res://assets/roster/mercenary_astronaut/animations/astronaut_MixamoIdle.fbx",
+	],
+	"Walk": [
+		"res://player/astronaut_MixamoWalk.fbx",
+		"res://assets/roster/mercenary_astronaut/animations/astronaut_MixamoWalk.fbx",
+	],
+	"Run": [
+		"res://player/astronaut_MixamoRunning.fbx",
+		"res://assets/roster/mercenary_astronaut/animations/astronaut_MixamoRunning.fbx",
+	],
+}
+
 @export var roster: Array[Dictionary] = [
-	{"name": "Coat Guy", "path": "", "scale": 1.0, "y_offset": 0.0, "yaw_deg": 0.0,
-		"idle": "Hard stand", "walk": "Walk (1_24)", "run": "Run (1_18)"},
-	# PC-local copy 2026-12-10: NOMADZ-0 player/model/player.glb, 23,844,032 B,
-	# 145 joints, 56 anims, 0 images/no textures. Provenance unknown --
-	# private build only until settled. Auto scale/ground.
-	{"name": "Player Rig", "path": "res://assets/characters/roster/player.glb", "scale": 0.0,
-		"y_offset": 0.0, "yaw_deg": 0.0, "idle": "Idle-cycle", "walk": "walking_nogun-cycle", "run": "running_nogun-cycle"},
-	# Extracted only source/tantalus-pilot-02.glb, 13,777,012 B, 101 joints,
-	# walk-normal only (idle/run fall back to walk). Auto scale/ground.
-	{"name": "Tantalus Pilot", "path": "res://assets/characters/roster/tantalus-pilot-02.glb", "scale": 0.0,
-		"y_offset": 0.0, "yaw_deg": 0.0, "idle": "", "walk": "walk-normal", "run": ""},
-	# 93,600 B, 56 joints, NO animations -- static/rest pose base mesh.
-	{"name": "Male Base Mesh", "path": "res://assets/characters/roster/characters_male_base_mesh.glb", "scale": 0.0,
-		"y_offset": 0.0, "yaw_deg": 0.0, "idle": "", "walk": "", "run": ""},
-	# Already in bk_assets, 693,788 B. GLB JSON check 2026-12-10: 1 skin /
-	# 359 joints, 1 mesh, 1 clip "...Action" with no locomotion keywords,
-	# so expect rest/static unless that clip proves otherwise.
-	{"name": "Ball Character", "path": "res://bk_assets/models/ball-character-with-arms-and-legs-rig/ball-character-with-arms-and-legs-rig_gltf_godot.glb", "scale": 0.0,
-		"y_offset": 0.0, "yaw_deg": 0.0, "idle": "", "walk": "", "run": ""},
+	{
+		"name": "Coat Guy", "path": "", "scale": 1.0, "y_offset": 0.0, "yaw_deg": 0.0,
+		"idle": "Hard stand", "walk": "Walk (1_24)", "run": "Run (1_18)",
+	},
+	{
+		"name": "Sol (Astronaut)", "path": "res://player/astronaut.fbx", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0, "mixamo_fallback": true,
+		"idle": "Idle", "walk": "Walk", "run": "Run",
+	},
+	{
+		"name": "Player Rig", "path": "res://player/player.glb", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0,
+		"idle": "Idle-cycle", "walk": "walking_nogun-cycle", "run": "running_nogun-cycle",
+		"jump": "jump_1_up", "fall": "jump_4_falling-cycle",
+		"attack": "Cannon_Charge", "shoot": "running_gun-cycle", "hit": "flinch1",
+	},
+	{
+		"name": "Safety First Hero", "path": "res://player/safety_first_super_hero_-_animated.glb", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0,
+		"idle": "Standing Idle", "walk": "Slow Run", "run": "Fast Run",
+		"fly": "Flying", "wall_run": "Climbing Up Wall",
+	},
+	{
+		"name": "Hero Unit001", "path": "res://player/hero_unit001.glb", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0,
+		"idle": "Armature|idol_animation", "walk": "Armature|walkcycle_animation",
+		"run": "Armature|walkcycle_animation", "shoot": "Armature|shoot_animation",
+	},
+	{
+		"name": "Silver Dragonkin", "path": "res://player/silver_dragonkin_mir4.glb", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0,
+		"idle": "Mon_BlackDragon31_Btl_Std01", "walk": "Mon_BlackDragon31_Btl_Walk01",
+		"run": "Mon_BlackDragon31_Btl_Run01", "attack": "Mon_BlackDragon31_Btl_Atk01",
+		"hit": "Mon_BlackDragon31_Dmg_Hit01",
+	},
+	{
+		"name": "Bloodfang", "path": "res://assets/bk_assets/models/bloodfang_monster/bloodfang.glb", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0,
+		"idle": "Idle 1(1_120)", "walk": "Walk (1_22)", "run": "Run (1_22)", "hit": "Hit (1_22)",
+	},
+	{
+		"name": "Stone Golem", "path": "res://assets/bk_assets/models/stone_golem/stone_golem.glb", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0,
+		"idle": "Start Rest (1_35)", "walk": "Defense(1_19)", "run": "Attack 2 (1_17)",
+		"attack": " Attack 1 (1_24)",
+	},
+	{
+		"name": "Arachnid Warrior", "path": "res://player/starship_troopers_arachnid_warrior.glb", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0,
+		"idle": "Idle", "walk": "Walk", "run": "Walk", "attack": "Attack",
+	},
+	{
+		"name": "Paratroopa", "path": "res://player/paratroopa.glb", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0,
+		"idle": "ParatroopaArmature|AnimParatroopaIdle",
+		"walk": "ParatroopaArmature|AnimKoopaWalk",
+		"run": "ParatroopaArmature|AnimKoopaWalk",
+	},
+	{
+		"name": "Tantalus Pilot", "path": "res://assets/characters/roster/tantalus-pilot-02.glb", "scale": 1.0,
+		"y_offset": 0.0, "yaw_deg": 0.0,
+		"idle": "walk-normal", "walk": "walk-normal", "run": "walk-normal",
+	},
+	{
+		"name": "Realistic Survivor", "path": "res://player/realistic_male_character__survivor.glb", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0, "mixamo_fallback": true,
+	},
+	{
+		"name": "Miles Morales", "path": "res://player/miles_morales_-_blender_cycles_with_rig.glb", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0,
+	},
+	{
+		"name": "Spider-Man Cosmic", "path": "res://player/spider-_man_cosmic_invasion.glb", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0,
+	},
+	{
+		"name": "Cosmic Humanoid", "path": "res://player/02_cosmic-humanoid.glb", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0,
+	},
+	{
+		"name": "Selunae", "path": "res://assets/bk_assets/models/selunae/selunae.glb", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0,
+	},
+	{
+		"name": "Superhero Male", "path": "res://player/Godot - UE/Superhero_Male_FullBody.gltf", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0,
+	},
+	{
+		"name": "Superhero Female", "path": "res://player/Godot - UE/Superhero_Female_FullBody.gltf", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0,
+	},
 ]
 
 @export_group("Input")
 @export var swap_key: Key = KEY_TAB
-@export var swap_button: JoyButton = JOY_BUTTON_BACK  # 4: Xbox Back/View, Sony Select, Nintendo -
+@export var swap_button: JoyButton = JOY_BUTTON_BACK
 @export var input_enabled: bool = true
 
 @export_group("Skin")
-## Relative to this roster node (../ = Player). If it does not resolve, the first Model child with an
-## AnimationPlayer is adopted instead.
 @export var existing_skin_path: NodePath = NodePath("../Model/CyberpunkSkin")
-## Feet level under Model: the 1.8 m capsule is centred on the Player origin
-## and CyberpunkSkin sits at y=-0.9, so new skins ground there, not at 0.
 @export var ground_y: float = -0.9
-## player_animation.gd on this node caches CyberpunkSkin's AnimationPlayer
-## and drives it by speed. The roster replaces it, so it is switched off
-## (process only, node and script untouched) while drive_animations is on.
 @export var legacy_animation_path: NodePath = NodePath("../AnimationHookup")
 @export var target_height: float = 1.8
-@export var min_auto_scale: float = 0.005  # cm-authored FBX needs ~0.01
+@export var min_auto_scale: float = 0.005
 @export var max_auto_scale: float = 20.0
-## Turn off if another script already drives the skin's AnimationPlayer --
-## two drivers calling play() will fight.
 @export var drive_animations: bool = true
-@export var idle_below: float = 0.4  # matches player_animation.gd
-@export var run_at: float = 6.0  # between walk_speed 4.5 and run_speed 9.0
-@export var blend_time: float = 0.18  # matches player_animation.gd
+@export var idle_below: float = 0.4
+@export var blend_time: float = 0.18
 
 var current_index: int = -1
 
 var _body: CharacterBody3D
 var _model: Node3D
-var _cache: Dictionary = {}   # index -> Node3D skin
-var _anims: Dictionary = {}   # index -> {"player": AnimationPlayer, "idle"/"walk"/"run": String}
-var _skin_hidden: bool = false  # first-person hide, see set_skin_visible()
+var _cache: Dictionary = {}    # index -> Node3D skin
+var _anims: Dictionary = {}    # index -> slot dictionary
+var _drivers: Dictionary = {}  # index -> RigLocomotionDriver
+var _skin_hidden: bool = false
+var _state_name: String = "IDLE"
+var _oneshot_slot: String = ""
+var _oneshot_timer: float = 0.0
+
 
 func _ready() -> void:
 	_body = get_parent() as CharacterBody3D
@@ -90,21 +156,36 @@ func _ready() -> void:
 		return
 	_model = _body.get_node_or_null("Model") as Node3D
 	if _model == null:
-		# Children _ready() before the parent, so the controller will still
-		# find this when it caches $Model.
 		_model = Node3D.new()
 		_model.name = "Model"
 		_body.add_child(_model)
+	if _body.has_signal("state_changed"):
+		_body.state_changed.connect(_on_body_state_changed)
+	if _body.has_signal("action_triggered"):
+		_body.action_triggered.connect(_on_body_action_triggered)
 	if drive_animations and not legacy_animation_path.is_empty():
 		_disable_legacy_animation.call_deferred()
 	if not roster.is_empty():
 		swap_to(0)
+
+
+func _on_body_state_changed(new_state: StringName) -> void:
+	_state_name = String(new_state)
+
+
+func _on_body_action_triggered(action_name: StringName) -> void:
+	var act := String(action_name)
+	if act in ["attack", "shoot", "hit"]:
+		_oneshot_slot = act
+		_oneshot_timer = 0.45
+
 
 func _disable_legacy_animation() -> void:
 	var legacy := get_node_or_null(legacy_animation_path)
 	if legacy != null:
 		legacy.set_process(false)
 		legacy.set_physics_process(false)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not input_enabled:
@@ -120,15 +201,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		swap_next()
 		get_viewport().set_input_as_handled()
 
-## Next loadable roster entry, wrapping. Returns false if nothing else loads
-## (the current skin stays up). This is what LanSecondScreen's
-## character_swap should call and return.
+
 func swap_next() -> bool:
 	for step in range(1, roster.size() + 1):
 		var i := (current_index + step) % roster.size()
 		if i != current_index and swap_to(i):
 			return true
 	return false
+
 
 func swap_to(i: int) -> bool:
 	if i < 0 or i >= roster.size() or _model == null:
@@ -140,27 +220,31 @@ func swap_to(i: int) -> bool:
 		(cached as Node3D).visible = false
 	skin.visible = not _skin_hidden
 	current_index = i
-	_play(Vector2(_body.velocity.x, _body.velocity.z).length(), true)
+	_play(0.0, Vector2(_body.velocity.x, _body.velocity.z).length(), true)
 	character_changed.emit(i, current_name())
 	return true
+
 
 func current_name() -> String:
 	if current_index < 0 or current_index >= roster.size():
 		return ""
 	return String(roster[current_index].get("name", "Character %d" % current_index))
 
-## First-person hook, REQUIRED wiring: camera_mode.gd caches
-## Model/CyberpunkSkin and hides that node, so after a swap FP would hide an
-## already-hidden skin and leave the active body in the camera. Point its
-## visibility line here: roster.set_skin_visible(not first_person).
+
 func set_skin_visible(v: bool) -> void:
 	_skin_hidden = not v
 	if _cache.has(current_index):
 		(_cache[current_index] as Node3D).visible = v
 
-func _process(_delta: float) -> void:
+
+func _process(delta: float) -> void:
+	if _oneshot_timer > 0.0:
+		_oneshot_timer = maxf(0.0, _oneshot_timer - delta)
+		if _oneshot_timer <= 0.0:
+			_oneshot_slot = ""
 	if drive_animations and _body != null and current_index >= 0:
-		_play(Vector2(_body.velocity.x, _body.velocity.z).length(), false)
+		_play(delta, Vector2(_body.velocity.x, _body.velocity.z).length(), false)
+
 
 # --- loading ---------------------------------------------------------------
 
@@ -176,30 +260,52 @@ func _skin(i: int) -> Node3D:
 			push_warning("CharacterRoster: no existing skin under Model to adopt.")
 			return null
 	else:
-		if not ResourceLoader.exists(path):
-			push_warning("CharacterRoster: skipping %s, not in project: %s" % [entry.get("name", i), path])
-			return null
-		var packed := ResourceLoader.load(path) as PackedScene
-		if packed == null:
-			push_warning("CharacterRoster: skipping %s, not a scene/model: %s" % [entry.get("name", i), path])
-			return null
-		skin = packed.instantiate() as Node3D
+		skin = _instantiate_model(path, String(entry.get("name", str(i))))
 		if skin == null:
 			return null
 		skin.name = "Skin_%d" % i
 		_model.add_child(skin)
 		_fit(skin, entry)
 	_cache[i] = skin
-	_anims[i] = _map_animations(skin, entry)
+	var anim_map := _map_animations(skin, entry)
+	_anims[i] = anim_map
+	if anim_map.is_empty():
+		var drv := RigLocomotionDriver.new()
+		if drv.bind(skin):
+			drv.name = "RigDriver_%d" % i
+			add_child(drv)
+			_drivers[i] = drv
 	return skin
+
+
+func _instantiate_model(path: String, label: String) -> Node3D:
+	if ResourceLoader.exists(path):
+		var packed := ResourceLoader.load(path) as PackedScene
+		if packed != null:
+			var inst := packed.instantiate() as Node3D
+			if inst != null:
+				return inst
+	var abs_path := ProjectSettings.globalize_path(path)
+	if not FileAccess.file_exists(abs_path):
+		push_warning("CharacterRoster: skipping %s, missing file: %s" % [label, path])
+		return null
+	var low := path.to_lower()
+	if low.ends_with(".glb") or low.ends_with(".gltf"):
+		var doc := GLTFDocument.new()
+		var state := GLTFState.new()
+		if doc.append_from_file(abs_path, state) == OK:
+			var gen := doc.generate_scene(state) as Node3D
+			if gen != null:
+				return gen
+	push_warning("CharacterRoster: skipping %s, unloadable scene: %s" % [label, path])
+	return null
+
 
 func _existing_skin() -> Node3D:
 	if not existing_skin_path.is_empty():
 		var named := get_node_or_null(existing_skin_path) as Node3D
 		if named != null:
 			return named
-	# Prefer a child that actually has an AnimationPlayer, so a gear/prop
-	# node sitting under Model is never adopted as the body.
 	var fallback: Node3D
 	for child in _model.get_children():
 		if child is Node3D:
@@ -209,11 +315,7 @@ func _existing_skin() -> Node3D:
 				return child
 	return fallback
 
-## Exact scale assumes a feet origin, placed at ground_y + y_offset.
-## Scale 0 measures the combined
-## mesh AABB, scales to target_height (clamped) and grounds the feet.
-## Skinned AABBs are rest/T-pose and can lie (stray verts, big custom AABB),
-## so a known model should get an exact scale once seen in game.
+
 func _fit(skin: Node3D, entry: Dictionary) -> void:
 	var s := float(entry.get("scale", 0.0))
 	var y := ground_y + float(entry.get("y_offset", 0.0))
@@ -226,6 +328,7 @@ func _fit(skin: Node3D, entry: Dictionary) -> void:
 	skin.scale = Vector3.ONE * s
 	skin.position = Vector3(0.0, y, 0.0)
 	skin.rotation.y = deg_to_rad(float(entry.get("yaw_deg", 0.0)))
+
 
 func _aabb(skin: Node3D) -> AABB:
 	skin.force_update_transform()
@@ -241,44 +344,132 @@ func _aabb(skin: Node3D) -> AABB:
 		first = false
 	return out
 
-# --- animation -------------------------------------------------------------
+
+# --- animation + Mixamo binding --------------------------------------------
 
 func _map_animations(skin: Node3D, entry: Dictionary) -> Dictionary:
 	var players := skin.find_children("*", "AnimationPlayer", true, false)
-	if players.is_empty():
-		push_warning("CharacterRoster: %s has no AnimationPlayer, it will glide in rest pose." % entry.get("name", "?"))
+	var ap: AnimationPlayer = players[0] as AnimationPlayer if not players.is_empty() else null
+	if (ap == null or ap.get_animation_list().is_empty()) and bool(entry.get("mixamo_fallback", false)):
+		ap = _attach_mixamo_clips(skin)
+	if ap == null or ap.get_animation_list().is_empty():
 		return {}
-	var ap := players[0] as AnimationPlayer
+
 	var m := {
 		"player": ap,
-		"idle": _pick(ap, String(entry.get("idle", "")), ["idle", "stand", "breath"]),
+		"idle": _pick(ap, String(entry.get("idle", "")), ["idle", "stand", "breath", "rest"]),
 		"walk": _pick(ap, String(entry.get("walk", "")), ["walk"]),
 		"run": _pick(ap, String(entry.get("run", "")), ["run", "sprint", "jog"]),
+		"jump": _pick(ap, String(entry.get("jump", "")), ["jump_1", "jump", "leap"]),
+		"fall": _pick(ap, String(entry.get("fall", "")), ["fall", "midair", "inair"]),
+		"fly": _pick(ap, String(entry.get("fly", "")), ["flying", "fly", "glide"]),
+		"wall_run": _pick(ap, String(entry.get("wall_run", "")), ["climb", "wall"]),
+		"crouch": _pick(ap, String(entry.get("crouch", "")), ["crouch"]),
+		"swim": _pick(ap, String(entry.get("swim", "")), ["swim"]),
+		"attack": _pick(ap, String(entry.get("attack", "")), ["atk", "attack", "charge", "blade"]),
+		"shoot": _pick(ap, String(entry.get("shoot", "")), ["shoot", "gun", "cannon"]),
+		"hit": _pick(ap, String(entry.get("hit", "")), ["hit", "flinch", "dmg"]),
 	}
 	if m["walk"] == "":
-		m["walk"] = m["run"]  # single-locomotion-clip rigs
+		m["walk"] = m["run"]
 	if m["run"] == "":
 		m["run"] = m["walk"]
 	if m["idle"] == "":
 		m["idle"] = m["walk"]
-	for slot in ["idle", "walk", "run"]:
+	if m["walk"] == "" and m["run"] == "" and m["idle"] == "":
+		return {}
+
+	for slot in ["idle", "walk", "run", "fall", "fly", "wall_run", "crouch", "swim"]:
 		var anim := ap.get_animation(m[slot]) if m[slot] != "" else null
 		if anim != null:
-			anim.loop_mode = Animation.LOOP_LINEAR  # glTF imports often arrive non-looping
+			anim.loop_mode = Animation.LOOP_LINEAR
 	return m
 
-## Exact guess first (case-insensitive), then best keyword hit, penalising
-## combat/strafe/aim/junk takes so "walking gun" never beats "walk".
+
+func _attach_mixamo_clips(skin: Node3D) -> AnimationPlayer:
+	var skels := skin.find_children("*", "Skeleton3D", true, false)
+	if skels.is_empty():
+		return null
+	var skel := skels[0] as Skeleton3D
+	var bone_lookup := {}
+	for bi in skel.get_bone_count():
+		var bname := skel.get_bone_name(bi)
+		bone_lookup[_norm_bone(bname)] = bname
+
+	var skel_rel := String(skin.get_path_to(skel))
+	var ap := AnimationPlayer.new()
+	ap.name = "MixamoAnimationPlayer"
+	skin.add_child(ap)
+	var lib := AnimationLibrary.new()
+	var added := 0
+
+	for clip_name in MIXAMO_CLIPS:
+		var loaded_anim: Animation = null
+		for src_path in MIXAMO_CLIPS[clip_name]:
+			if not ResourceLoader.exists(src_path):
+				continue
+			var ps := ResourceLoader.load(src_path) as PackedScene
+			if ps == null:
+				continue
+			var inst := ps.instantiate()
+			var src_ap := inst.get_node_or_null("AnimationPlayer") as AnimationPlayer
+			if src_ap == null:
+				var found := inst.find_children("*", "AnimationPlayer", true, false)
+				if not found.is_empty():
+					src_ap = found[0] as AnimationPlayer
+			if src_ap != null and not src_ap.get_animation_list().is_empty():
+				loaded_anim = src_ap.get_animation(src_ap.get_animation_list()[0]).duplicate()
+			inst.free()
+			if loaded_anim != null:
+				break
+		if loaded_anim == null:
+			continue
+
+		for i in range(loaded_anim.get_track_count() - 1, -1, -1):
+			var tp := String(loaded_anim.track_get_path(i))
+			var colon := tp.find(":")
+			if colon == -1:
+				loaded_anim.remove_track(i)
+				continue
+			var sub_bone := tp.substr(colon + 1)
+			var norm := _norm_bone(sub_bone)
+			if not bone_lookup.has(norm):
+				loaded_anim.remove_track(i)
+				continue
+			loaded_anim.track_set_path(i, NodePath("%s:%s" % [skel_rel, bone_lookup[norm]]))
+		if loaded_anim.get_track_count() > 0:
+			loaded_anim.loop_mode = Animation.LOOP_LINEAR
+			lib.add_animation(clip_name, loaded_anim)
+			added += 1
+
+	if added == 0:
+		ap.queue_free()
+		return null
+	ap.add_animation_library("", lib)
+	return ap
+
+
+func _norm_bone(raw: String) -> String:
+	var s := raw.to_lower()
+	for prefix in ["mixamorig:", "def-", "mch-", "org-"]:
+		if s.begins_with(prefix):
+			s = s.substr(prefix.length())
+	var re := RegEx.new()
+	re.compile("_\\d+$")
+	return re.sub(s, "", true)
+
+
 func _pick(ap: AnimationPlayer, guess: String, keywords: Array) -> String:
 	var names := ap.get_animation_list()
-	for n in names:
-		if not guess.is_empty() and n.to_lower() == guess.to_lower():
-			return n
+	if not guess.is_empty():
+		for n in names:
+			if n == guess or n.to_lower() == guess.to_lower():
+				return n
 	var best := ""
 	var best_score := -9999
 	for n in names:
 		var l := n.to_lower()
-		if "t_pose" in l or "tpose" in l or "t-pose" in l or "reset" in l:
+		if "t_pose" in l or "tpose" in l or "t-pose" in l or "reset" in l or "a pose" in l:
 			continue
 		var score := -9999
 		for k in keywords.size():
@@ -289,28 +480,74 @@ func _pick(ap: AnimationPlayer, guess: String, keywords: Array) -> String:
 			continue
 		for bad in ["combat", "gun", "strafe", "aim", "crouch", "jump", "back",
 				"left", "right", "object_", "noexp", "eyes", "flinch", "death"]:
-			if bad in l:
+			if bad in l and not (bad in keywords):
 				score -= 25
-		score -= mini(l.length(), 30)  # short, plain names win ties
+		score -= mini(l.length(), 30)
 		if score > best_score:
 			best_score = score
 			best = n
 	return best
 
-func _play(speed: float, force: bool) -> void:
-	if not drive_animations or not _anims.has(current_index):
+
+func _play(delta: float, speed: float, force: bool) -> void:
+	if not drive_animations or _body == null:
+		return
+	var walk_v = _body.get("walk_speed")
+	var run_v = _body.get("run_speed")
+	var walk_ref := float(walk_v) if walk_v != null else 9.0
+	var run_ref := float(run_v) if run_v != null else 20.0
+	var run_at := (walk_ref + run_ref) * 0.5
+
+	if _drivers.has(current_index):
+		var drv: RigLocomotionDriver = _drivers[current_index]
+		drv.update_pose(delta, speed, _state_name, walk_ref, run_ref, _body.is_on_floor())
+		return
+
+	if not _anims.has(current_index):
 		return
 	var m: Dictionary = _anims[current_index]
 	if m.is_empty():
 		return
 	var ap := m["player"] as AnimationPlayer
-	var slot := "idle" if speed < idle_below else ("run" if speed >= run_at else "walk")
-	var want := String(m[slot])
-	if want.is_empty() or not is_instance_valid(ap):
+	if not is_instance_valid(ap):
 		return
-	# Mild foot-speed sync. One locomotion clip for both slots (single-clip rig's
-	# run_fwd) is referenced to 7 m/s, so it slows down at walk speed.
-	var ref := 7.0 if m["walk"] == m["run"] else (9.0 if slot == "run" else 4.5)
-	ap.speed_scale = 1.0 if slot == "idle" else clampf(speed / ref, 0.5, 1.4)
+
+	var slot := ""
+	if not _oneshot_slot.is_empty() and String(m.get(_oneshot_slot, "")) != "":
+		slot = _oneshot_slot
+	elif _state_name == "FLYING" and String(m.get("fly", "")) != "":
+		slot = "fly"
+	elif _body.has_method("is_wall_running") and _body.is_wall_running() and String(m.get("wall_run", "")) != "":
+		slot = "wall_run"
+	elif _state_name == "CROUCHING" and String(m.get("crouch", "")) != "":
+		slot = "crouch"
+	elif _state_name == "SWIMMING" and String(m.get("swim", "")) != "":
+		slot = "swim"
+	elif not _body.is_on_floor() or _state_name == "JUMPING":
+		if _body.velocity.y > 0.5 and String(m.get("jump", "")) != "":
+			slot = "jump"
+		elif String(m.get("fall", "")) != "":
+			slot = "fall"
+		else:
+			slot = "run" if speed >= run_at else ("walk" if speed >= idle_below else "idle")
+	elif _state_name == "DASHING" or _state_name == "RUNNING" or speed >= run_at:
+		slot = "run"
+	elif speed >= idle_below:
+		slot = "walk"
+	else:
+		slot = "idle"
+
+	var want := String(m.get(slot, ""))
+	if want.is_empty():
+		want = String(m.get("idle", ""))
+	if want.is_empty():
+		return
+
+	var is_loco := slot in ["walk", "run"]
+	if is_loco:
+		var ref := (walk_ref + run_ref) * 0.5 if m["walk"] == m["run"] else (run_ref if slot == "run" else walk_ref)
+		ap.speed_scale = clampf(speed / maxf(ref, 0.1), 0.5, 1.5)
+	else:
+		ap.speed_scale = 1.0
 	if force or ap.current_animation != want:
 		ap.play(want, blend_time)

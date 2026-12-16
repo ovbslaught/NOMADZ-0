@@ -128,7 +128,11 @@ func add_signal_energy(amount: float) -> void:
 
 func _trigger_mother_brain_restored() -> void:
 	_log("MOTHER BRAIN SIGNAL RESTORED — ARCHON Protocol complete")
-	SignalverseManager.broadcast_event("mother_brain_restored", {})
+	# SignalverseManager is not a registered autoload (registering it would
+	# switch bleed events on in every scene); call it only if present.
+	var signalverse := get_node_or_null("/root/SignalverseManager")
+	if signalverse and signalverse.has_method("broadcast_event"):
+		signalverse.broadcast_event("mother_brain_restored", {})
 
 # ─── ABILITIES ────────────────────────────────────────────────────────────────
 func unlock_ability(ability_id: String) -> void:
@@ -216,7 +220,7 @@ func load_game() -> bool:
 	var raw := file.get_as_text()
 	file.close()
 
-	var result := JSON.parse_string(raw)
+	var result: Variant = JSON.parse_string(raw)
 	if result == null:
 		push_error("GameManager: corrupt save file — JSON parse failed")
 		return false

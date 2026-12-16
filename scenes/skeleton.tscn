@@ -1,0 +1,113 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_color = Color(0.05, 0.12, 0.14, 1)
+roughness = 0.9
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+material = SubResource("StandardMaterial3D_ground")
+size = Vector2(60, 60)
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_ground"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ship"]
+albedo_color = Color(0.85, 0.38, 0.08, 1)
+metallic = 0.7
+roughness = 0.3
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_ship"]
+material = SubResource("StandardMaterial3D_ship")
+radius = 0.7
+height = 4.5
+
+[sub_resource type="Environment" id="Environment_skeleton"]
+background_mode = 1
+background_color = Color(0.02, 0.03, 0.07, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.35, 0.45, 0.6, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_player"]
+albedo_color = Color(0.05, 0.65, 0.85, 1)
+metallic = 0.35
+roughness = 0.35
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
+material = SubResource("StandardMaterial3D_player")
+radius = 0.35
+height = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_visor"]
+material = SubResource("StandardMaterial3D_ship")
+size = Vector3(0.42, 0.16, 0.12)
+
+[node name="Skeleton" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_skeleton")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.9, -0.5, 0)
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="GroundMesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="GroundCollision" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("WorldBoundaryShape3D_ground")
+
+[node name="StaticAssets" type="Node3D" parent="."]
+
+[node name="ShipPlaceholder" type="MeshInstance3D" parent="StaticAssets"]
+position = Vector3(0, 1.2, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CapsuleMesh_ship")
+
+[node name="Title" type="Label3D" parent="."]
+position = Vector3(0, 3.4, 0)
+billboard = 1
+text = "NOMADZ SKELETON"
+font_size = 96
+modulate = Color(0.4, 0.9, 1, 1)
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+position = Vector3(0, 1, 6)
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 1, 6)
+script = ExtResource("1_player")
+
+[node name="Collision" type="CollisionShape3D" parent="Player"]
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Model" type="Node3D" parent="Player"]
+
+[node name="Body" type="MeshInstance3D" parent="Player/Model"]
+mesh = SubResource("CapsuleMesh_player")
+
+[node name="Visor" type="MeshInstance3D" parent="Player/Model"]
+position = Vector3(0, 0.55, -0.32)
+mesh = SubResource("BoxMesh_visor")
+
+[node name="CameraPivot" type="Node3D" parent="Player"]
+position = Vector3(0, 0.7, 0)
+rotation = Vector3(-0.18, 0, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Player/CameraPivot"]
+spring_length = 6.0
+margin = 0.3
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot/SpringArm3D"]
+current = true
+
+[node name="Procedural" type="Node3D" parent="."]
+
+[node name="FRITZ_IN" type="Node3D" parent="."]

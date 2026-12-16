@@ -1,0 +1,1151 @@
+{
+  "type": "FeatureCollection",
+  "name": "Norfolk_All_City_Corridor_Master",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "datum": "WGS84",
+    "projection_method": "Local Tangent Plane (ENU) centered on Ocean View Fishing Pier",
+    "anchor_lat": 36.960681,
+    "anchor_lon": -76.26069,
+    "anchor_elev": 2.0,
+    "bounding_box_wgs84": {
+      "north": 36.978,
+      "south": 36.835,
+      "west": -76.33,
+      "east": -76.17
+    },
+    "survey_span_km": {
+      "east_west_km": 14.2,
+      "north_south_km": 15.9
+    },
+    "featured_districts": [
+      "Bayview Neighborhood & Residential Bay Streets (1st - 30th)",
+      "Central Ocean View & Fishing Pier",
+      "Willoughby Spit & HRBT",
+      "East Beach & Little Creek Amphibious Basin",
+      "Naval Station Norfolk & Chambers Field",
+      "Wards Corner Hub",
+      "Norfolk International Airport (ORF)",
+      "Ghent Historic District",
+      "Downtown Norfolk & Waterside Waterfront"
+    ]
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ocean View Fishing Pier (Master Datum Anchor)",
+        "category": "datum_anchor",
+        "elevation_msl_meters": 2.0,
+        "description": "Primary geodetic origin (0, 0, 0) for NOMADZ-0 coordinate frame"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.26069,
+          36.960681,
+          2.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ocean View Fishing Pier Terminus (Bay End)",
+        "category": "sector_poi",
+        "elevation_msl_meters": 4.5,
+        "description": "Terminus of the 515m timber span into the Chesapeake Bay"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.2624,
+          36.9652,
+          4.5
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ocean View Beach Park & Bandshell",
+        "category": "sector_poi",
+        "elevation_msl_meters": 2.5,
+        "description": "100 W Ocean View Ave festival park and amphitheater"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.248232,
+          36.942239,
+          2.5
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Bayview Center (Bayview & Chesapeake Blvd)",
+        "category": "sector_poi",
+        "elevation_msl_meters": 4.0,
+        "description": "Central Bayview commercial crossroads and civic junction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.2554,
+          36.9328,
+          4.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Bayview Park & Civic Recreation Grounds",
+        "category": "sector_poi",
+        "elevation_msl_meters": 3.5,
+        "description": "Community athletic fields, greenway, and recreation center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.251,
+          36.936,
+          3.5
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "1st Bay Street & Mason Creek Ingress",
+        "category": "sector_poi",
+        "elevation_msl_meters": 3.0,
+        "description": "Western Bayview residential gateway and marsh channel"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.2585,
+          36.948,
+          3.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "15th Bay Street Residential Spine",
+        "category": "sector_poi",
+        "elevation_msl_meters": 2.8,
+        "description": "Mid-Bayview community spine between bay beach and wetlands"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.244,
+          36.951,
+          2.8
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "30th Bay Street & Pretty Lake Seawall",
+        "category": "sector_poi",
+        "elevation_msl_meters": 2.6,
+        "description": "Eastern Bayview boundary connecting to Pretty Lake estuary"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.229,
+          36.945,
+          2.6
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Willoughby Spit Point (HRBT South Portal)",
+        "category": "sector_poi",
+        "elevation_msl_meters": 3.5,
+        "description": "Northwest terminus of Norfolk at Hampton Roads Bridge-Tunnel entrance"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.3112,
+          36.9744,
+          3.5
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Willoughby Beach / 4th View St",
+        "category": "sector_poi",
+        "elevation_msl_meters": 2.5,
+        "description": "Willoughby Spit residential coastal strip"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.295,
+          36.968,
+          2.5
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Pretty Lake Channel Ingress",
+        "category": "sector_poi",
+        "elevation_msl_meters": 1.0,
+        "description": "Tidal lagoon and inland waterway"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.208,
+          36.938,
+          1.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "East Beach Marina & Village",
+        "category": "sector_poi",
+        "elevation_msl_meters": 2.5,
+        "description": "Master-planned coastal community and bay harbor"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.195,
+          36.937,
+          2.5
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Little Creek Channel Inlet (West Jetty)",
+        "category": "sector_poi",
+        "elevation_msl_meters": 2.0,
+        "description": "Deepwater navigation channel entrance to Little Creek harbor"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.182,
+          36.932,
+          2.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "JEB Little Creek Amphibious Base",
+        "category": "sector_poi",
+        "elevation_msl_meters": 3.0,
+        "description": "Major military naval amphibious staging terminal"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.175,
+          36.9117,
+          3.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Naval Station Norfolk (Pier 14 / Fleet HQ)",
+        "category": "sector_poi",
+        "elevation_msl_meters": 3.5,
+        "description": "World's largest naval installation; deepwater aircraft carrier berths"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.31692,
+          36.947398,
+          3.5
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Wards Corner Regional Crossroads",
+        "category": "sector_poi",
+        "elevation_msl_meters": 4.2,
+        "description": "Historic 'Times Square of the South' retail and transit crossroads"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.2625,
+          36.9066,
+          4.2
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Norfolk International Airport (Terminal / ORF)",
+        "category": "sector_poi",
+        "elevation_msl_meters": 5.0,
+        "description": "Regional aviation gateway"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.1989,
+          36.8956,
+          5.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ghent Historic District / Colley Avenue",
+        "category": "sector_poi",
+        "elevation_msl_meters": 3.5,
+        "description": "Historic residential corridor and arts hub"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.297,
+          36.865,
+          3.5
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Downtown Norfolk / Waterside & USS Wisconsin",
+        "category": "sector_poi",
+        "elevation_msl_meters": 3.0,
+        "description": "Nauticus maritime campus, Battleship Wisconsin, and Elizabeth River waterfront"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.2942,
+          36.8485,
+          3.0
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Chesapeake Bay Coastal Shoreline (Willoughby to Little Creek)",
+        "category": "coastline",
+        "elevation_msl_meters": 0.0,
+        "total_length_km": 17.8
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.3112,
+            36.9744,
+            0.0
+          ],
+          [
+            -76.305,
+            36.9715,
+            0.0
+          ],
+          [
+            -76.295,
+            36.968,
+            0.0
+          ],
+          [
+            -76.285,
+            36.9652,
+            0.0
+          ],
+          [
+            -76.275,
+            36.9631,
+            0.0
+          ],
+          [
+            -76.265,
+            36.9615,
+            0.0
+          ],
+          [
+            -76.26069,
+            36.9602,
+            0.0
+          ],
+          [
+            -76.255,
+            36.958,
+            0.0
+          ],
+          [
+            -76.248232,
+            36.9535,
+            0.0
+          ],
+          [
+            -76.244,
+            36.9515,
+            0.0
+          ],
+          [
+            -76.235,
+            36.9485,
+            0.0
+          ],
+          [
+            -76.229,
+            36.946,
+            0.0
+          ],
+          [
+            -76.2225,
+            36.9442,
+            0.0
+          ],
+          [
+            -76.212,
+            36.942,
+            0.0
+          ],
+          [
+            -76.205,
+            36.9405,
+            0.0
+          ],
+          [
+            -76.195,
+            36.9385,
+            0.0
+          ],
+          [
+            -76.188,
+            36.9355,
+            0.0
+          ],
+          [
+            -76.182,
+            36.932,
+            0.0
+          ],
+          [
+            -76.178,
+            36.928,
+            0.0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Willoughby Bay Estuary",
+        "category": "water_inlet",
+        "water_type": "tidal_bay",
+        "elevation_msl_meters": 0.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.305,
+              36.969,
+              0.0
+            ],
+            [
+              -76.295,
+              36.962,
+              0.0
+            ],
+            [
+              -76.28,
+              36.955,
+              0.0
+            ],
+            [
+              -76.285,
+              36.948,
+              0.0
+            ],
+            [
+              -76.305,
+              36.952,
+              0.0
+            ],
+            [
+              -76.315,
+              36.96,
+              0.0
+            ],
+            [
+              -76.305,
+              36.969,
+              0.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Mason Creek Tidal Wetlands",
+        "category": "water_inlet",
+        "water_type": "tidal_creek_wetlands",
+        "elevation_msl_meters": 0.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.275,
+              36.952,
+              0.0
+            ],
+            [
+              -76.268,
+              36.948,
+              0.0
+            ],
+            [
+              -76.262,
+              36.944,
+              0.0
+            ],
+            [
+              -76.266,
+              36.938,
+              0.0
+            ],
+            [
+              -76.274,
+              36.942,
+              0.0
+            ],
+            [
+              -76.275,
+              36.952,
+              0.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Pretty Lake Brackish Inlet",
+        "category": "water_inlet",
+        "water_type": "brackish_estuary",
+        "elevation_msl_meters": 0.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.22,
+              36.94,
+              0.0
+            ],
+            [
+              -76.208,
+              36.938,
+              0.0
+            ],
+            [
+              -76.198,
+              36.934,
+              0.0
+            ],
+            [
+              -76.202,
+              36.93,
+              0.0
+            ],
+            [
+              -76.216,
+              36.932,
+              0.0
+            ],
+            [
+              -76.22,
+              36.94,
+              0.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Little Creek Deepwater Harbor Basin",
+        "category": "water_inlet",
+        "water_type": "deepwater_amphibious_basin",
+        "elevation_msl_meters": 0.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -76.182,
+              36.932,
+              0.0
+            ],
+            [
+              -76.175,
+              36.925,
+              0.0
+            ],
+            [
+              -76.17,
+              36.915,
+              0.0
+            ],
+            [
+              -76.178,
+              36.91,
+              0.0
+            ],
+            [
+              -76.185,
+              36.92,
+              0.0
+            ],
+            [
+              -76.188,
+              36.928,
+              0.0
+            ],
+            [
+              -76.182,
+              36.932,
+              0.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Bayview Boulevard",
+        "category": "connector_road",
+        "lanes": 2,
+        "width_meters": 12.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.2554,
+            36.9328,
+            4.0
+          ],
+          [
+            -76.25,
+            36.938,
+            3.6
+          ],
+          [
+            -76.244,
+            36.944,
+            3.2
+          ],
+          [
+            -76.24,
+            36.949,
+            2.8
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "1st Bay Street",
+        "category": "residential_grid",
+        "lanes": 2,
+        "width_meters": 10.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.257,
+            36.9585,
+            3.0
+          ],
+          [
+            -76.258,
+            36.952,
+            3.2
+          ],
+          [
+            -76.2585,
+            36.948,
+            3.0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "15th Bay Street",
+        "category": "residential_grid",
+        "lanes": 2,
+        "width_meters": 10.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.244,
+            36.951,
+            2.8
+          ],
+          [
+            -76.245,
+            36.946,
+            3.2
+          ],
+          [
+            -76.246,
+            36.942,
+            3.5
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "30th Bay Street",
+        "category": "residential_grid",
+        "lanes": 2,
+        "width_meters": 10.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.229,
+            36.945,
+            2.6
+          ],
+          [
+            -76.23,
+            36.941,
+            2.8
+          ],
+          [
+            -76.231,
+            36.938,
+            2.5
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "US-60 Coastal Highway (Ocean View Ave / Shore Dr)",
+        "category": "arterial_road",
+        "lanes": 4,
+        "width_meters": 16.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.31,
+            36.9735,
+            3.2
+          ],
+          [
+            -76.295,
+            36.966,
+            3.0
+          ],
+          [
+            -76.28,
+            36.9615,
+            3.0
+          ],
+          [
+            -76.265,
+            36.9595,
+            3.2
+          ],
+          [
+            -76.26069,
+            36.959,
+            3.2
+          ],
+          [
+            -76.248232,
+            36.952,
+            2.8
+          ],
+          [
+            -76.235,
+            36.946,
+            2.6
+          ],
+          [
+            -76.22,
+            36.941,
+            2.4
+          ],
+          [
+            -76.2,
+            36.936,
+            2.2
+          ],
+          [
+            -76.182,
+            36.93,
+            2.5
+          ],
+          [
+            -76.17,
+            36.925,
+            3.0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Interstate 64 (HRBT & Norfolk Expressway)",
+        "category": "interstate_highway",
+        "lanes": 6,
+        "width_meters": 26.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.3112,
+            36.9744,
+            6.0
+          ],
+          [
+            -76.295,
+            36.963,
+            5.5
+          ],
+          [
+            -76.28,
+            36.953,
+            5.0
+          ],
+          [
+            -76.268,
+            36.942,
+            4.5
+          ],
+          [
+            -76.255,
+            36.925,
+            4.0
+          ],
+          [
+            -76.248,
+            36.91,
+            4.0
+          ],
+          [
+            -76.22,
+            36.895,
+            4.5
+          ],
+          [
+            -76.2,
+            36.88,
+            4.5
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Granby Street (US-460 Regional Spine)",
+        "category": "major_highway",
+        "lanes": 4,
+        "width_meters": 16.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.26069,
+            36.959,
+            3.2
+          ],
+          [
+            -76.2595,
+            36.95,
+            3.2
+          ],
+          [
+            -76.261,
+            36.935,
+            3.5
+          ],
+          [
+            -76.2625,
+            36.9066,
+            4.2
+          ],
+          [
+            -76.27,
+            36.88,
+            3.8
+          ],
+          [
+            -76.2852,
+            36.8468,
+            3.0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "East Little Creek Road (VA-247 Lateral Spine)",
+        "category": "arterial_road",
+        "lanes": 4,
+        "width_meters": 14.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.295,
+            36.92,
+            4.0
+          ],
+          [
+            -76.28,
+            36.915,
+            4.2
+          ],
+          [
+            -76.2625,
+            36.9066,
+            4.2
+          ],
+          [
+            -76.24,
+            36.903,
+            4.0
+          ],
+          [
+            -76.21,
+            36.901,
+            3.8
+          ],
+          [
+            -76.175,
+            36.9117,
+            3.0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Tidewater Drive (VA-168 Arterial Spine)",
+        "category": "arterial_road",
+        "lanes": 4,
+        "width_meters": 16.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.248232,
+            36.952,
+            2.8
+          ],
+          [
+            -76.245,
+            36.93,
+            3.8
+          ],
+          [
+            -76.248,
+            36.905,
+            4.0
+          ],
+          [
+            -76.26,
+            36.87,
+            3.5
+          ],
+          [
+            -76.275,
+            36.848,
+            3.0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Waterside Drive (Downtown Waterfront)",
+        "category": "arterial_road",
+        "lanes": 4,
+        "width_meters": 16.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.296,
+            36.849,
+            3.0
+          ],
+          [
+            -76.29,
+            36.8445,
+            3.0
+          ],
+          [
+            -76.282,
+            36.843,
+            3.2
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ocean View Fishing Pier (Full 515m Deck)",
+        "category": "pier_deck",
+        "width_meters": 6.0,
+        "length_meters": 515.0,
+        "elevation_msl_meters": 4.5
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.26069,
+            36.960681,
+            3.0
+          ],
+          [
+            -76.2612,
+            36.9622,
+            3.5
+          ],
+          [
+            -76.2618,
+            36.9638,
+            4.0
+          ],
+          [
+            -76.2624,
+            36.9652,
+            4.5
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Naval Station Norfolk (Chambers Field Runway 10/28)",
+        "category": "airfield_runway",
+        "width_meters": 45.0,
+        "length_meters": 2400.0,
+        "elevation_msl_meters": 4.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.305,
+            36.94,
+            4.0
+          ],
+          [
+            -76.28,
+            36.938,
+            4.0
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Norfolk International Airport (Runway 05/23)",
+        "category": "airfield_runway",
+        "width_meters": 45.0,
+        "length_meters": 2744.0,
+        "elevation_msl_meters": 5.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -76.212,
+            36.885,
+            5.0
+          ],
+          [
+            -76.195,
+            36.903,
+            5.0
+          ]
+        ]
+      }
+    }
+  ]
+}

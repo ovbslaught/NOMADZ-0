@@ -10,7 +10,7 @@ extends Node3D
 ## body.velocity, which the controller consumes on its next move_and_slide.
 ## One frame of lag, zero forks.
 ##
-## Input: action "grapple" — self-registers KEY_E at runtime if the project
+## Input: action "grapple" (project: Y airborne / G; E is dash) - fallback KEY_G if the project
 ## InputMap lacks it. Jump while attached releases with momentum kept
 ## (the fun part). Toggle grapple again to release mid-flight.
 
@@ -57,7 +57,7 @@ func _ready() -> void:
 	if not InputMap.has_action("grapple"):
 		InputMap.add_action("grapple")
 		var ev := InputEventKey.new()
-		ev.physical_keycode = KEY_E
+		ev.physical_keycode = KEY_G
 		InputMap.action_add_event("grapple", ev)
 
 	_rope_mesh = ImmediateMesh.new()
@@ -80,6 +80,13 @@ func _muzzle_pos() -> Vector3:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Joypad Y is crouch on the ground (MANUAL.md) and descend while
+	# swimming/flying (player_controller MovementState 4/5); grapple
+	# owns it only in plain air. Keyboard G is ungated.
+	if event is InputEventJoypadButton and _body:
+		var s = _body.get("state")
+		if _body.is_on_floor() or (s != null and int(s) in [4, 5]):
+			return
 	if event.is_action_pressed("grapple"):
 		if state == GrappleState.IDLE:
 			_fire()
@@ -103,11 +110,10 @@ func _fire() -> void:
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + dir * max_range)
 	query.exclude = [_body.get_rid()]
 	var hit := space.intersect_ray(query)
+	if not hit:
+		return # 2026-12-16: a miss used to anchor to empty air at max range
 	_hook_pos = _muzzle_pos()
-	if hit:
-		_hook_target = hit["position"]
-	else:
-		_hook_target = origin + dir * max_range
+	_hook_target = hit["position"]
 	state = GrappleState.FIRING
 	grapple_fired.emit(_hook_pos, _hook_target)
 

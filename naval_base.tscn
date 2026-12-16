@@ -1,0 +1,36 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/district_terrain.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/district_city.gd" id="2"]
+
+[ext_resource type="Script" path="res://scripts/district_travel.gd" id="3_travel"]
+
+[node name="NavalBase" type="Node3D"]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 0, 0)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, -2555, 600, 1500)
+far = 12000.0
+
+[node name="Terrain" type="MeshInstance3D" parent="."]
+script = ExtResource("1")
+heightmap_path = "res://assets/norfolk/naval-base-heightmap.png"
+width_m = 5960.0
+depth_m = 4873.0
+step = 6
+
+[node name="City" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+heightmap_path = "res://assets/norfolk/naval-base-heightmap.png"
+city_json_path = "res://assets/norfolk/naval-base-city.json"
+width_m = 5960.0
+depth_m = 4873.0
+step = 6
+
+[node name="Spawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2555.41, 15.8, 488.25)
+
+[node name="DistrictTravel" type="Node3D" parent="."]
+script = ExtResource("3_travel")

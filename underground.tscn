@@ -1,0 +1,53 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/underground_layers.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/depth_fog.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/underground_portal.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/blendkit_scene_attachments.gd" id="4_bk"]
+
+[sub_resource type="SphereShape3D" id="Sphere_entrance"]
+radius = 7.5
+
+[sub_resource type="SphereShape3D" id="Sphere_return"]
+radius = 3.0
+
+[node name="Underground" type="Node3D"]
+script = ExtResource("1")
+
+[node name="DepthFog" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="EntranceBayviewShaft" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 21.5, -300)
+
+[node name="EntranceOceanViewDive" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 350, 6, -1050)
+
+[node name="HubCentral" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -70, 0)
+
+[node name="CraterCenter" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -330, -500)
+
+[node name="PortalToHub" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 21.5, -300)
+script = ExtResource("3")
+destination = Vector3(0, -71, 0)
+ring_radius = 6.5
+
+[node name="Collision" type="CollisionShape3D" parent="PortalToHub"]
+shape = SubResource("Sphere_entrance")
+
+[node name="PortalToSurface" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -72, 0)
+script = ExtResource("3")
+destination = Vector3(44, 23, -300)
+ring_radius = 3.0
+ring_color = Color(1, 0.55, 0.1, 1)
+
+[node name="Collision" type="CollisionShape3D" parent="PortalToSurface"]
+shape = SubResource("Sphere_return")
+
+[node name="BlendKitAttachments" type="Node3D" parent="."]
+script = ExtResource("4_bk")
+scene_profile = "underground"

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b52jhwodtsbx6"]
+
+[ext_resource type="Script" uid="uid://b28f357hlmaia" path="res://scene/terrain.gd" id="1_1xcnm"]
+
+[node name="TerrainProof" type="Node3D" unique_id=621183727]
+script = ExtResource("1_1xcnm")

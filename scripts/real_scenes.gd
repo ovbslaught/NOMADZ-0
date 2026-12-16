@@ -35,10 +35,10 @@ extends Node3D
 ## the kit scene's SilverSurfer.fbx rider is NOT wired in (Marvel IP).
 ## Toggle H / pad top face button (Y). Districts only (street data loaded).
 @export var mode := "station"
-const SKY_EXR := "res://bk_assets/hdrs/sci-fi-above-alien-planet-atmosphere/sci-fi-above-alien-planet-atmosphere_2K.exr"
-const CYBER := "res://bk_assets/models/cyberpunk-rigged-character/cyberpunk-rigged-character_gltf_godot.glb"
-const BALL := "res://bk_assets/models/ball-character-with-arms-and-legs-rig/ball-character-with-arms-and-legs-rig_gltf_godot.glb"
-const NEB := "res://bk_assets/scenes/simple-procedural-nebulae/textures/"
+const SKY_EXR := "res://assets/bk_assets/hdrs/sci-fi-above-alien-planet-atmosphere/sci-fi-above-alien-planet-atmosphere_2K.exr"
+const CYBER := "res://assets/bk_assets/models/cyberpunk-rigged-character/cyberpunk-rigged-character_gltf_godot.glb"
+const BALL := "res://assets/bk_assets/models/ball-character-with-arms-and-legs-rig/ball-character-with-arms-and-legs-rig_gltf_godot.glb"
+const NEB := "res://assets/bk_assets/scenes/simple-procedural-nebulae/textures/"
 const STATION := "res://assets/station/space_station.glb"
 const SHIP := "res://assets/vehicles/BattleSpaceship.obj"
 const MEKA := "res://assets/vehicles/meka.glb"
@@ -297,8 +297,8 @@ func _ship() -> void:
 
 func _hm_v(i: int, j: int) -> float:
 	# Same math as bayview_city.gd _v/_ground: STEP-3 terrain mesh vertices,
-	# -3..14 m DEM, heights x5. Keep in sync with that script.
-	return lerpf(-3.0, 14.0, _hm.get_pixel(clampi(i, 0, 225) * 3, clampi(j, 0, 198) * 3).r) * 5.0
+	# -3..14 m DEM, TRUE 1:1 metres. Keep in sync with that script.
+	return lerpf(-3.0, 14.0, _hm.get_pixel(clampi(i, 0, 225) * 3, clampi(j, 0, 198) * 3).r)
 
 func _hm_ground(x: float, z: float) -> float:
 	var fx := clampf((x + 1355.0) / 2710.0 * 226.0, 0.0, 224.99)

@@ -1,0 +1,22 @@
+; Engine configuration file.
+; NOMADZ-0 recovery boot for Godot 4.7
+; Main scene is the last known-working scene.
+
+config_version=5
+
+[application]
+
+config/name="NOMADZ-0"
+run/main_scene="res://scene22.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

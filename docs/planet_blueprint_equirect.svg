@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 1024" width="2048" height="1024">
+  <defs>
+    <style>
+      .bg { fill: #050811; }
+      .grid-line { stroke: #1b263b; stroke-width: 1; stroke-dasharray: 4,4; }
+      .equator { stroke: #e0a96d; stroke-width: 2; }
+      .tropic { stroke: #778da9; stroke-width: 1.5; stroke-dasharray: 6,6; }
+      .continent { fill: #1c2d27; stroke: #415a77; stroke-width: 2; fill-opacity: 0.85; }
+      .desert { fill: #5c4d32; fill-opacity: 0.75; }
+      .ice { fill: #d6e2e9; fill-opacity: 0.90; }
+      .mountain { stroke: #8d99ae; stroke-width: 3; fill: none; }
+      .marker { fill: #ffb703; stroke: #000; stroke-width: 1.5; }
+      .label { font-family: monospace; font-size: 14px; fill: #e0e1dd; }
+      .hud-title { font-family: monospace; font-size: 24px; font-weight: bold; fill: #e0a96d; }
+    </style>
+  </defs>
+
+  <!-- Deep Ocean Base -->
+  <rect width="2048" height="1024" class="bg" />
+
+  <!-- Latitude / Longitude 15-degree Grids -->
+  <g id="lat_long_grid">
+    <!-- Latitudes -->
+    <line x1="0" y1="128" x2="2048" y2="128" class="grid-line" />
+    <line x1="0" y1="256" x2="2048" y2="256" class="tropic" /> <!-- +45 Lat -->
+    <line x1="0" y1="384" x2="2048" y2="384" class="grid-line" />
+    <line x1="0" y1="512" x2="2048" y2="512" class="equator" /> <!-- Equator 0 Lat -->
+    <line x1="0" y1="640" x2="2048" y2="640" class="grid-line" />
+    <line x1="0" y1="768" x2="2048" y2="768" class="tropic" /> <!-- -45 Lat -->
+    <line x1="0" y1="896" x2="2048" y2="896" class="grid-line" />
+
+    <!-- Longitudes -->
+    <line x1="256" y1="0" x2="256" y2="1024" class="grid-line" />
+    <line x1="512" y1="0" x2="512" y2="1024" class="grid-line" />
+    <line x1="768" y1="0" x2="768" y2="1024" class="grid-line" />
+    <line x1="1024" y1="0" x2="1024" y2="1024" class="equator" /> <!-- Prime Meridian -->
+    <line x1="1280" y1="0" x2="1280" y2="1024" class="grid-line" />
+    <line x1="1536" y1="0" x2="1536" y2="1024" class="grid-line" />
+    <line x1="1792" y1="0" x2="1792" y2="1024" class="grid-line" />
+  </g>
+
+  <!-- Polar Caps -->
+  <path d="M 0 0 L 2048 0 L 2048 100 Q 1500 130 1024 90 Q 500 120 0 85 Z" class="ice" />
+  <path d="M 0 1024 L 2048 1024 L 2048 930 Q 1400 900 1024 940 Q 600 890 0 945 Z" class="ice" />
+
+  <!-- Major Continents (Deterministic Vector Landmasses) -->
+  <!-- Continent Alpha (Equatorial Bedrock & Space Elevator Ground Anchor) -->
+  <path d="M 820 420 Q 950 360 1120 400 Q 1280 430 1320 540 Q 1350 670 1220 730 Q 1080 780 940 700 Q 830 630 800 520 Z" class="continent" />
+  <path d="M 980 480 Q 1080 460 1150 510 Q 1120 580 1010 590 Z" class="desert" />
+  <path d="M 850 520 Q 980 490 1080 500 Q 1190 530 1280 560" class="mountain" />
+
+  <!-- Continent Beta (Western Archipelago & Volcanic Shelf) -->
+  <path d="M 220 300 Q 380 260 480 340 Q 520 460 440 540 Q 320 600 240 510 Q 180 410 220 300 Z" class="continent" />
+  <path d="M 280 340 Q 360 320 420 380 Q 380 450 300 440 Z" class="desert" />
+
+  <!-- Continent Gamma (Eastern Boreal Subduction Zone) -->
+  <path d="M 1500 260 Q 1680 220 1820 310 Q 1920 440 1850 560 Q 1720 620 1600 530 Q 1460 420 1500 260 Z" class="continent" />
+
+  <!-- Orbital Tether Ground Anchor Marker -->
+  <circle cx="1024" cy="512" r="8" class="marker" />
+  <circle cx="1024" cy="512" r="18" fill="none" stroke="#ffb703" stroke-width="2" stroke-dasharray="4,4" />
+  <text x="1040" y="505" class="label">ANCHOR_ZERO: (0.0° Lat, 0.0° Lon)</text>
+  <text x="1040" y="525" class="label">ELEVATOR_BASE: Bedrock Granite Pylon</text>
+
+  <!-- HUD Telemetry Labels -->
+  <text x="40" y="60" class="hud-title">NOMADZ-0 // 2D PLANETARY BLUEPRINT</text>
+  <text x="40" y="90" class="label">SEED: 1337 | R_BASE: 1000m | PROJECTION: EQUIRECTANGULAR CUBE-SPHERE</text>
+  <text x="40" y="115" class="label">BIOME PALETTE: 10 ZONES (biomes.gdshader) | QUAD: 6-FACE NORMALIZED</text>
+</svg>

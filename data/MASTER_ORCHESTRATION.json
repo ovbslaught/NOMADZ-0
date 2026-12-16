@@ -1,0 +1,48 @@
+{
+    "vscodium": {
+        "settings": {
+            "editor.defaultFormatter": "detachhead.basedpyright",
+            "editor.mouseWheelZoom": true,
+            "editor.allowVariableFontsInAccessibilityMode": true,
+            "godotTools.editorPath.godot4": "c:\\Users\\NewUser\\Desktop\\ART-APP\\Godot_v4.5-stable_win64.exe\\Godot_v4.5-stable_win64.exe",
+            "files.exclude": {
+                "**/.git": true,
+                "**/.godot": true,
+                "**/*.import": true
+            }
+        },
+        "tasks": [
+            {
+                "label": "ROCK OUT",
+                "type": "shell",
+                "command": "powershell",
+                "args": [
+                    "-ExecutionPolicy", "Bypass",
+                    "-File", "${workspaceFolder}\\ROCK_OUT.ps1"
+                ],
+                "group": {
+                    "kind": "build",
+                    "isDefault": true
+                }
+            }
+        ]
+    },
+    "global_keys_n_shit": {
+        "source": "master_keys.json",
+        "env_file": ".env",
+        "critical_keys": [
+            "GITHUB_PAT",
+            "OPENAI_API_KEY",
+            "ANTHROPIC_API_KEY",
+            "GDRIVE_SERVICE_ACCOUNT_JSON"
+        ]
+    },
+    "boot_config": {
+        "scene": "res://SCENES/NOMADZPlayable.tscn",
+        "mode": "TPS/FPS hybrid",
+        "fluff_nodes": [
+            "Arena/SetDressing",
+            "Arena/Targets"
+        ]
+    }
+}

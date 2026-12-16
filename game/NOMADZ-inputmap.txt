@@ -1,0 +1,37 @@
+NOMADZ-0 Playable v0.1 — Input Map
+=====================================
+Add these in Project → Project Settings → Input Map
+(or merge into project.godot under [input])
+
+MOVEMENT (on foot)
+  move_forward .... W / Up
+  move_back ....... S / Down
+  move_left ....... A / Left
+  move_right ...... D / Right
+  jump ............ Space
+  sprint .......... Shift
+
+CHARACTER SWAP
+  char_1 .......... 1 (Deadpool)
+  char_2 .......... 2 (Iron Man)
+  char_3 .......... 3 (Silver Surfer)
+
+HOVERBOARD
+  toggle_board .... F (hop on / hop off)
+  On board:
+    move_forward .. W (thrust)
+    move_back ..... S (reverse)
+    move_left ..... A (steer left)
+    move_right .... D (steer right)
+    jump .......... Space (climb)
+    C ............. descend (hardcoded key)
+    Shift ......... boost (hardcoded key)
+
+GRAY-BOX SPAWNER (in-game, no input map needed)
+  G ............... spawn cube
+  H ............... spawn sphere
+  J ............... spawn cylinder
+
+CAMERA
+  Mouse ........... orbit (click to recapture)
+  Esc ............. free mouse

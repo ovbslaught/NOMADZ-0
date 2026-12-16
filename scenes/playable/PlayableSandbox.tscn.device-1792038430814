@@ -1,0 +1,151 @@
+[gd_scene load_steps=23 format=3 uid="uid://nomadz_playable_sandbox_01"]
+
+[ext_resource type="Script" path="res://scenes/playable/PlayableSandbox.gd" id="1_sandbox"]
+[ext_resource type="PackedScene" path="res://src/player/NomadzPlayer.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://src/camera/NomadzCameraRig.tscn" id="3_cam"]
+[ext_resource type="PackedScene" path="res://src/ui/NomadzHUD.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://src/props/InteractableTerminal.tscn" id="5_terminal"]
+[ext_resource type="Shader" path="res://shaders/biome_terrain.gdshader" id="6_terrain_shader"]
+[ext_resource type="Shader" path="res://shaders/planetary_horizon.gdshader" id="7_atmo_shader"]
+[ext_resource type="PackedScene" path="res://src/vehicles/Hoverbike.tscn" id="8_bike"]
+[ext_resource type="PackedScene" path="res://src/enemies/EnemyDrone.tscn" id="9_drone"]
+[ext_resource type="PackedScene" path="res://src/enemies/EnemySpawner3D.tscn" id="10_spawner"]
+[ext_resource type="PackedScene" path="res://src/props/UridiumCrystal.tscn" id="11_crystal"]
+[ext_resource type="PackedScene" path="res://src/enemies/VultureEyeBoss3D.tscn" id="12_boss"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.002, 0.004, 0.012, 1)
+sky_horizon_color = Color(0.015, 0.02, 0.045, 1)
+ground_bottom_color = Color(0.001, 0.002, 0.005, 1)
+ground_horizon_color = Color(0.01, 0.015, 0.03, 1)
+
+[sub_resource type="Sky" id="Sky_env"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+sky = SubResource("Sky_env")
+ambient_light_source = 2
+ambient_light_color = Color(0.08, 0.10, 0.16, 1)
+ambient_light_energy = 0.65
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 0.8
+glow_bloom = 0.25
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_terrain"]
+render_priority = 0
+shader = ExtResource("6_terrain_shader")
+shader_parameter/uv_scale = 0.05
+shader_parameter/height_min = -5.0
+shader_parameter/height_max = 25.0
+shader_parameter/roughness_val = 0.78
+shader_parameter/metallic_val = 0.08
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(80, 2, 80)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+material = SubResource("ShaderMaterial_terrain")
+size = Vector3(80, 2, 80)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_platform"]
+size = Vector3(18, 4, 18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_platform"]
+material = SubResource("ShaderMaterial_terrain")
+size = Vector3(18, 4, 18)
+
+[sub_resource type="SphereMesh" id="SphereMesh_planet_core"]
+material = SubResource("ShaderMaterial_terrain")
+radius = 80.0
+height = 160.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_atmo"]
+render_priority = 1
+shader = ExtResource("7_atmo_shader")
+shader_parameter/atmosphere_color = Color(0.22, 0.58, 1, 1)
+shader_parameter/sunset_color = Color(1, 0.45, 0.15, 1)
+shader_parameter/fresnel_power = 3.8
+shader_parameter/intensity = 4.2
+shader_parameter/sun_direction = Vector3(0.65, 0.35, 0.65)
+
+[sub_resource type="SphereMesh" id="SphereMesh_atmo_shell"]
+material = SubResource("ShaderMaterial_atmo")
+radius = 83.5
+height = 167.0
+
+[node name="PlayableSandbox" type="Node3D"]
+script = ExtResource("1_sandbox")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="DistantSunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.707, -0.354, 0.612, 0, 0.866, 0.5, -0.707, -0.354, 0.612, 120, 80, 100)
+light_color = Color(1, 0.98, 0.94, 1)
+light_energy = 2.2
+shadow_enabled = true
+
+[node name="LowOrbitPlanetBackdrop" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.966, 0.259, 0, -0.259, 0.966, 0, 160, -420)
+
+[node name="PlanetCore" type="MeshInstance3D" parent="LowOrbitPlanetBackdrop"]
+mesh = SubResource("SphereMesh_planet_core")
+
+[node name="AtmosphereShell" type="MeshInstance3D" parent="LowOrbitPlanetBackdrop"]
+mesh = SubResource("SphereMesh_atmo_shell")
+
+[node name="TerrainBase" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+collision_layer = 1
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TerrainBase"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="TerrainBase"]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="RaisedTerrace" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2, -10)
+collision_layer = 1
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RaisedTerrace"]
+shape = SubResource("BoxShape3D_platform")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RaisedTerrace"]
+mesh = SubResource("BoxMesh_platform")
+
+[node name="TerminalPylon" parent="." instance=ExtResource("5_terminal")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 8, 4.0, -10)
+
+[node name="NomadzPlayer" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="NomadzCameraRig" parent="." instance=ExtResource("3_cam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+
+[node name="NomadzHUD" parent="." instance=ExtResource("4_hud")]
+
+[node name="Hoverbike" parent="." instance=ExtResource("8_bike")]
+transform = Transform3D(0.966, 0, 0.259, 0, 1, 0, -0.259, 0, 0.966, 6, 1.2, 8)
+
+[node name="EnemyDrone" parent="." instance=ExtResource("9_drone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2.5, -15)
+
+[node name="EnemySpawner3D" parent="." instance=ExtResource("10_spawner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -25)
+
+[node name="Uridium1" parent="." instance=ExtResource("11_crystal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.8, -6)
+
+[node name="Uridium2" parent="." instance=ExtResource("11_crystal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.8, 6)
+
+[node name="Uridium3" parent="." instance=ExtResource("11_crystal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 4.8, -12)
+
+[node name="VultureEyeBoss" parent="." instance=ExtResource("12_boss")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, -65)

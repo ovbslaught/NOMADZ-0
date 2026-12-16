@@ -10,7 +10,7 @@ extends Node3D
 ## Examples: "3 shadow cryptids" "tree" "lamp" "portal" "nodes widget"
 ## "fritz" "ship" "rock" "bush" "hoverboard" "undo" "clear" "help"
 
-const COAT := "res://bk_assets/models/cyberpunk-rigged-character/cyberpunk-rigged-character_gltf_godot.glb"
+const COAT := "res://assets/bk_assets/models/cyberpunk-rigged-character/cyberpunk-rigged-character_gltf_godot.glb"
 const MEKA := "res://assets/vehicles/meka.glb"
 const RENDERER := "res://scripts/vulture_widget_renderer.gd"
 const CREW := ["fritz", "nora", "node", "spiff", "ash", "nova", "widget"]

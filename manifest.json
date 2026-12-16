@@ -1,0 +1,17 @@
+{
+  "pipeline": "nomadz cloud-build slice1",
+  "run": "Colab hosted runtime",
+  "world_seed": 1337,
+  "noise": "FastNoiseLite TYPE_SIMPLEX freq 0.045",
+  "chunk_0_2_signature": 14301,
+  "files": {
+    "rim_heightmap_128.png": {
+      "bytes": 2942,
+      "sha256": "526eacd219973e1b94558e81e529c3b42caa0c75db09edbf1807aa098e788c7c"
+    },
+    "rim_heights.json": {
+      "bytes": 1474,
+      "sha256": "a7c244808ab476438e7910eae24a51996dcda409e523b14ae65218521d443928"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+[configuration]
+entry_symbol = "nomadz_library_init"
+compatibility_minimum = "4.3"
+
+[libraries]
+linux.debug.x86_64 = "res://bin/libnomadz.linux.debug.x86_64.so"
+linux.release.x86_64 = "res://bin/libnomadz.linux.release.x86_64.so"
+windows.debug.x86_64 = "res://bin/libnomadz.windows.debug.x86_64.dll"
+windows.release.x86_64 = "res://bin/libnomadz.windows.release.x86_64.dll"
+android.debug.arm64 = "res://bin/libnomadz.android.debug.arm64.so"
+android.release.arm64 = "res://bin/libnomadz.android.release.arm64.so"

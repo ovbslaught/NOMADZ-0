@@ -1,0 +1,107 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Shader" path="res://shaders/fold_pixel.gdshader" id="1_fold"]
+[ext_resource type="Script" path="res://scripts/worklog_hud.gd" id="2_hud"]
+
+[sub_resource type="ShaderMaterial" id="PixelPerson"]
+render_priority = 0
+shader = ExtResource("1_fold")
+shader_parameter/albedo_color = Color(0.35, 0.75, 1, 1)
+shader_parameter/pixel_cells = 36.0
+shader_parameter/color_steps = 6.0
+shader_parameter/vertex_snap = 0.04
+shader_parameter/fold_amount = 0.65
+shader_parameter/fold_center_x = 0.0
+shader_parameter/fold_width = 5.0
+
+[sub_resource type="CapsuleMesh" id="PersonMesh"]
+material = SubResource("PixelPerson")
+radius = 0.45
+height = 1.9
+
+[sub_resource type="ShaderMaterial" id="PixelProp"]
+render_priority = 0
+shader = ExtResource("1_fold")
+shader_parameter/albedo_color = Color(1, 0.35, 0.65, 1)
+shader_parameter/pixel_cells = 24.0
+shader_parameter/color_steps = 5.0
+shader_parameter/fold_amount = 1.0
+shader_parameter/fold_center_x = 0.0
+shader_parameter/fold_width = 5.0
+
+[sub_resource type="BoxMesh" id="PropMesh"]
+material = SubResource("PixelProp")
+size = Vector3(1.2, 1.2, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="Trunk"]
+albedo_color = Color(0.32, 0.22, 0.14, 1)
+roughness = 0.95
+
+[sub_resource type="CylinderMesh" id="TrunkMesh"]
+material = SubResource("Trunk")
+top_radius = 0.14
+bottom_radius = 0.22
+height = 2.6
+
+[sub_resource type="StandardMaterial3D" id="Leaves"]
+albedo_color = Color(0.13, 0.38, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="CanopyMesh"]
+material = SubResource("Leaves")
+radius = 1.5
+height = 2.6
+
+[sub_resource type="StandardMaterial3D" id="Ground"]
+albedo_color = Color(0.16, 0.17, 0.2, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="GroundMesh"]
+material = SubResource("Ground")
+size = Vector2(30, 30)
+
+[node name="PixelFoldTest" type="Node3D"]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 20, 0)
+light_energy = 1.15
+shadow_enabled = false
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.98, 0.199, 0, -0.199, 0.98, 0, 3.2, 11)
+current = true
+fov = 60.0
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("GroundMesh")
+
+[node name="PixelPerson" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.95, 0)
+mesh = SubResource("PersonMesh")
+
+[node name="PixelProp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.6, -1.5)
+mesh = SubResource("PropMesh")
+
+[node name="RealTreeTrunk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.3, -2.5)
+mesh = SubResource("TrunkMesh")
+
+[node name="RealTreeCanopy" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 3.6, -2.5)
+mesh = SubResource("CanopyMesh")
+
+[node name="LabelPixel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 2.5, 0)
+billboard = 1
+pixel_size = 0.008
+text = "PIXEL PERSON + PROP (fold_pixel)"
+
+[node name="LabelReal" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 5.4, -2.5)
+billboard = 1
+pixel_size = 0.008
+text = "TREE STAND-IN (normal material, untouched)"
+
+[node name="WorklogHUD" type="CanvasLayer" parent="."]
+script = ExtResource("2_hud")

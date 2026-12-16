@@ -1,0 +1,39 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/sci_fi_district.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/starter_island_addition_arcade.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/player_cooper.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://Assets2Godot/bk_assets/hdrs/deep-dark-space-with-stars/deep-dark-space-with-stars_2K.exr" id="4"]
+
+[sub_resource type="PanoramaSkyMaterial" id="sky_mat"]
+panorama = ExtResource("4")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+background_energy_multiplier = 0.85
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_color = Color(0.45, 0.42, 0.62, 1)
+ambient_light_energy = 0.4
+tonemap_mode = 2
+glow_enabled = true
+
+[node name="ArcadeCity" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.5000001, -0.75, 0.4330126, 0, 0.49999994, 0.8660255, -0.8660254, -0.4330128, 0.25000006, 0, 5, 0)
+light_energy = 1.2
+shadow_enabled = true
+directional_shadow_max_distance = 300.0
+
+[node name="Island" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Player" parent="." instance=ExtResource("3")]

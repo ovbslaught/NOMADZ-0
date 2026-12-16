@@ -1,0 +1,264 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player_3d.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/starter_orbital_holder.gd" id="2"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/state_machine_script.gd" id="4"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/idle_state_script.gd" id="5"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/walk_state_script.gd" id="6"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/run_state_script.gd" id="7"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/jump_state_script.gd" id="8"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/inair_state_script.gd" id="9"]
+[ext_resource type="Script" path="res://addons/PlayerCharacter/StateMachine/fly_state_script.gd" id="10"]
+[ext_resource type="PackedScene" path="res://player/astronaut.fbx" id="11"]
+[ext_resource type="ArrayMesh" path="res://player/cooper/cooper_skinned_mesh.tres" id="12"]
+[ext_resource type="Skin" path="res://player/cooper/cooper_skin.tres" id="13"]
+[ext_resource type="Script" path="res://player/cooper/cooper_hide_astronaut.gd" id="14"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 0.3
+height = 1.3875
+
+[sub_resource type="SphereShape3D" id="ArmSphere"]
+radius = 0.1
+
+[node name="Player" type="CharacterBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+input_ray_pickable = false
+script = ExtResource("1")
+model_base_scale = Vector3(10, 10, 10)
+jump_height = 3.0
+jump_time_to_peak = 0.8
+jump_time_to_fall = 0.9
+
+[node name="Hitbox" type="CollisionShape3D" parent="."]
+shape = SubResource("Capsule")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, -0.6, 0)
+
+[node name="Astronaut" type="Node3D" parent="Model" instance=ExtResource("11")]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Model/Astronaut"]
+root_node = NodePath("..")
+
+[node name="CooperSol" type="MeshInstance3D" parent="Model/Astronaut/Skeleton3D"]
+mesh = ExtResource("12")
+skin = ExtResource("13")
+script = ExtResource("14")
+
+[node name="CameraHolder" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+script = ExtResource("2")
+
+[node name="SpringArm" type="SpringArm3D" parent="CameraHolder"]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, 0, 0)
+shape = SubResource("ArmSphere")
+spring_length = 3.0
+
+[node name="ArmEnd" type="Node3D" parent="CameraHolder/SpringArm"]
+
+[node name="Camera3D" type="Camera3D" parent="CameraHolder"]
+current = true
+fov = 90.0
+
+[node name="StateMachine" type="Node" parent="."]
+script = ExtResource("4")
+initial_state = NodePath("IdleState")
+
+[node name="IdleState" type="Node" parent="StateMachine"]
+script = ExtResource("5")
+
+[node name="WalkState" type="Node" parent="StateMachine"]
+script = ExtResource("6")
+
+[node name="RunState" type="Node" parent="StateMachine"]
+script = ExtResource("7")
+
+[node name="JumpState" type="Node" parent="StateMachine"]
+script = ExtResource("8")
+
+[node name="InairState" type="Node" parent="StateMachine"]
+script = ExtResource("9")
+
+[node name="FlyState" type="Node" parent="StateMachine"]
+script = ExtResource("10")
+
+[node name="FloorCheck" type="RayCast3D" parent="."]
+target_position = Vector3(0, -1.5, 0)
+
+[node name="WallrunFloorCheck" type="RayCast3D" parent="."]
+target_position = Vector3(0, -1.5, 0)
+
+[node name="SlideFloorCheck" type="RayCast3D" parent="."]
+target_position = Vector3(0, -1.5, 0)
+
+[node name="LeftWallCheck" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+target_position = Vector3(-1.2, 0, 0)
+
+[node name="RightWallCheck" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+target_position = Vector3(1.2, 0, 0)
+
+[node name="CeilingCheck" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+target_position = Vector3(0, 1.5, 0)
+
+[node name="DebugHUD" type="CanvasLayer" parent="."]
+
+[node name="DebugLabel" type="Label" parent="DebugHUD"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 640.0
+offset_bottom = 48.0
+text = "PC: --"
+
+[node name="head_helmet_cap" parent="Model/Astronaut/Skeleton3D" index="0"]
+visible = false
+
+[node name="body_top" parent="Model/Astronaut/Skeleton3D" index="1"]
+visible = false
+
+[node name="body_bottom" parent="Model/Astronaut/Skeleton3D" index="2"]
+visible = false
+
+[node name="head" parent="Model/Astronaut/Skeleton3D" index="3"]
+visible = false
+
+[node name="head_eye2" parent="Model/Astronaut/Skeleton3D" index="4"]
+visible = false
+
+[node name="head_eye1_sclera" parent="Model/Astronaut/Skeleton3D" index="5"]
+visible = false
+
+[node name="head_eye1" parent="Model/Astronaut/Skeleton3D" index="6"]
+visible = false
+
+[node name="head_eye2_sclera" parent="Model/Astronaut/Skeleton3D" index="7"]
+visible = false
+
+[node name="head_gums" parent="Model/Astronaut/Skeleton3D" index="8"]
+visible = false
+
+[node name="head_teeth" parent="Model/Astronaut/Skeleton3D" index="9"]
+visible = false
+
+[node name="helmet_base_camera_glass" parent="Model/Astronaut/Skeleton3D" index="10"]
+visible = false
+
+[node name="helmet_base_glass_cover" parent="Model/Astronaut/Skeleton3D" index="11"]
+visible = false
+
+[node name="helmet_base_glass" parent="Model/Astronaut/Skeleton3D" index="12"]
+visible = false
+
+[node name="helmet_base" parent="Model/Astronaut/Skeleton3D" index="13"]
+visible = false
+
+[node name="_stuff_knee_pod2" parent="Model/Astronaut/Skeleton3D" index="14"]
+visible = false
+
+[node name="_stuff_knee_pod1" parent="Model/Astronaut/Skeleton3D" index="15"]
+visible = false
+
+[node name="head_hair_beard" parent="Model/Astronaut/Skeleton3D" index="16"]
+visible = false
+
+[node name="head_hair" parent="Model/Astronaut/Skeleton3D" index="17"]
+visible = false
+
+[node name="_stuff_frame_base" parent="Model/Astronaut/Skeleton3D" index="18"]
+visible = false
+
+[node name="body_top_tablet_base" parent="Model/Astronaut/Skeleton3D" index="19"]
+visible = false
+
+[node name="_stuff_frame_fonar" parent="Model/Astronaut/Skeleton3D" index="20"]
+visible = false
+
+[node name="_stuff_frame_fonar_glass" parent="Model/Astronaut/Skeleton3D" index="21"]
+visible = false
+
+[node name="_stuff_frame_fonar_plug" parent="Model/Astronaut/Skeleton3D" index="22"]
+visible = false
+
+[node name="_stuff_frame_radio" parent="Model/Astronaut/Skeleton3D" index="23"]
+visible = false
+
+[node name="_stuff_body_top_tablet" parent="Model/Astronaut/Skeleton3D" index="24"]
+visible = false
+
+[node name="_stuff_body_top_tablet_screen" parent="Model/Astronaut/Skeleton3D" index="25"]
+visible = false
+
+[node name="_stuff_pauldrons_top" parent="Model/Astronaut/Skeleton3D" index="26"]
+visible = false
+
+[node name="_stuff_pauldrons" parent="Model/Astronaut/Skeleton3D" index="27"]
+visible = false
+
+[node name="_stuff_pauldrons_container" parent="Model/Astronaut/Skeleton3D" index="28"]
+visible = false
+
+[node name="_stuff_crate_02" parent="Model/Astronaut/Skeleton3D" index="29"]
+visible = false
+
+[node name="_stuff_crate_03" parent="Model/Astronaut/Skeleton3D" index="30"]
+visible = false
+
+[node name="_stuff_crate_01" parent="Model/Astronaut/Skeleton3D" index="31"]
+visible = false
+
+[node name="_stuff_crate_08" parent="Model/Astronaut/Skeleton3D" index="32"]
+visible = false
+
+[node name="_stuff_crate_05_1" parent="Model/Astronaut/Skeleton3D" index="33"]
+visible = false
+
+[node name="_stuff_crate_05_2" parent="Model/Astronaut/Skeleton3D" index="34"]
+visible = false
+
+[node name="_stuff_crate_05_3" parent="Model/Astronaut/Skeleton3D" index="35"]
+visible = false
+
+[node name="_stuff_crate_lock_9" parent="Model/Astronaut/Skeleton3D" index="36"]
+visible = false
+
+[node name="_stuff_crate_lock_1" parent="Model/Astronaut/Skeleton3D" index="37"]
+visible = false
+
+[node name="_stuff_crate_lock_2" parent="Model/Astronaut/Skeleton3D" index="38"]
+visible = false
+
+[node name="_stuff_crate_lock_3" parent="Model/Astronaut/Skeleton3D" index="39"]
+visible = false
+
+[node name="_stuff_crate_lock_4" parent="Model/Astronaut/Skeleton3D" index="40"]
+visible = false
+
+[node name="_stuff_crate_lock_5" parent="Model/Astronaut/Skeleton3D" index="41"]
+visible = false
+
+[node name="_stuff_crate_lock_6" parent="Model/Astronaut/Skeleton3D" index="42"]
+visible = false
+
+[node name="_stuff_crate_lock_7" parent="Model/Astronaut/Skeleton3D" index="43"]
+visible = false
+
+[node name="_stuff_crate_lock_8" parent="Model/Astronaut/Skeleton3D" index="44"]
+visible = false
+
+[node name="_stuff_frame_top" parent="Model/Astronaut/Skeleton3D" index="45"]
+visible = false
+
+[node name="_stuff_cloth_pack" parent="Model/Astronaut/Skeleton3D" index="46"]
+visible = false
+
+[node name="_stuff_cloth_pack_pins" parent="Model/Astronaut/Skeleton3D" index="47"]
+visible = false
+
+[node name="_stuff_backpack_top" parent="Model/Astronaut/Skeleton3D" index="48"]
+visible = false
+
+[node name="_stuff_backpack_cargo" parent="Model/Astronaut/Skeleton3D" index="49"]
+visible = false

@@ -1,0 +1,90 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://playground/game/game.gd" id="1"]
+[ext_resource type="Script" path="res://playground/third_person/player.gd" id="2"]
+[ext_resource type="Script" path="res://playground/third_person/third_person_camera.gd" id="3"]
+[ext_resource type="Script" path="res://playground/board/board.gd" id="4"]
+
+[sub_resource type="CapsuleShape3D" id="cap"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+size = Vector2(200, 200)
+
+[sub_resource type="StandardMaterial3D" id="ground_mat"]
+albedo_color = Color(0.15, 0.18, 0.25, 1)
+
+[sub_resource type="BoxShape3D" id="ground_col"]
+size = Vector3(200, 1, 200)
+
+[sub_resource type="BoxMesh" id="board_mesh"]
+size = Vector3(0.6, 0.08, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="board_mat"]
+albedo_color = Color(0.8, 0.2, 0.9, 1)
+emission_enabled = true
+emission = Color(0.8, 0.2, 0.9, 1)
+
+[sub_resource type="ProceduralSkyMaterial" id="sky"]
+sky_top_color = Color(0.05, 0.08, 0.2, 1)
+sky_horizon_color = Color(0.3, 0.15, 0.4, 1)
+
+[sub_resource type="Sky" id="sky_res"]
+sky_material = SubResource("sky")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky_res")
+ambient_light_source = 2
+ambient_light_color = Color(0.4, 0.4, 0.6, 1)
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7, -0.5, 0.5, 0, 0.7, 0.7, -0.7, 0.5, 0.5, 0, 10, 0)
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("ground_mesh")
+surface_material_override/0 = SubResource("ground_mat")
+
+[node name="Collision" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("ground_col")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 5)
+script = ExtResource("2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("cap")
+
+[node name="Model" type="Node3D" parent="Player"]
+
+[node name="CamPivot" type="Node3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+script = ExtResource("3")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Player/CamPivot"]
+spring_length = 4.0
+
+[node name="Camera3D" type="Camera3D" parent="Player/CamPivot/SpringArm3D"]
+
+[node name="Board" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 5)
+visible = false
+script = ExtResource("4")
+
+[node name="BoardMesh" type="MeshInstance3D" parent="Board"]
+mesh = SubResource("board_mesh")
+surface_material_override/0 = SubResource("board_mat")
+
+[node name="Rider" type="Node3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)

@@ -18,6 +18,8 @@ void vertex() {
 	float sx = length(mv[0].xyz);
 	float sy = length(mv[1].xyz);
 	MODELVIEW_MATRIX = mat4(vec4(sx,0,0,0), vec4(0,sy,0,0), vec4(0,0,1,0), mv[3]);
+	// Wind: tops sway, roots planted (Brett 2026-12-13).
+	VERTEX.x += sin(TIME*1.4 + mv[3].x*0.35 + mv[3].z*0.2) * 0.06 * VERTEX.y;
 	NORMAL = vec3(0.0, 0.0, 1.0);
 }
 void fragment() {

@@ -1,4 +1,4 @@
-class_name LLMClient
+class_name NomadzLLMClient
 extends Node
 
 ## NOMADZ LLM transport sentinel.
@@ -16,6 +16,14 @@ signal request_failed(request_id: String, error: String)
 
 var _request_counter: int = 0
 var _active_request_id: String = ""
+## Fallback lanes, tried in order on any failure: [{"endpoint":..,"model":..}]
+## NOMADZ chain: S23 LAN -> PC localhost qwen3:0.6b -> offline message.
+## Cloud/API is NOT auto-burned here; GDLLM dock is the manual last resort.
+var fallbacks: Array = []
+var _lane: int = 0
+var _last_prompt: String = ""
+var _primary_endpoint: String = ""
+var _primary_model: String = ""
 
 
 func _ready() -> void:
@@ -31,7 +39,15 @@ func _ready() -> void:
 	print("[LLM] READY endpoint=%s model=%s" % [endpoint, model])
 
 
-func send_prompt(prompt: String) -> String:
+func send_prompt(prompt: String, is_fallback: bool = false) -> String:
+	if not is_fallback:
+		_lane = 0
+		if _primary_endpoint.is_empty():
+			_primary_endpoint = endpoint
+			_primary_model = model
+		endpoint = _primary_endpoint
+		model = _primary_model
+	_last_prompt = prompt
 	if http == null:
 		request_failed.emit("", "HTTPRequest child is missing")
 		return ""
@@ -98,7 +114,7 @@ func _on_request_completed(
 	)
 
 	if result != HTTPRequest.RESULT_SUCCESS:
-		request_failed.emit(
+		_fail(
 			request_id,
 			"Network failure result=%d body=%s"
 			% [result, raw]
@@ -106,7 +122,7 @@ func _on_request_completed(
 		return
 
 	if response_code < 200 or response_code >= 300:
-		request_failed.emit(
+		_fail(
 			request_id,
 			"HTTP %d: %s"
 			% [response_code, raw]
@@ -118,7 +134,7 @@ func _on_request_completed(
 	var parsed = JSON.parse_string(raw)
 
 	if parsed == null or typeof(parsed) != TYPE_DICTIONARY:
-		request_failed.emit(
+		_fail(
 			request_id,
 			"Invalid JSON response"
 		)
@@ -127,7 +143,7 @@ func _on_request_completed(
 	var message = parsed.get("message", null)
 
 	if message == null or typeof(message) != TYPE_DICTIONARY:
-		request_failed.emit(
+		_fail(
 			request_id,
 			"JSON response has no message object"
 		)
@@ -136,7 +152,7 @@ func _on_request_completed(
 	var content := str(message.get("content", "")).strip_edges()
 
 	if content.is_empty():
-		request_failed.emit(
+		_fail(
 			request_id,
 			"JSON message.content is empty"
 		)
@@ -145,3 +161,14 @@ func _on_request_completed(
 	print("[LLM] RESPONSE %s: %s" % [request_id, content])
 
 	response_received.emit(request_id, content)
+
+func _fail(request_id: String, error: String) -> void:
+	if _lane < fallbacks.size():
+		var cfg: Dictionary = fallbacks[_lane]
+		_lane += 1
+		endpoint = str(cfg.get("endpoint", endpoint))
+		model = str(cfg.get("model", model))
+		print("[LLM] FALLBACK lane=%d -> %s model=%s (was: %s)" % [_lane, endpoint, model, error.left(120)])
+		send_prompt(_last_prompt, true)
+		return
+	request_failed.emit(request_id, "OFFLINE deterministic: no local model answered (S23 LAN + PC localhost down). Console commands still work; GDLLM dock APIs are the manual last resort, never auto-burned. Last error: " + error.left(160))

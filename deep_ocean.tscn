@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://ce1kabik0d7ki"]
+
+[ext_resource type="Script" uid="uid://b68hgtxxvivl4" path="res://scripts/deep_ocean.gd" id="1"]
+
+[node name="DeepOcean" type="Node3D" unique_id=1564425002]
+script = ExtResource("1")

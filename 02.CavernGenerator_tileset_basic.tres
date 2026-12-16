@@ -1,0 +1,17 @@
+[gd_resource type="TileSet" format=3 uid="uid://cvfdg1ii7f6yx"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_nyixi"]
+margins = Vector2i(64, 0)
+texture_region_size = Vector2i(64, 64)
+0:0/next_alternative_id = 8
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cyifi"]
+texture_region_size = Vector2i(64, 64)
+0:0/next_alternative_id = 8
+0:0/0 = 0
+
+[resource]
+tile_size = Vector2i(64, 64)
+sources/0 = SubResource("TileSetAtlasSource_nyixi")
+sources/1 = SubResource("TileSetAtlasSource_cyifi")

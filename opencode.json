@@ -1,0 +1,39 @@
+{
+    "$schema":  "https://opencode.ai/config.json",
+    "model":  "ollama/ultimo:latest",
+    "provider":  {
+                     "ollama":  {
+                                    "name":  "Ollama (S23)",
+                                    "npm":  "@ai-sdk/openai-compatible",
+                                    "options":  {
+                                                    "baseURL":  "http://192.168.1.57:11434/v1"
+                                                },
+                                    "models":  {
+                                                   "ultimo:latest":  {
+                                                                         "name":  "Ultimo (S23, qwen2.5 0.5b)"
+                                                                     },
+                                                   "llama3.2:1b":  {
+                                                                       "name":  "Llama 3.2 1B (S23)"
+                                                                   }
+                                               }
+                                }
+                 },
+    "mcp":  {
+                "servers":  {
+                                "godot":  {
+                                              "type":  "remote",
+                                              "url":  "http://127.0.0.1:9100/mcp",
+                                              "timeout":  {
+                                                              "startup":  15000,
+                                                              "catalog":  15000
+                                                          },
+                                              "disabled":  true
+                                          },
+                                "nomadz":  {
+                                               "type":  "remote",
+                                               "url":  "http://127.0.0.1:8770/mcp",
+                                               "disabled":  true
+                                           }
+                            }
+            }
+}

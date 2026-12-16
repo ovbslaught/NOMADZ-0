@@ -9,13 +9,33 @@ extends CharacterBody3D
 ## run/sprint 9.0 -> 16.0 m/s for the 2.7 km Bayview map, and a sprint-jump
 ## keeps run speed in the air instead of dropping back to walk. Input actions
 ## untouched: left stick/D-pad move, right stick look, sprint = L3 or RT.
+## 2026-12-16 offline graft, Brett's own scripts only: swim drive from
+## scripts/player_3d.gd (_swim_drive), crouch capsule from root
+## CharacterCrouch3D.gd, wall-run from scripts/playercontroller.gd,
+## Vulture proton blade + arm cannon, and scripts/grapple_beam.gd.
+## No blink/climb/transform faked: no blink script, no ladder triggers
+## in the merged scene, no transform shapes/models on this body.
 
 enum MovementState { IDLE, WALKING, RUNNING, CROUCHING, SWIMMING, FLYING, DRIVING, JUMPING, DASHING }
+
+const PROTON_BLADE_SCRIPT := preload("res://scripts/vulture_logic/proton_blade.gd")
+const ARM_CANNON_SCRIPT := preload("res://scripts/vulture_logic/arm_cannon.gd")
+const GRAPPLE_SCRIPT := preload("res://scripts/grapple_beam.gd")
+# Merged-scene waterline is y=0 (norfolk Ocean plane; docs/scene_set_traversal).
+# Lower bound keeps the underground hub (y=-70) out of swim.
+const WATER_LEVEL_Y := 0.0
+const WATER_FLOOR_Y := -12.0
+const SWIM_FLOAT_Y := 0.15 # player_3d.gd swim_float_y
+const SWIM_VERTICAL_SPEED := 3.0 # player_3d.gd swim_vertical_speed
+const CROUCH_HEIGHT := 1.0 # CharacterCrouch3D.gd crouch_height
+const WALL_RUN_MAX_TIME := 1.2 # playercontroller.gd wall_run_max_time
+const WALL_RUN_GRAVITY_SCALE := 0.25 # playercontroller.gd
 
 signal state_changed(new_state: StringName)
 signal health_changed(current: float, maximum: float)
 signal mode_changed(old_mode: int, new_mode: int)
 signal player_died
+signal action_triggered(action_name: StringName)
 
 @export_group("Locomotion")
 @export var walk_speed: float = 9.0
@@ -69,6 +89,35 @@ var _coyote: float = 0.0
 var _jump_buffer: float = 0.0
 var _was_floor: bool = false
 var _gravity: float = 9.8
+var _wall_run_timer: float = 0.0
+var _wall_run_spent: bool = false
+var _collision: CollisionShape3D
+var _capsule: CapsuleShape3D
+var _stand_height: float = 1.8
+var _collision_y: float = 0.0
+var _crouched: bool = false
+var _blade: Node3D
+var _cannon: Node3D
+
+static func water_state(y: float, was_in_water: bool, on_floor: bool) -> bool:
+	if y <= WATER_FLOOR_Y:
+		return false
+	if was_in_water: # hysteresis: buoyancy rests at +0.15, exit above +0.8 or on shore
+		return y <= WATER_LEVEL_Y + 0.8 and not (on_floor and y > 0.25)
+	return y < WATER_LEVEL_Y
+
+static func swim_target_y(y: float, up: bool, down: bool, on_floor: bool) -> float:
+	# player_3d.gd _swim_drive vertical, verbatim values.
+	var target_y := 0.0
+	if up and not down:
+		target_y = SWIM_VERTICAL_SPEED if y < SWIM_FLOAT_Y + 0.8 else 0.0
+	elif down and not up:
+		target_y = -SWIM_VERTICAL_SPEED
+	else:
+		target_y = clampf((SWIM_FLOAT_Y - y) * 2.0, -1.0, 1.0)
+	if on_floor and target_y < 0.0:
+		target_y = 0.0
+	return target_y
 
 func _ready() -> void:
 	_camera_pivot = get_node_or_null("CameraPivot")
@@ -79,6 +128,38 @@ func _ready() -> void:
 	if _camera_pivot:
 		_pitch = _camera_pivot.rotation.x
 	# Controller first: do not trap the mouse on launch.
+	_collision = get_node_or_null("Collision") as CollisionShape3D
+	if _collision and _collision.shape is CapsuleShape3D:
+		_capsule = _collision.shape.duplicate() as CapsuleShape3D # never mutate scene resource
+		_collision.shape = _capsule
+		_stand_height = _capsule.height
+		_collision_y = _collision.position.y
+	# Brett's ability nodes at runtime; merged scene file untouched.
+	_blade = PROTON_BLADE_SCRIPT.new()
+	_blade.name = "ProtonBlade"
+	_blade.position = Vector3(0.35, 0.1, 0.0)
+	add_child(_blade)
+	_cannon = ARM_CANNON_SCRIPT.new()
+	_cannon.name = "ArmCannon"
+	_cannon.position = Vector3(0.38, 0.25, -0.35) # digitizing_gear cannon spot
+	add_child(_cannon)
+	var grapple: Node3D = GRAPPLE_SCRIPT.new()
+	grapple.name = "GrappleBeam"
+	grapple.position = Vector3(0.0, 0.3, 0.0)
+	add_child(grapple)
+
+func _apply_crouch(want: bool) -> void:
+	if _capsule == null or want == _crouched:
+		return
+	if not want and test_move(global_transform, Vector3.UP * (_stand_height - CROUCH_HEIGHT)):
+		return # ceiling overhead: stay crouched
+	_crouched = want
+	_capsule.height = CROUCH_HEIGHT if want else _stand_height
+	_collision.position.y = _collision_y - (_stand_height - CROUCH_HEIGHT) * 0.5 if want else _collision_y
+
+func _aim_dir() -> Vector3:
+	var cam := get_node_or_null("CameraPivot/SpringArm3D/Camera3D") as Camera3D
+	return -cam.global_basis.z if cam else -global_basis.z
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -110,6 +191,23 @@ func _physics_process(delta: float) -> void:
 	dash_timer -= delta
 	dash_cooldown_timer -= delta
 	_detect_environment()
+	_apply_crouch(state == MovementState.CROUCHING)
+	if _crouched and is_on_floor() and state in [MovementState.IDLE, MovementState.WALKING, MovementState.RUNNING]:
+		_set_state(MovementState.CROUCHING)
+	_wall_run_timer = maxf(_wall_run_timer - delta, 0.0)
+	if is_on_floor():
+		_wall_run_spent = false
+		_wall_run_timer = 0.0
+	if InputMap.has_action("gear_blade") and Input.is_action_just_pressed("gear_blade") and _blade:
+		_blade.swing()
+		action_triggered.emit(&"attack")
+	if InputMap.has_action("gear_cannon") and _cannon:
+		if Input.is_action_just_pressed("gear_cannon"):
+			_cannon.begin_charge()
+			action_triggered.emit(&"shoot")
+		elif Input.is_action_just_released("gear_cannon"):
+			_cannon.release(_aim_dir())
+			action_triggered.emit(&"shoot")
 
 	var input_dir := Vector2.ZERO
 	input_dir.x = Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
@@ -136,6 +234,12 @@ func _physics_process(delta: float) -> void:
 		_jump_buffer = 0.0
 	if Input.is_action_just_pressed("dash") and dashes_remaining > 0 and dash_cooldown_timer <= 0.0:
 		_handle_dash(dir3)
+	# playercontroller.gd wall-run: air + moving into a wall, 1.2 s, 0.25 gravity.
+	# Spent until landing, so expiry cannot retrigger the same wall forever.
+	if state not in [MovementState.FLYING, MovementState.SWIMMING, MovementState.DASHING, MovementState.DRIVING] and not is_on_floor() and is_on_wall() and dir3.length() > 0.01 and _wall_run_timer <= 0.0 and not _wall_run_spent:
+		_wall_run_timer = WALL_RUN_MAX_TIME
+		_wall_run_spent = true
+		velocity.y = maxf(velocity.y, 0.0)
 
 	var speed := _current_speed()
 	var target_v := dir3 * speed
@@ -151,16 +255,20 @@ func _physics_process(delta: float) -> void:
 
 	match state:
 		MovementState.SWIMMING:
-			velocity.y *= 0.95
+			var target_y := swim_target_y(global_position.y, Input.is_action_pressed("jump"), Input.is_action_pressed("crouch"), is_on_floor())
+			velocity.y = lerpf(velocity.y, target_y, 1.0 - exp(-8.0 * delta))
 		MovementState.FLYING:
-			velocity.y = Input.get_axis("flydown", "flyup") * fly_speed
+			var vertical := Input.get_axis("flydown", "flyup")
+			if Input.is_action_pressed("crouch") and not Input.is_action_pressed("flyup"):
+				vertical = -1.0 # player_3d.gd: crouch sinks while flying
+			velocity.y = vertical * fly_speed
 		MovementState.DASHING:
 			velocity.y = 0.0 # level air dash
 			if dash_timer <= 0.0:
 				_set_state(MovementState.WALKING)
 		_:
 			if not is_on_floor():
-				velocity.y -= _gravity * (1.0 if velocity.y > 0.0 else fall_gravity_scale) * delta
+				velocity.y -= _gravity * (1.0 if velocity.y > 0.0 else fall_gravity_scale) * (WALL_RUN_GRAVITY_SCALE if _wall_run_timer > 0.0 else 1.0) * delta
 				velocity.y = maxf(velocity.y, -terminal_fall_speed)
 			elif state == MovementState.JUMPING:
 				jumps_remaining = 2
@@ -170,23 +278,38 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	if dir3.length() > 0.01 and _model:
-		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-input_dir.x, -input_dir.y), rotation_speed * delta)
+		# 2026-12-16 backwards-run fix: movement is Godot -Z forward
+		# (move_forward gives input_dir.y=-1, dir3=-Z) and atan2 alone
+		# yaws the model to -Z, but the real character models face +Z
+		# (coat-guy GLB: no root rotation, eye/forehead bones at +Z;
+		# astronaut same, Brett tested him running backwards). +PI
+		# turns the +Z model onto the movement direction. Input signs
+		# and analog sticks untouched.
+		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-input_dir.x, -input_dir.y) + PI, rotation_speed * delta)
 
 func _detect_environment() -> void:
-	# Water detection is a stub until a WaterArea3D registers the body.
+	# Real waterline test (see WATER_LEVEL_Y); no WaterArea3D exists in scene.
+	is_in_water = water_state(global_position.y, is_in_water, is_on_floor())
+	floor_snap_length = 0.0 if is_in_water else 0.2
 	# Preserve explicit flight, dash, and driving states from ambient locomotion rules.
 	if state in [MovementState.FLYING, MovementState.DASHING, MovementState.DRIVING]:
 		return
+	if state == MovementState.SWIMMING and not is_in_water:
+		_set_state(MovementState.WALKING if is_on_floor() else MovementState.JUMPING)
 	if is_in_water:
 		_set_state(MovementState.SWIMMING)
 	elif Input.is_action_pressed("crouch") and is_on_floor():
 		_set_state(MovementState.CROUCHING)
 	elif Input.is_action_pressed("sprint") and is_on_floor():
 		_set_state(MovementState.RUNNING)
-	elif state in [MovementState.RUNNING, MovementState.CROUCHING] and is_on_floor():
-		_set_state(MovementState.WALKING)
+	elif is_on_floor():
+		var h_speed := Vector2(velocity.x, velocity.z).length()
+		_set_state(MovementState.IDLE if h_speed < 0.35 else MovementState.WALKING)
 	elif state == MovementState.IDLE and not is_on_floor():
 		_set_state(MovementState.JUMPING)
+
+func is_wall_running() -> bool:
+	return _wall_run_timer > 0.0
 
 func _current_speed() -> float:
 	match state:
@@ -227,6 +350,7 @@ func _handle_jump() -> bool:
 		_set_state(MovementState.JUMPING)
 	else:
 		return false # keep the buffer alive for the landing
+	action_triggered.emit(&"jump")
 	return true
 
 func _handle_dash(direction: Vector3) -> void:
@@ -240,6 +364,7 @@ func _handle_dash(direction: Vector3) -> void:
 	dash_timer = dash_duration
 	dash_cooldown_timer = dash_cooldown
 	_set_state(MovementState.DASHING)
+	action_triggered.emit(&"dash")
 
 func _handle_flip(direction: Vector3) -> void:
 	if not can_flip or direction.length() < 0.1:
@@ -252,9 +377,12 @@ func _handle_flip(direction: Vector3) -> void:
 	_last_input_dir = direction
 	_last_input_time = now
 
-func take_damage(amount: float) -> void:
-	current_health = maxf(0.0, current_health - amount)
+func take_damage(amount: float, _source: Node = null) -> float:
+	# VultureDamage.apply calls take_damage(amount, source) and reads the result.
+	var dealt := clampf(amount, 0.0, current_health)
+	current_health -= dealt
 	health_changed.emit(current_health, max_health)
 	if current_health <= 0.0:
 		player_died.emit()
 		state_changed.emit(&"Death")
+	return dealt

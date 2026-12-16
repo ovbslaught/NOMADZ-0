@@ -1,5 +1,5 @@
 extends Node3D
-class_name MainScene
+# ASH 2026-12-16 duplicate global class held, was in ignored scripts, existing cache binding unchanged: class_name MainScene
 
 @export var player_scene: PackedScene
 @export var world_scene: PackedScene

@@ -33,7 +33,10 @@ func _process(_delta: float) -> void:
 	var mat := material_override as StandardMaterial3D
 	if mat:
 		var lerped := base_color.lerp(tint, 0.3)
-		mat.albedo_color = lerped if lerped.is_finite() else base_color
+		mat.albedo_color = lerped if _color_finite(lerped) else base_color
 		mat.emission = tint * 0.2
-		if not mat.emission.is_finite():
+		if not _color_finite(mat.emission):
 			mat.emission = base_color * 0.1
+
+func _color_finite(c: Color) -> bool:
+	return is_finite(c.r) and is_finite(c.g) and is_finite(c.b) and is_finite(c.a)

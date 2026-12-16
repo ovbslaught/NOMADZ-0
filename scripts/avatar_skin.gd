@@ -1,3 +1,4 @@
+@tool
 extends Node3D
 ## NOMADZ hybrid avatar: rigged vertex-painted mesh + pixelated likeness card.
 ##
@@ -33,6 +34,17 @@ var _card: MeshInstance3D
 var _card_mat: ShaderMaterial
 
 func _ready() -> void:
+	if model_path != "" and Engine.is_editor_hint() and ResourceLoader.exists(model_path):
+		# Editor: runtime GLTF gives ImporterMeshInstance3D placeholders that
+		# do not render; the imported PackedScene does. Generated children
+		# have no owner, so nothing extra is serialized into the scene.
+		var ps := load(model_path) as PackedScene
+		if ps != null:
+			var em := ps.instantiate() as Node3D
+			add_child(em)
+			dress_existing(em)
+			play_clip("idle")
+			return
 	if model_path != "":
 		# Runtime GLTF, NOT load(): no editor import/.import/UID needed, so a
 		# busy editor never has to import 9 GLBs before this scene runs.

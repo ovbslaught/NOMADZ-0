@@ -12,7 +12,7 @@ var _target := Vector3.ZERO
 var _has_home := false
 var _rng := RandomNumberGenerator.new()
 
-func tick(actor: Node, _blackboard: Blackboard) -> int:
+func tick(actor: Node, _blackboard: BeehaveBlackboard) -> int:
 	var body := actor as CharacterBody3D
 	if body == null:
 		return FAILURE
