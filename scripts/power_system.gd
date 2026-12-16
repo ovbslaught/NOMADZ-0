@@ -73,8 +73,10 @@ func _execute_effect(freq: int) -> void:
 			_player.set("run_speed", _base_run * 1.45)
 			_player.set("dashes_remaining", 2)
 			_spawn_pulse_sphere(origin, col, 6.0, 0.35)
-		2: # THETA: radial psychic push + stun
+		2: # THETA: radial psychic push + stun + voxel shatter
 			_spawn_pulse_sphere(origin, col, 16.0, 0.42)
+			for vw in get_tree().get_nodes_in_group(&"voxel_world"):
+				if vw.has_method("explode_at"): vw.call("explode_at", origin + Vector3(0, 0.5, -2.5), 5.0, 16.0, col)
 			for n in get_tree().get_nodes_in_group(&"damageable"):
 				if n is Node3D and n != _player:
 					var to := (n as Node3D).global_position - origin
@@ -90,8 +92,10 @@ func _execute_effect(freq: int) -> void:
 			if _player.has_signal("health_changed"):
 				_player.health_changed.emit(nhp, mhp)
 			_spawn_pulse_sphere(origin, col, 5.5, 0.55)
-		4: # GAMMA: Void Nova AoE blast
+		4: # GAMMA: Void Nova AoE blast + massive voxel destruct
 			_spawn_pulse_sphere(origin, col, 15.0, 0.48)
+			for vw in get_tree().get_nodes_in_group(&"voxel_world"):
+				if vw.has_method("explode_at"): vw.call("explode_at", origin, 7.5, 22.0, col)
 			for n in get_tree().get_nodes_in_group(&"damageable"):
 				if n is Node3D and n != _player:
 					var to := (n as Node3D).global_position - origin

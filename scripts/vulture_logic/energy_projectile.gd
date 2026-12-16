@@ -23,6 +23,9 @@ func _on_body(body: Node3D) -> void:
 	var dealt := DAMAGE.apply(body, damage, shooter)
 	if dealt > 0.0 and body.has_method("apply_knockback"):
 		body.call("apply_knockback", velocity.normalized() * 6.5 + Vector3.UP * 2.5)
+	for vw in get_tree().get_nodes_in_group(&"voxel_world"):
+		if vw.has_method("explode_at"):
+			vw.call("explode_at", global_position, clampf(damage * 0.11, 2.2, 5.5), 14.0, Color(1.0, 0.45, 0.75))
 	var flash := MeshInstance3D.new()
 	var sm := SphereMesh.new(); sm.radius = 0.35; sm.height = 0.7
 	var mat := StandardMaterial3D.new(); mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

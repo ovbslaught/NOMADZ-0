@@ -1,6 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://nomadz-boot-01"]
-
-[ext_resource type="Script" path="res://scripts/boot.gd" id="1_boot"]
-
-[node name="Boot" type="Node"]
-script = ExtResource("1_boot")

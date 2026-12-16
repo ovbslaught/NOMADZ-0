@@ -90,8 +90,8 @@ func _sprites(g: Node3D) -> void:
 # feel how far away everything is, and how small you are. Lightweight:
 # no volumetrics were in the original budget, so density stays low and the
 # fog is tuned to read as vastness, not soup.
-const SKY_HDR := "res://Assets2Godot/bk_assets/hdrs/deep-dark-space-with-stars/deep-dark-space-with-stars_2K.exr"
-const SKY_HDR_FALLBACK := "res://Assets2Godot/bk_assets/hdrs/crater-planet-space/crater-planet-space_2K.exr"
+const SKY_HDR := "res://assets/bk_assets/hdrs/deep-dark-space-with-stars/deep-dark-space-with-stars_2K.exr"
+const SKY_HDR_FALLBACK := "res://assets/bk_assets/hdrs/crater-planet-space/crater-planet-space_2K.exr"
 
 func _sky() -> void:
 	var we := get_node_or_null("../WorldEnvironment") as WorldEnvironment

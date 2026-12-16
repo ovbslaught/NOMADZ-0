@@ -36,9 +36,8 @@ func _ready() -> void:
 	_region_arcade_island()
 	_region_vehicles()
 	_region_spaceship()
-	_region_simple("res://low_orbit.tscn", Vector3(0, 350, -1000), [])
-	_region_simple("res://deep_space.tscn", Vector3(0, 700, -2200), ["RustProphet"])
-	_region_planetoids()
+	# Note: low_orbit, deep_space, and planetoids live in space stages, not floating
+	# inside Norfolk's Atomic-Age pink/peach retro sky.
 	_report_player_bones()
 	print("ONE_WORLD merge done regions=", get_child_count())
 

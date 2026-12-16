@@ -252,6 +252,7 @@ func _do_sword_slash() -> bool:
 	_forward_lunge(6.5)
 	_spawn_arc_vfx(Color(0.7, 0.9, 1.0), 2.8)
 	_melee_sweep(34.0 + combo_step * 8.0, 3.2, 130.0, 9.0, 3.2)
+	_trigger_voxel_shatter(_player.global_position + _facing_dir() * 2.3, 3.0, 12.0, Color(0.55, 0.9, 1.0))
 	return true
 
 func _do_beatemup_strike(heavy: bool) -> bool:
@@ -270,8 +271,15 @@ func _do_beatemup_strike(heavy: bool) -> bool:
 	_forward_lunge(9.0 if heavy else 5.5)
 	var col := Color(1.0, 0.35, 0.12) if heavy else [Color(0.2, 0.9, 1.0), Color(0.5, 0.75, 1.0), Color(1.0, 0.3, 0.85)][combo_step]
 	_spawn_arc_vfx(col, reach * 0.85)
+	var hit_pos := _player.global_position + _facing_dir() * 2.2
+	_trigger_voxel_shatter(hit_pos, 4.2 if heavy else 2.6, 16.0 if heavy else 10.0, col)
 	_melee_sweep(dmg, reach, arc, kb, lift)
 	return true
+
+func _trigger_voxel_shatter(at: Vector3, rad: float, force: float, col: Color) -> void:
+	for vw in get_tree().get_nodes_in_group(&"voxel_world"):
+		if vw.has_method("explode_at"):
+			vw.call("explode_at", at, rad, force, col)
 
 func _forward_lunge(speed: float) -> void:
 	if _player == null:

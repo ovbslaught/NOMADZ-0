@@ -9,7 +9,10 @@ const TREE_SCRIPT := preload("res://addons/beehave/nodes/beehave_tree.gd")
 const SEQUENCE_SCRIPT := preload("res://addons/beehave/nodes/composites/sequence.gd")
 const WANDER_SCRIPT := preload("res://scripts/wander_action.gd")
 const RIG_TEXTURE := "res://assets/bk_assets/scenes/odyssey/textures/Space01_albedo.png"
-const HEIGHTMAP := "res://assets/norfolk/bayview-heightmap.png"
+const HEIGHTMAP := "res://assets/norfolk/north-norfolk-heightmap.png"
+const TERRAIN_OFFSET := Vector3(-3788.5, 0.0, -835.0)
+const TERRAIN_W := 10287.0
+const TERRAIN_D := 5502.0
 
 const MODELS := {
 	"coat": {
@@ -42,21 +45,21 @@ const MODELS := {
 }
 
 const TEAM := [
-	["FRITZ", "officer", Vector3(8, 0, -4), Color(0.2, 0.8, 1.0)],
-	["NORA", "hero", Vector3(-8, 0, -5), Color(0.75, 0.85, 1.0)],
-	["SPIFF", "pilot", Vector3(12, 0, 4), Color(1.0, 0.55, 0.15)],
-	["ASH", "coat", Vector3(-13, 0, 3), Color(0.65, 0.65, 0.7)],
-	["NODE", "rig", Vector3(6, 0, 10), Color(0.3, 1.0, 0.6)],
-	["SIFT", "coat", Vector3(-6, 0, 11), Color(1.0, 0.35, 0.8)],
-	["ROOK", "pilot", Vector3(18, 0, -10), Color(0.9, 0.25, 0.2)],
-	["JONAH", "rig", Vector3(-18, 0, -9), Color(0.25, 0.5, 0.9)],
-	["RIAHN", "coat", Vector3(16, 0, 13), Color(0.55, 0.3, 0.9)],
-	["PROXY", "rig", Vector3(-16, 0, 14), Color(0.35, 0.35, 0.4)],
-	["BENSON BYTEZ", "unit001", Vector3(0, 0, 16), Color(1.0, 0.85, 0.25)],
-	["MERLIN", "dragonkin", Vector3(0, 0, -16), Color(0.45, 0.9, 0.9)],
-	["SHADOW CRYPTID", "bloodfang", Vector3(24, 0, -18), Color(0.05, 0.05, 0.08), true],
-	["SHADOW CRYPTID 2", "golem", Vector3(-24, 0, 18), Color(0.05, 0.05, 0.08), true],
-	["SHADOW CRYPTID 3", "coat", Vector3(2, 0, 26), Color(0.05, 0.05, 0.08), true],
+	["FRITZ", "officer", Vector3(4, 0, -8), Color(0.2, 0.8, 1.0)],
+	["NORA", "hero", Vector3(-4, 0, -9), Color(0.75, 0.85, 1.0)],
+	["SPIFF", "pilot", Vector3(8, 0, -12), Color(1.0, 0.55, 0.15)],
+	["ASH", "coat", Vector3(-8, 0, -12), Color(0.65, 0.65, 0.7)],
+	["NODE", "rig", Vector3(11, 0, -6), Color(0.3, 1.0, 0.6)],
+	["SIFT", "coat", Vector3(-11, 0, -6), Color(1.0, 0.35, 0.8)],
+	["ROOK", "pilot", Vector3(14, 0, -15), Color(0.9, 0.25, 0.2)],
+	["JONAH", "rig", Vector3(-14, 0, -15), Color(0.25, 0.5, 0.9)],
+	["RIAHN", "coat", Vector3(6, 0, -18), Color(0.55, 0.3, 0.9)],
+	["PROXY", "rig", Vector3(-6, 0, -18), Color(0.35, 0.35, 0.4)],
+	["BENSON BYTEZ", "unit001", Vector3(0, 0, -14), Color(1.0, 0.85, 0.25)],
+	["MERLIN", "dragonkin", Vector3(0, 0, -22), Color(0.45, 0.9, 0.9)],
+	["SHADOW CRYPTID", "bloodfang", Vector3(18, 0, -24), Color(0.05, 0.05, 0.08), true],
+	["SHADOW CRYPTID 2", "golem", Vector3(-18, 0, -24), Color(0.05, 0.05, 0.08), true],
+	["SHADOW CRYPTID 3", "coat", Vector3(2, 0, -28), Color(0.05, 0.05, 0.08), true],
 ]
 
 var _npcs: Array[Dictionary] = []
@@ -141,6 +144,15 @@ func _spawn(entry: Array, origin: Vector3, index: int, rig_tex: Texture2D) -> bo
 	tree.add_child(sequence)
 	body.add_child(tree)
 
+	var lbl := Label3D.new()
+	lbl.name = "NameTag"
+	lbl.text = npc_name
+	lbl.position = Vector3(0.0, 2.35, 0.0)
+	lbl.pixel_size = 0.009
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.modulate = Color(1.0, 0.35, 0.45) if (entry.size() > 4 and bool(entry[4])) else Color(entry[3], 1.0)
+	body.add_child(lbl)
+
 	add_child(body)
 	_fit(skin, float(spec["scale"]))
 	if npc_name == "FRITZ" and ResourceLoader.exists("res://scripts/fritz_float.gd"):
@@ -210,8 +222,10 @@ func _paint(skin: Node3D, tint: Color, tex: Texture2D) -> void:
 func _terrain_y(x: float, z: float, fallback: float) -> float:
 	if _height_img == null or _height_img.get_width() < 1 or _height_img.get_height() < 1:
 		return fallback
-	var px := clampi(int((x / 2710.0 + 0.5) * _height_img.get_width()), 0, _height_img.get_width() - 1)
-	var pz := clampi(int((z / 2396.0 + 0.5) * _height_img.get_height()), 0, _height_img.get_height() - 1)
+	var lx := x - TERRAIN_OFFSET.x
+	var lz := z - TERRAIN_OFFSET.z
+	var px := clampi(int((lx / TERRAIN_W + 0.5) * float(_height_img.get_width() - 1)), 0, _height_img.get_width() - 1)
+	var pz := clampi(int((lz / TERRAIN_D + 0.5) * float(_height_img.get_height() - 1)), 0, _height_img.get_height() - 1)
 	return lerpf(-3.0, 14.0, _height_img.get_pixel(px, pz).r)
 
 

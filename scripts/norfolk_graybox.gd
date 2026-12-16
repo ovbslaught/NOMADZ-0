@@ -1,22 +1,16 @@
 @tool
 extends MeshInstance3D
-# Bayview, Norfolk VA - USGS 1M DEM, 4m heightmap, -3..14m.
-# @tool: terrain is VISIBLE in the editor, not runtime-only.
-# TRUE 1:1 metres (Dec 12 2026): x5 DEM against 1:1 buildings/Sol was the
-# sunken-building bug. Brett hub-grass texture; collision is runtime-only.
-# 2026-12-16 registration fix: integer width/STEP dropped the last DEM
-# rows/cols (north tile: pixels 0..2568 of 2571, 0..1372 of 1375) and
-# stretched the rest over the full 10287x5502 m UTM extent (+0.15%/+0.26%,
-# up to ~12 m at the east/south edges). Grid now ends on the last DEM
-# pixel and vertices sit at their true pixel fraction of W/D. Vertical:
-# 8-bit DEM -3..14 m, pixel 45 = 0.0 m, HEIGHT_SCALE 1.0, no exaggeration.
-@export var W := 2710.0
-@export var D := 2396.0
-@export var heightmap_file := "bayview-heightmap.png"
+## Norfolk, VA (Bayview, Ocean View, Willoughby, Naval Base) — 1:1 USGS DEM
+## with 3x3 land smoothing, golden Ocean View sandy beach, deep diveable
+## Chesapeake Bay (-55 m offshore), and Chesapeake Bay Impact Crater.
+
+@export var W := 10287.0
+@export var D := 5502.0
+@export var heightmap_file := "north-norfolk-heightmap.png"
 const H_MIN := -3.0
 const H_MAX := 14.0
-const HEIGHT_SCALE := 1.0 # 1 unit = 1 m on every axis
-@export var STEP := 3
+const HEIGHT_SCALE := 1.0 # 1 unit = 1 m
+@export var STEP := 4
 var build_stats := {}
 
 func _texture(file: String) -> Texture2D:
@@ -28,13 +22,86 @@ func _texture(file: String) -> Texture2D:
 		return ImageTexture.create_from_image(img)
 	return null
 
+func _find_a2g_color(keywords: Array) -> Texture2D:
+	var base := ProjectSettings.globalize_path("res://Assets2Godot/ambientcg/materials")
+	if not DirAccess.dir_exists_absolute(base):
+		return null
+	var da := DirAccess.open(base)
+	if da == null:
+		return null
+	for folder in da.get_directories():
+		var low := folder.to_lower()
+		var matched := false
+		for kw in keywords:
+			if String(kw) in low:
+				matched = true
+				break
+		if not matched:
+			continue
+		var sub := DirAccess.open(base.path_join(folder))
+		if sub == null:
+			continue
+		for tex_dir in sub.get_directories():
+			if tex_dir.begins_with("textures_"):
+				var td := DirAccess.open(base.path_join(folder).path_join(tex_dir))
+				if td == null:
+					continue
+				for fn in td.get_files():
+					if "_Color." in fn and (fn.ends_with(".jpg") or fn.ends_with(".png")):
+						var img := Image.load_from_file(base.path_join(folder).path_join(tex_dir).path_join(fn))
+						if img != null:
+							img.generate_mipmaps()
+							return ImageTexture.create_from_image(img)
+	return null
+
+func _raw_h(img: Image, px: int, pz: int) -> float:
+	var cpx := clampi(px, 0, img.get_width() - 1)
+	var cpz := clampi(pz, 0, img.get_height() - 1)
+	return lerpf(H_MIN, H_MAX, img.get_pixel(cpx, cpz).r)
+
+func _smooth_land_h(img: Image, px: int, pz: int) -> float:
+	var center := _raw_h(img, px, pz)
+	if center < 0.0:
+		return center
+	var sum := center * 4.0
+	var wsum := 4.0
+	for ox in [-2, 0, 2]:
+		for oz in [-2, 0, 2]:
+			if ox == 0 and oz == 0:
+				continue
+			var nh := _raw_h(img, px + ox, pz + oz)
+			var w := 1.0 if nh >= 0.0 else 0.35
+			sum += nh * w
+			wsum += w
+	return sum / wsum
+
+func _sample_elev(img: Image, px: int, pz: int, pos_x: float, pos_z: float) -> float:
+	var h := _smooth_land_h(img, px, pz)
+	if h < 0.0:
+		# Open Chesapeake Bay offshore bathymetry (diveable down to -55m!)
+		var wx := pos_x + position.x
+		var wz := pos_z + position.z
+		# Slope smoothly downward north of Ocean View shoreline (wz < -610) or deep offshore pixels
+		var offshore := clampf((-wz - 610.0) / 520.0, 0.0, 1.0)
+		var deep_bay := smoothstep(-0.35, -1.0, h)
+		var depth_t := clampf(maxf(offshore, deep_bay * 0.65), 0.0, 1.0)
+		h = lerpf(h, -55.0, depth_t * depth_t)
+		# Carve Chesapeake Bay Impact Crater centered at world (0, -45, -1750)
+		var cr_dist := Vector2(wx, wz + 1750.0).length()
+		if cr_dist < 280.0:
+			var bowl := -12.0 * (1.0 - smoothstep(40.0, 220.0, cr_dist))
+			var peak_ring := 9.0 * exp(-pow((cr_dist - 115.0) / 22.0, 2.0))
+			var rim := 7.5 * exp(-pow((cr_dist - 225.0) / 26.0, 2.0))
+			var central := 8.0 * exp(-pow(cr_dist / 32.0, 2.0))
+			h = clampf(h + bowl + peak_ring + rim + central, -60.0, -3.0)
+	return h * HEIGHT_SCALE
+
 func _ready() -> void:
 	_build()
 	if not Engine.is_editor_hint():
 		_scatter_spawn_grass()
 
 func _notification(what: int) -> void:
-	# Never serialize the generated mesh into the .tscn (keeps the scene small).
 	if what == NOTIFICATION_EDITOR_PRE_SAVE:
 		mesh = null
 		material_override = null
@@ -45,7 +112,7 @@ func _build() -> void:
 	var hm := "res://assets/norfolk/" + heightmap_file
 	if not FileAccess.file_exists(hm): hm = "res://" + heightmap_file
 	var img := Image.load_from_file(ProjectSettings.globalize_path(hm))
-	var eff_step: int = maxi(STEP, 16) if Engine.is_editor_hint() else STEP
+	var eff_step: int = maxi(STEP, 12) if Engine.is_editor_hint() else STEP
 	var nx := int(ceil(float(img.get_width() - 1) / float(eff_step))) + 1 if img != null else 0
 	var nz := int(ceil(float(img.get_height() - 1) / float(eff_step))) + 1 if img != null else 0
 	if img == null or nx < 2 or nz < 2:
@@ -53,6 +120,8 @@ func _build() -> void:
 		return
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var iw := float(img.get_width() - 1)
+	var ih := float(img.get_height() - 1)
 	for z in nz - 1:
 		for x in nx - 1:
 			var p := [Vector2i(x, z), Vector2i(x + 1, z), Vector2i(x, z + 1),
@@ -60,47 +129,60 @@ func _build() -> void:
 			for q in p:
 				var px := mini(q.x * eff_step, img.get_width() - 1)
 				var pz := mini(q.y * eff_step, img.get_height() - 1)
-				var h: float = lerpf(H_MIN, H_MAX, img.get_pixel(px, pz).r)
-				var c: Color
-				if h < -0.2:
-					c = Color(0.12, 0.30, 0.48) # bay floor
-				elif h < 0.85:
-					c = Color(0.86, 0.78, 0.56) # coastal shore / sand
-				else:
-					c = Color(1.0, 1.0, 1.0) # pure crisp grass.jpg on land
-				var pos := Vector3(float(px) / float(img.get_width() - 1) * W - W / 2.0, h * HEIGHT_SCALE, float(pz) / float(img.get_height() - 1) * D - D / 2.0)
-				st.set_color(c); st.set_uv(Vector2(pos.x, pos.z) / 5.5)
-				st.add_vertex(pos)
+				var pos_x := float(px) / iw * W - W * 0.5
+				var pos_z := float(pz) / ih * D - D * 0.5
+				var h := _sample_elev(img, px, pz, pos_x, pos_z)
+				var c := Color(1.0, 1.0, 1.0)
+				if h < -4.0:
+					c = Color(0.28, 0.45, 0.62)
+				elif h < 1.3:
+					c = Color(1.0, 0.92, 0.72)
+				st.set_color(c)
+				st.set_uv(Vector2(pos_x, pos_z) / 5.5)
+				st.add_vertex(Vector3(pos_x, h, pos_z))
 	st.generate_normals()
 	mesh = st.commit()
 	build_stats = {"width_m": W, "depth_m": D, "vertical_scale": HEIGHT_SCALE, "grid": Vector2i(nx, nz), "aabb": mesh.get_aabb()}
-	var grass_tex := _texture("Texture/grass.jpg")
+
+	var grass_tex := _find_a2g_color(["grass"])
+	if grass_tex == null: grass_tex = _texture("Texture/grass.jpg")
+	var sand_tex := _find_a2g_color(["sand", "beach"])
+	if sand_tex == null: sand_tex = _texture("Texture/sand.jpg")
+	var rock_tex := _find_a2g_color(["rock", "ground", "basalt"])
+	if rock_tex == null: rock_tex = _texture("Texture/T_RockTrim_BaseColor.png")
 	if grass_tex != null:
 		var sh := Shader.new()
 		sh.code = """shader_type spatial;
 render_mode specular_schlick_ggx;
 uniform sampler2D grass_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D sand_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rock_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 varying float world_y;
-varying vec3 v_col;
 void vertex() {
 	world_y = VERTEX.y;
-	v_col = COLOR.rgb;
 }
 void fragment() {
-	vec3 g1 = texture(grass_tex, UV).rgb;
-	vec3 g2 = texture(grass_tex, UV * 0.23 + vec2(0.37, 0.71)).rgb;
-	vec3 grass_col = mix(g1, g2, 0.42);
-	float land_mask = smoothstep(0.15, 1.15, world_y);
-	float sand_mask = smoothstep(-0.35, 0.2, world_y) * (1.0 - smoothstep(0.6, 1.35, world_y));
-	vec3 shore = mix(vec3(0.10, 0.28, 0.45), vec3(0.76, 0.69, 0.48), smoothstep(-0.4, 0.25, world_y));
-	vec3 land = grass_col * mix(vec3(0.95, 1.02, 0.92), vec3(1.04, 1.06, 0.96), clamp(world_y / 10.0, 0.0, 1.0));
-	ALBEDO = mix(mix(shore, land, land_mask), grass_col * vec3(0.95, 0.88, 0.66), sand_mask * 0.65);
-	ROUGHNESS = mix(0.88, 0.94, land_mask);
+	vec3 g = mix(texture(grass_tex, UV).rgb, texture(grass_tex, UV * 0.23 + vec2(0.37, 0.71)).rgb, 0.42);
+	vec3 s = mix(texture(sand_tex, UV * 1.1).rgb, texture(sand_tex, UV * 0.31).rgb, 0.35);
+	vec3 r = mix(texture(rock_tex, UV * 0.35).rgb, texture(rock_tex, UV * 0.09).rgb, 0.45);
+	// Golden Ocean View sandy beach (-1.2m..+1.7m), deep basalt seafloor (<-3.5m), lush grass land (>1.4m)
+	float abyss_mask = 1.0 - smoothstep(-6.0, -1.0, world_y);
+	float land_mask = smoothstep(0.95, 2.1, world_y);
+	vec3 shore_mix = mix(s * vec3(1.10, 0.98, 0.80), g * vec3(0.96, 1.04, 0.90), land_mask);
+	vec3 abyss_col = r * mix(vec3(0.18, 0.32, 0.45), vec3(0.45, 0.18, 0.48), clamp((-world_y - 30.0) / 30.0, 0.0, 1.0));
+	vec3 base_col = mix(shore_mix, abyss_col, abyss_mask);
+	// Subtle Atomic-Age fever-dream warmth + voxel-grid accent
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+	ALBEDO = base_col;
+	EMISSION = vec3(0.45, 0.14, 0.32) * fres * 0.22;
+	ROUGHNESS = mix(0.86, 0.95, land_mask);
 }
 """
 		var sm := ShaderMaterial.new()
 		sm.shader = sh
 		sm.set_shader_parameter("grass_tex", grass_tex)
+		sm.set_shader_parameter("sand_tex", sand_tex if sand_tex != null else grass_tex)
+		sm.set_shader_parameter("rock_tex", rock_tex if rock_tex != null else grass_tex)
 		material_override = sm
 	else:
 		var m := StandardMaterial3D.new()
@@ -133,7 +215,7 @@ void fragment() {
 	vec3 tex = texture(grass_tex, UV * vec2(0.45, 0.7)).rgb;
 	float arch = smoothstep(0.98, 0.25, abs(UV.x - 0.5) * 2.0 + (1.0 - UV.y) * 0.45);
 	if (arch < 0.28) discard;
-	ALBEDO = tex * mix(vec3(0.55, 0.78, 0.45), vec3(0.92, 1.08, 0.72), 1.0 - UV.y);
+	ALBEDO = tex * mix(vec3(0.58, 0.80, 0.48), vec3(0.96, 1.08, 0.76), 1.0 - UV.y);
 	ROUGHNESS = 0.85;
 }
 """
@@ -143,7 +225,6 @@ void fragment() {
 	qm.material = sm
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261216
-	# Spawn in world is (0, 4.9, -300); terrain node is at (-3788.5, 0, -835) -> local (3788.5, 535.0)
 	var center := Vector2(-position.x, -300.0 - position.z)
 	var xforms: Array[Transform3D] = []
 	for _i in 900:
@@ -153,8 +234,8 @@ void fragment() {
 		var lz := center.y + sin(ang) * rad
 		var px := clampi(int((lx + W * 0.5) / W * float(img.get_width() - 1)), 0, img.get_width() - 1)
 		var pz := clampi(int((lz + D * 0.5) / D * float(img.get_height() - 1)), 0, img.get_height() - 1)
-		var h := lerpf(H_MIN, H_MAX, img.get_pixel(px, pz).r) * HEIGHT_SCALE
-		if h < 0.9:
+		var h := _smooth_land_h(img, px, pz) * HEIGHT_SCALE
+		if h < 1.4:
 			continue
 		var s := rng.randf_range(0.75, 1.45)
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s))

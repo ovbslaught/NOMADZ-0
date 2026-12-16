@@ -92,7 +92,9 @@ func _process(delta: float) -> void:
 	var hb := " | BOARD" if (_gear and _gear.call("is_board_active")) else ""
 	var y: float = (_player as Node3D).global_position.y
 	var depth := " | DEPTH %.1fm" % (-y) if y < -0.5 and st_idx == 4 else ""
-	_stats_lbl.text = "NOMADZ-0   HP %.0f/%.0f   MANA %.0f/%.0f   STATE %s%s%s" % [hp, mhp, mana, max_mana, st_name, hb, depth]
+	var pads := Input.get_connected_joypads()
+	var pad_txt := "PAD: %s" % Input.get_joy_name(pads[0]).left(18) if not pads.is_empty() else "PAD: NONE"
+	_stats_lbl.text = "NOMADZ-0   HP %.0f/%.0f   MANA %.0f/%.0f   %s%s%s   |   %s" % [hp, mhp, mana, max_mana, st_name, hb, depth, pad_txt]
 	_status_lbl.text = "WEAPON: %s   |   SPELL: %s%s" % [wp, sp, ("   |   " + _combo_txt) if _combo_txt != "" else ""]
 	_prompt_lbl.text = _prompt_txt
 

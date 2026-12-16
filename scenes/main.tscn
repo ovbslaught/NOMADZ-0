@@ -1,5 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://nomadz-root-main-tscn-01"]
-
-[ext_resource type="PackedScene" uid="uid://nomadz-main-scene-01" path="res://scenes/NomadzMainScene.tscn" id="1"]
-
-[node name="Main" instance=ExtResource("1")]

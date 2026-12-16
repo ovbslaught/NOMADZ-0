@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cdioh4pyarjok"]
 
 [ext_resource type="Script" uid="uid://bexynuyfeh3u3" path="res://scripts/norfolk_graybox.gd" id="1"]
-[ext_resource type="Texture2D" path="res://Assets2Godot/bk_assets/hdrs/deep-dark-space-with-stars/deep-dark-space-with-stars_2K.exr" id="2"]
+[ext_resource type="Shader" path="res://shaders/fever_dream_sky.gdshader" id="2"]
 [ext_resource type="Script" uid="uid://dw71txn4nktxo" path="res://scripts/player_controller.gd" id="3_player"]
 [ext_resource type="Shader" uid="uid://ddsc003b41r0q" path="res://shaders/ocean_water.gdshader" id="4_water"]
 [ext_resource type="PackedScene" uid="uid://bkv3vyom1dcqy" path="res://assets/bk_assets/models/cyberpunk-rigged-character/cyberpunk-rigged-character_gltf_godot.glb" id="5_rj38k"]
@@ -19,10 +19,12 @@
 [ext_resource type="Script" uid="uid://cwxxe4opf3u4f" path="res://scripts/world_fell_silent.gd" id="18_un22p"]
 [ext_resource type="Script" path="res://scripts/one_world_merge.gd" id="20_merge"]
 [ext_resource type="Script" path="res://scripts/blendkit_scene_attachments.gd" id="21_bk"]
-[ext_resource type="Script" path="res://scripts/space_nebula_nursery.gd" id="22_nebula"]
+[ext_resource type="Script" path="res://scripts/norfolk_landmarks.gd" id="22_landmarks"]
+[ext_resource type="Script" path="res://scripts/voxel_destruct_world.gd" id="23_voxels"]
+[ext_resource type="Script" path="res://scripts/fever_dream_post.gd" id="24_post"]
 
-[sub_resource type="PanoramaSkyMaterial" id="sky_mat"]
-panorama = ExtResource("2")
+[sub_resource type="ShaderMaterial" id="sky_mat"]
+shader = ExtResource("2")
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_mat")
@@ -31,15 +33,18 @@ sky_material = SubResource("sky_mat")
 background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 2
-ambient_light_color = Color(0.45, 0.5, 0.75, 1)
-ambient_light_energy = 0.4
-fog_enabled = false
+ambient_light_color = Color(0.86, 0.58, 0.72, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.75
+fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.02, 0.01, 0.05, 1)
+fog_light_color = Color(0.90, 0.45, 0.55, 1)
 fog_density = 1.0
-fog_sky_affect = 0.0
-fog_depth_begin = 3000.0
-fog_depth_end = 10000.0
+fog_sky_affect = 0.25
+fog_depth_begin = 650.0
+fog_depth_end = 5200.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_water"]
 render_priority = 0
@@ -88,11 +93,11 @@ environment = SubResource("env")
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=1795887457]
 transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 0, 0)
-light_color = Color(1, 0.76, 0.58, 1)
-light_energy = 1.15
+light_color = Color(1, 0.72, 0.56, 1)
+light_energy = 1.35
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=194177553]
-transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 900, 1400)
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, 0, 14, -278)
 far = 16000.0
 
 [node name="BayviewTerrain" type="MeshInstance3D" parent="." unique_id=451683053]
@@ -183,8 +188,11 @@ script = ExtResource("20_merge")
 script = ExtResource("21_bk")
 scene_profile = "norfolk"
 
-[node name="SpaceNebulaNursery" type="Node3D" parent="."]
-script = ExtResource("22_nebula")
-nebula_offset = Vector3(-180, 620, -1650)
-nursery_offset = Vector3(240, 560, -1420)
-region_scale = 1.0
+[node name="NorfolkLandmarks" type="Node3D" parent="."]
+script = ExtResource("22_landmarks")
+
+[node name="VoxelDestructWorld" type="Node3D" parent="."]
+script = ExtResource("23_voxels")
+
+[node name="FeverDreamPost" type="CanvasLayer" parent="."]
+script = ExtResource("24_post")
