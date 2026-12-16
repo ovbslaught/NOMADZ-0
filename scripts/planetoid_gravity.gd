@@ -25,23 +25,36 @@ var flight_airborne := false
 var current := 0
 
 func _ready() -> void:
-	player = $Player
-	model = player.get_node("Model")
-	cam_holder = player.get_node("CameraHolder")
-	anim = player.get_node_or_null("Model/Astronaut/AnimationPlayer")
+	player = get_node_or_null("Player") as CharacterBody3D
+	if player == null:
+		push_warning("PLANETOID missing Player node; disabled.")
+		set_physics_process(false)
+		return
+	model = player.get_node_or_null("Model") as Node3D
+	cam_holder = player.get_node_or_null("CameraHolder") as Node3D
+	anim = player.get_node_or_null("Model/Astronaut/AnimationPlayer") as AnimationPlayer
 	for n in ["Planet1", "Planet2", "Planet3"]:
-		var p = get_node(n)
-		planets.append({"node": p, "center": p.global_position,
-			"radius": p.get_node("CollisionShape3D").shape.radius,
-			"pad": p.get_node("LaunchPad")})
-	# Scene-local takeover; player_3d.gd itself is not edited.
+		var p := get_node_or_null(n) as Node3D
+		if p == null:
+			continue
+		var cs := p.get_node_or_null("CollisionShape3D") as CollisionShape3D
+		var pad := p.get_node_or_null("LaunchPad") as Node3D
+		if cs != null and cs.shape is SphereShape3D and pad != null:
+			planets.append({"node": p, "center": p.global_position,
+				"radius": (cs.shape as SphereShape3D).radius,
+				"pad": pad})
+	if planets.is_empty():
+		push_warning("PLANETOID no valid Planet nodes; disabled.")
+		set_physics_process(false)
+		return
 	player.set_physics_process(false)
 	player.set_process(false)
-	var sm = player.get_node_or_null("StateMachine")
-	if sm: sm.set_process(false); sm.set_physics_process(false)
+	var sm := player.get_node_or_null("StateMachine")
+	if sm:
+		sm.set_process(false)
+		sm.set_physics_process(false)
 	player.floor_snap_length = 0.6
-	print("PLANETOID ready planets=", planets.size(), " radii=",
-		[planets[0].radius, planets[1].radius, planets[2].radius])
+	print("PLANETOID ready planets=", planets.size())
 
 func nearest_planet() -> int:
 	var best := 0
@@ -63,10 +76,12 @@ func launch_to(idx: int) -> void:
 	print("PLANETOID launch to=", idx, " vel=", player.velocity.length())
 
 func _physics_process(delta: float) -> void:
+	if player == null or planets.is_empty():
+		return
 	var cam_x := Input.get_joy_axis(0, 2)
 	if abs(cam_x) > 0.15 and cam_holder:
 		cam_holder.rotation.y -= cam_x * delta * 2.5
-	current = flight_target if flight_target >= 0 else nearest_planet()
+	current = flight_target if flight_target >= 0 and flight_target < planets.size() else nearest_planet()
 	var center: Vector3 = planets[current].center
 	var up := (player.global_position - center).normalized()
 	if up.length() < 0.5: up = Vector3.UP
@@ -78,7 +93,7 @@ func _physics_process(delta: float) -> void:
 		if not player.is_on_floor(): flight_airborne = true
 	else:
 		var input := Input.get_vector("sol_left", "sol_right", "sol_forward", "sol_back")
-		var cam := cam_holder.get_node_or_null("Camera3D") as Camera3D
+		var cam := cam_holder.get_node_or_null("Camera3D") as Camera3D if cam_holder else null
 		var fwd := -cam.global_basis.z if cam else -player.global_basis.z
 		fwd = (fwd - up * fwd.dot(up))
 		if fwd.length() < 0.05: fwd = -player.global_basis.z
@@ -107,7 +122,7 @@ func _physics_process(delta: float) -> void:
 			vertical = up * player.velocity.dot(up) - up * GRAVITY * delta
 		if flight_target < 0:
 			player.velocity = tangent + vertical
-		if wish.length() > 0.05:
+		if wish.length() > 0.05 and model != null:
 			var local: Vector3 = player.global_basis.inverse() * wish
 			model.rotation.y = lerp_angle(model.rotation.y, atan2(local.x, local.z), delta * 10.0)
 	player.move_and_slide()

@@ -1,8 +1,8 @@
 class_name BlendKitSceneAttachments
 extends Node3D
-## Attaches promoted BlendKit .glb and .blend downloads to project scenes.
-## Falls back to GLTFDocument runtime loading when a newly promoted .glb has
-## not yet been imported by the Godot editor.
+## Attaches promoted BlendKit (.glb/.blend) and Sketchfab (.glb/.obj) assets
+## directly to project scenes. Handles PackedScene, Mesh (.obj), and runtime
+## GLTFDocument fallback when a promoted .glb has not been imported yet.
 
 @export var scene_profile: String = "norfolk"
 
@@ -54,6 +54,60 @@ const PROFILES := {
 			"anim": "",
 		},
 		{
+			"name": "SF_AtlantaOfficeTower",
+			"path": "res://assets/free__atlanta_corperate_office_building.glb",
+			"pos": Vector3(110, 4.8, -360),
+			"rot": Vector3(0, -15, 0),
+			"height": 34.0,
+			"collider": true,
+			"anim": "",
+		},
+		{
+			"name": "SF_GargoyleStatueL",
+			"path": "res://assets/gargoyle_statue.glb",
+			"pos": Vector3(56, 21.5, -296),
+			"rot": Vector3(0, 180, 0),
+			"height": 3.0,
+			"collider": true,
+			"anim": "",
+		},
+		{
+			"name": "SF_GargoyleStatueR",
+			"path": "res://assets/gargoyle.glb",
+			"pos": Vector3(64, 21.5, -296),
+			"rot": Vector3(0, 180, 0),
+			"height": 2.8,
+			"collider": true,
+			"anim": "",
+		},
+		{
+			"name": "SF_IntergalacticOfficer",
+			"path": "res://assets/intergalactic_police_officer_animated.glb",
+			"pos": Vector3(-12, 4.9, -292),
+			"rot": Vector3(0, 15, 0),
+			"height": 1.9,
+			"collider": false,
+			"anim": "4474836110848_TempMotion",
+		},
+		{
+			"name": "SF_SciFiDroid",
+			"path": "res://assets/PLAYER-1/models/SciFiDroid.obj",
+			"pos": Vector3(10, 4.9, -290),
+			"rot": Vector3(0, -30, 0),
+			"height": 1.6,
+			"collider": true,
+			"anim": "",
+		},
+		{
+			"name": "SF_AlienFishBay",
+			"path": "res://assets/PLAYER-1/models/alien_fish_animated.glb",
+			"pos": Vector3(120, -1.5, -620),
+			"rot": Vector3(0, 45, 0),
+			"height": 2.2,
+			"collider": false,
+			"anim": "Armature|ArmatureAction",
+		},
+		{
 			"name": "BK_Bloodfang",
 			"path": "res://assets/bk_assets/models/bloodfang_monster/bloodfang.glb",
 			"pos": Vector3(-24, 4.9, -340),
@@ -81,6 +135,24 @@ const PROFILES := {
 			"height": 3.4,
 			"collider": false,
 			"anim": "Start Rest (1_35)",
+		},
+		{
+			"name": "SF_MacabreGargoyle",
+			"path": "res://assets/macabre_gargoyle_statue.glb",
+			"pos": Vector3(12, -72, -14),
+			"rot": Vector3(0, -40, 0),
+			"height": 3.2,
+			"collider": true,
+			"anim": "",
+		},
+		{
+			"name": "SF_CraterGargoyle",
+			"path": "res://assets/gargoyle.glb",
+			"pos": Vector3(-8, -330, -492),
+			"rot": Vector3(0, 20, 0),
+			"height": 3.0,
+			"collider": true,
+			"anim": "",
 		},
 		{
 			"name": "BK_Bloodfang",
@@ -121,6 +193,24 @@ const PROFILES := {
 			"anim": "",
 		},
 		{
+			"name": "SF_TheiaPrimeB",
+			"path": "res://assets/theia_prime_b.glb",
+			"pos": Vector3(-180, 40, -260),
+			"rot": Vector3(0, 15, 0),
+			"height": 70.0,
+			"collider": false,
+			"anim": "Animation",
+		},
+		{
+			"name": "SF_CityWithinStars",
+			"path": "res://assets/the_city_within_the_stars.glb",
+			"pos": Vector3(60, 28, -90),
+			"rot": Vector3(0, -35, 0),
+			"height": 48.0,
+			"collider": false,
+			"anim": "",
+		},
+		{
 			"name": "BK_SciFiSpacecraft",
 			"path": "res://assets/bk_assets/models/sci_fi_spacecraft/sci_fi_spacecraft.glb",
 			"pos": Vector3(-35, 18, -45),
@@ -146,6 +236,24 @@ const PROFILES := {
 			"pos": Vector3(140, 25, -220),
 			"rot": Vector3(10, 20, 0),
 			"height": 95.0,
+			"collider": false,
+			"anim": "",
+		},
+		{
+			"name": "SF_TheiaPrimeB",
+			"path": "res://assets/theia_prime_b.glb",
+			"pos": Vector3(-110, 18, -190),
+			"rot": Vector3(0, -30, 0),
+			"height": 65.0,
+			"collider": false,
+			"anim": "Animation",
+		},
+		{
+			"name": "BK_SciFiSpacecraft",
+			"path": "res://assets/bk_assets/models/sci_fi_spacecraft/sci_fi_spacecraft.glb",
+			"pos": Vector3(16, 4, -22),
+			"rot": Vector3(2, -25, 0),
+			"height": 10.0,
 			"collider": false,
 			"anim": "",
 		},
@@ -187,6 +295,15 @@ const PROFILES := {
 			"collider": true,
 			"anim": "",
 		},
+		{
+			"name": "BK_ScienceSpaceship",
+			"path": "res://assets/bk_assets/models/jrv042-science-spaceship/jrv042-science-spaceship_2K.blend",
+			"pos": Vector3(24, 0.0, -16),
+			"rot": Vector3(0, 145, 0),
+			"height": 7.5,
+			"collider": true,
+			"anim": "",
+		},
 	],
 }
 
@@ -204,13 +321,18 @@ func _ready() -> void:
 
 func _load_model(res_path: String) -> Node3D:
 	if ResourceLoader.exists(res_path):
-		var ps := ResourceLoader.load(res_path) as PackedScene
-		if ps != null:
-			return ps.instantiate() as Node3D
+		var res := ResourceLoader.load(res_path)
+		if res is PackedScene:
+			return (res as PackedScene).instantiate() as Node3D
+		if res is Mesh:
+			var mi := MeshInstance3D.new()
+			mi.mesh = res as Mesh
+			return mi
 	var abs_path := ProjectSettings.globalize_path(res_path)
 	if not FileAccess.file_exists(abs_path):
 		return null
-	if res_path.to_lower().ends_with(".glb") or res_path.to_lower().ends_with(".gltf"):
+	var low := res_path.to_lower()
+	if low.ends_with(".glb") or low.ends_with(".gltf"):
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
 		if doc.append_from_file(abs_path, state) == OK:
@@ -248,6 +370,8 @@ func _place(cfg: Dictionary) -> bool:
 	inst.rotation_degrees = rot
 
 	if bool(cfg.get("collider", false)) and inst.find_children("*", "Skeleton3D", true, false).is_empty():
+		if inst is MeshInstance3D and (inst as MeshInstance3D).mesh != null and (inst as MeshInstance3D).skin == null:
+			(inst as MeshInstance3D).create_trimesh_collision()
 		for node in inst.find_children("*", "MeshInstance3D", true, false):
 			var mi := node as MeshInstance3D
 			if mi.mesh != null and mi.skin == null:
@@ -264,6 +388,9 @@ func _measure_aabb(root_node: Node3D) -> AABB:
 	var inv := root_node.global_transform.affine_inverse()
 	var out := AABB()
 	var first := true
+	if root_node is MeshInstance3D and (root_node as MeshInstance3D).mesh != null:
+		out = (root_node as MeshInstance3D).get_aabb()
+		first = false
 	for node in root_node.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		if mi.mesh == null:

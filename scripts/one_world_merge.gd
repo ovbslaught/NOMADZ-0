@@ -43,9 +43,12 @@ func _ready() -> void:
 	print("ONE_WORLD merge done regions=", get_child_count())
 
 func _load(path: String) -> Node3D:
-	var ps: PackedScene = load(path)
+	if not ResourceLoader.exists(path):
+		push_warning("ONE_WORLD BLOCKED missing scene %s" % path)
+		return null
+	var ps := ResourceLoader.load(path) as PackedScene
 	if ps == null:
-		print("ONE_WORLD BLOCKED load failed ", path)
+		push_warning("ONE_WORLD BLOCKED load failed %s" % path)
 		return null
 	return ps.instantiate() as Node3D
 
@@ -111,8 +114,11 @@ func _region_spaceship() -> void:
 		return
 	# Real ship piece only; CSG test room and scale-reference player stay
 	# in the original file. Script/camera off: parked, no piloting bug.
-	r.remove_child(r.get_node("Actors"))
-	ship.get_parent().remove_child(ship)
+	var actors := r.get_node_or_null("Actors")
+	if actors != null:
+		r.remove_child(actors)
+	if ship.get_parent() != null:
+		ship.get_parent().remove_child(ship)
 	_free_named(ship, ["ShipCamera"])
 	ship.set_script(null)
 	ship.position = Vector3(75, 4, -320)

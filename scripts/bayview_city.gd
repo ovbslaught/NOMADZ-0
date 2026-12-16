@@ -86,7 +86,7 @@ func _tri(st: SurfaceTool, c: Color, n: Vector3, a: Vector3, b: Vector3, d: Vect
         st.set_uv(uvs[k]); st.add_vertex(pts[k])
 
 func _build() -> void:
-    var base_path := "res://assets/norfolk/" if FileAccess.file_exists("res://assets/norfolk/bayview-city.json") else "res://"
+    var base_path := "res://assets/norfolk/" if FileAccess.file_exists("res://assets/norfolk/" + city_file) else "res://"
     _img = Image.load_from_file(ProjectSettings.globalize_path(base_path + heightmap_file))
     _nx = int(ceil(float(_img.get_width() - 1) / float(STEP))) + 1 if _img != null else 0
     _nz = int(ceil(float(_img.get_height() - 1) / float(STEP))) + 1 if _img != null else 0
@@ -94,7 +94,11 @@ func _build() -> void:
     if _img == null or _nx < 2 or _nz < 2 or f == null:
         push_error("Bayview city data missing or heightmap too small")
         return
-    var data: Dictionary = JSON.parse_string(f.get_as_text())
+    var parsed: Variant = JSON.parse_string(f.get_as_text())
+    if not (parsed is Dictionary) or not parsed.has("buildings") or not parsed.has("streets"):
+        push_error("Bayview city JSON invalid or malformed: %s" % (base_path + city_file))
+        return
+    var data: Dictionary = parsed
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     var walls := [Color(0.72,0.66,0.58), Color(0.62,0.58,0.55), Color(0.78,0.70,0.60), Color(0.58,0.55,0.58), Color(0.70,0.60,0.52)]

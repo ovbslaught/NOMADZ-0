@@ -117,6 +117,11 @@ const MIXAMO_CLIPS := {
 		"name": "Superhero Female", "path": "res://player/Godot - UE/Superhero_Female_FullBody.gltf", "scale": 0.0,
 		"y_offset": 0.0, "yaw_deg": 0.0,
 	},
+	{
+		"name": "Intergalactic Officer", "path": "res://assets/intergalactic_police_officer_animated.glb", "scale": 0.0,
+		"y_offset": 0.0, "yaw_deg": 0.0,
+		"idle": "4474836110848_TempMotion", "walk": "4474836110848_TempMotion", "run": "4474836110848_TempMotion",
+	},
 ]
 
 @export_group("Input")
