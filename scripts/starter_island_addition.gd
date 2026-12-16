@@ -57,12 +57,44 @@ func _tex(file: String, tint: Color, uv: Vector3 = Vector3.ONE) -> StandardMater
 	m.albedo_color = tint
 	m.roughness = 0.9
 	m.uv1_scale = uv
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-	for base in ["res://assets/textures/", "res://"]:
-		if ResourceLoader.exists(base + file):
-			m.albedo_texture = load(base + file)
-			break
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	m.albedo_texture = _load_tex_img(file)
 	return m
+
+func _load_tex_img(file: String) -> Texture2D:
+	for base in ["res://assets/textures/", "res://"]:
+		var rp := base + file
+		if ResourceLoader.exists(rp):
+			var t := ResourceLoader.load(rp) as Texture2D
+			if t != null:
+				return t
+		var ap := ProjectSettings.globalize_path(rp)
+		if FileAccess.file_exists(ap):
+			var img := Image.load_from_file(ap)
+			if img != null:
+				img.generate_mipmaps()
+				return ImageTexture.create_from_image(img)
+	return null
+
+func _crt_mat(tex: Texture2D, tint: Color) -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode unshaded;
+uniform sampler2D art_tex : source_color, filter_linear_mipmap;
+uniform vec4 glow_tint : source_color = vec4(1.0);
+void fragment() {
+	vec3 tex = texture(art_tex, UV).rgb;
+	float scan = 0.78 + 0.22 * sin(UV.y * 220.0 + TIME * 4.0);
+	float vig = 1.0 - smoothstep(0.35, 0.78, length(UV - 0.5));
+	ALBEDO = tex * glow_tint.rgb * scan * (0.65 + 0.65 * vig) * 1.45;
+}
+"""
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
+	if tex != null:
+		sm.set_shader_parameter("art_tex", tex)
+	sm.set_shader_parameter("glow_tint", tint)
+	return sm
 
 func _water_mat(color: Color, alpha: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -452,19 +484,63 @@ func _dj_booth(g: Node3D) -> void:
 	stats["audio_loaded"] = false
 
 func _arcade(g: Node3D) -> void:
-	var d := _deck(g, "ArcadeArea", Vector3(38, 3.4, 24), Vector3(24, 0.5, 16))
-	var body := _tex("nomadz-cyber-decay-tileset.png", Color(1, 1, 1))
-	var names := ["VOID", "ORBIT", "NEON", "ABYSS", "ARCADE", "DUNES", "GRATE", "STAR"]
-	for i in 8:
-		var c := Node3D.new(); c.name = "Cabinet_" + names[i]
-		c.position = Vector3(-9.0 + (i % 4) * 6.0, 0.25, -4.5 + (i / 4) * 9.0)
+	var d := _deck(g, "ArcadeArea", Vector3(38, 3.4, 24), Vector3(26, 0.5, 18))
+	var trim_dark := P.mat(Color(0.05, 0.05, 0.09), 0.35, 0.4)
+	var specs := [
+		["COSMIC KEY", "bg_island_cosmic_key.png", "sign_cosmic_key_poster.png", Color(0.25, 0.9, 1.0)],
+		["STARFORGE", "bg_spiral_starforge.png", "wall_starforge_ember_tile.png", Color(1.0, 0.5, 0.25)],
+		["FRITZ CORE", "bg_fritz_cosmic_glow.png", "water_fritz_glow_tile.png", Color(0.3, 1.0, 0.75)],
+		["NORFOLK NET", "bg_norfolk_nomadz_diagram.png", "sign_nomadz_architecture.png", Color(0.45, 0.8, 1.0)],
+		["GOTHICVANIA", "gothicvania-background.png", "gothicvania-tileset.png", Color(0.95, 0.35, 0.55)],
+		["GLITCH CAVERN", "glitch-cavern-bg1.png", "glitch-cavern-sky.png", Color(0.75, 0.4, 1.0)],
+		["CYBER DECAY", "nomadz-cyber-decay-tileset.png", "nomadz-skyline.png", Color(0.2, 0.95, 0.5)],
+		["CANTINA PINBALL", "cantina_pinball_atlas.png", "wall_bytez_tech_tile.png", Color(1.0, 0.8, 0.2)],
+	]
+	for i in specs.size():
+		var sp: Array = specs[i]
+		var cname := String(sp[0])
+		var scr_tex := _load_tex_img(String(sp[1]))
+		var side_tex := _load_tex_img(String(sp[2]))
+		var accent: Color = sp[3]
+		var side_mat := StandardMaterial3D.new()
+		side_mat.albedo_texture = side_tex if side_tex != null else scr_tex
+		side_mat.roughness = 0.6
+		var c := Node3D.new(); c.name = "Cabinet_" + cname.replace(" ", "_")
+		c.position = Vector3(-9.5 + (i % 4) * 6.3, 0.25, -4.8 + (i / 4) * 9.6)
 		c.rotation.y = 0.0 if i < 4 else PI
 		d.add_child(c)
-		P.box(c, "Body", Vector3(1.4, 2.2, 0.9), Vector3(0, 1.1, 0), body, true)
-		P.box(c, "Screen", Vector3(1.05, 0.85, 0.08), Vector3(0, 1.55, 0.48),
-				P.glow(Color.from_hsv(float(i) / 8.0, 0.75, 1.0), 1.5))
-		P.label(c, names[i], Vector3(0, 2.7, 0), Color(1.0, 0.5, 0.9), 56)
-	stats["cabinets"] = 8
+		# Lower pedestal & coin door
+		P.box(c, "Base", Vector3(1.26, 1.05, 0.95), Vector3(0, 0.525, 0), side_mat, true)
+		P.box(c, "CoinDoor", Vector3(0.56, 0.48, 0.06), Vector3(0, 0.45, 0.49), trim_dark)
+		P.box(c, "CoinSlotGlow", Vector3(0.16, 0.10, 0.07), Vector3(0, 0.52, 0.50), P.glow(accent, 1.8))
+		# Protruding control deck + joystick + arcade buttons
+		P.box(c, "ControlDeck", Vector3(1.32, 0.14, 0.52), Vector3(0, 1.08, 0.52), trim_dark, true)
+		P.cylinder(c, "StickShaft", 0.02, 0.02, 0.14, Vector3(-0.28, 1.20, 0.55), trim_dark)
+		P.sphere(c, "StickBall", 0.055, Vector3(-0.28, 1.28, 0.55), P.glow(accent, 1.6), 10)
+		for b in 3:
+			P.cylinder(c, "Btn%d" % b, 0.035, 0.035, 0.04, Vector3(0.05 + b * 0.13, 1.16, 0.55),
+					P.glow(Color.from_hsv(float(b) * 0.28, 0.9, 1.0), 1.5))
+		# Upper CRT housing + angled CRT retro-art screen + backlit marquee
+		P.box(c, "UpperHousing", Vector3(1.26, 1.22, 0.78), Vector3(0, 1.72, -0.06), side_mat)
+		var scr := MeshInstance3D.new(); scr.name = "CRTScreen"
+		var qm := QuadMesh.new(); qm.size = Vector2(1.02, 0.76)
+		scr.mesh = qm
+		scr.material_override = _crt_mat(scr_tex, accent)
+		scr.position = Vector3(0, 1.62, 0.34)
+		scr.rotation_degrees.x = -12.0
+		c.add_child(scr)
+		var marq := MeshInstance3D.new(); marq.name = "Marquee"
+		var mq := QuadMesh.new(); mq.size = Vector2(1.18, 0.30)
+		marq.mesh = mq
+		var mm := StandardMaterial3D.new(); mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mm.albedo_texture = side_tex if side_tex != null else scr_tex
+		marq.material_override = mm
+		marq.position = Vector3(0, 2.20, 0.39)
+		marq.rotation_degrees.x = 18.0
+		c.add_child(marq)
+		P.label(c, cname, Vector3(0, 2.65, 0.25), accent, 54)
+	stats["cabinets"] = specs.size()
+	stats["retro_art_cabinets"] = true
 
 func _platforms(g: Node3D) -> void:
 	var p := Node3D.new(); p.name = "PlatformCourse"; g.add_child(p)
@@ -532,13 +608,13 @@ func _scatter(g: Node3D) -> void:
 	for i in spots.size():
 		var h := rng.randf_range(1.2, 2.0) if i % 3 == 0 else rng.randf_range(4.5, 8.5)
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(h * 0.7, h, 1)), spots[i] - Vector3(0, 0.2, 0)))
-	# Arcade cabinets everywhere: 2 MultiMeshes, no per-cabinet nodes/collision.
+	# Scattered retro-art arcade cabinets across the island
 	var cspots := _spots(48, 2, 62.0, 155.0, 0.05)
-	var body := BoxMesh.new(); body.size = Vector3(1.4, 2.2, 0.9)
-	body.material = _tex("nomadz-cyber-decay-tileset.png", Color.WHITE)
-	var scr := BoxMesh.new(); scr.size = Vector3(1.05, 0.85, 0.08)
-	var sm := StandardMaterial3D.new(); sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sm.vertex_color_use_as_albedo = true; scr.material = sm
+	var body := BoxMesh.new(); body.size = Vector3(1.3, 2.25, 0.88)
+	body.material = _tex("bg_island_cosmic_key.png", Color.WHITE)
+	var scr := BoxMesh.new(); scr.size = Vector3(1.02, 0.82, 0.08)
+	var art_tex := _load_tex_img("bg_spiral_starforge.png")
+	scr.material = _crt_mat(art_tex, Color(0.85, 0.95, 1.0))
 	var bt := []; var st := []; var cols := []
 	for i in cspots.size():
 		var yaw := rng.randf() * TAU

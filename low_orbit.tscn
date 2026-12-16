@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/low_orbit.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/blendkit_scene_attachments.gd" id="2_bk"]
+[ext_resource type="Script" path="res://scripts/space_nebula_nursery.gd" id="3_nebula"]
 
 [node name="LowOrbit" type="Node3D"]
 script = ExtResource("1")
@@ -20,3 +21,9 @@ far = 600.0
 [node name="BlendKitAttachments" type="Node3D" parent="."]
 script = ExtResource("2_bk")
 scene_profile = "low_orbit"
+
+[node name="SpaceNebulaNursery" type="Node3D" parent="."]
+script = ExtResource("3_nebula")
+nebula_offset = Vector3(-60, 80, -280)
+nursery_offset = Vector3(95, 55, -240)
+region_scale = 0.25

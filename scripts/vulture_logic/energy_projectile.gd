@@ -20,4 +20,19 @@ func _physics_process(delta: float) -> void:
 	if life <= 0.0: queue_free()
 func _on_body(body: Node3D) -> void:
 	if body == shooter: return
-	DAMAGE.apply(body, damage, shooter); queue_free()
+	var dealt := DAMAGE.apply(body, damage, shooter)
+	if dealt > 0.0 and body.has_method("apply_knockback"):
+		body.call("apply_knockback", velocity.normalized() * 6.5 + Vector3.UP * 2.5)
+	var flash := MeshInstance3D.new()
+	var sm := SphereMesh.new(); sm.radius = 0.35; sm.height = 0.7
+	var mat := StandardMaterial3D.new(); mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.35, 0.95, 1.0); mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.material = mat; flash.mesh = sm
+	if get_tree().current_scene:
+		get_tree().current_scene.add_child(flash)
+		flash.global_position = global_position
+		var tw := flash.create_tween()
+		tw.tween_property(flash, "scale", Vector3.ONE * 2.4, 0.14)
+		tw.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.14)
+		tw.tween_callback(flash.queue_free)
+	queue_free()

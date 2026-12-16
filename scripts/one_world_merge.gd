@@ -112,19 +112,17 @@ func _region_spaceship() -> void:
 		print("ONE_WORLD BLOCKED spaceship node missing")
 		r.free()
 		return
-	# Real ship piece only; CSG test room and scale-reference player stay
-	# in the original file. Script/camera off: parked, no piloting bug.
+	# Keep real pilotable nomadz_ship.gd + ShipCamera active right near spawn.
 	var actors := r.get_node_or_null("Actors")
 	if actors != null:
 		r.remove_child(actors)
 	if ship.get_parent() != null:
 		ship.get_parent().remove_child(ship)
-	_free_named(ship, ["ShipCamera"])
-	ship.set_script(null)
-	ship.position = Vector3(75, 4, -320)
+	ship.set("piloted", false)
+	ship.position = Vector3(24, 5.2, -284)
 	add_child(ship)
 	r.free()
-	print("ONE_WORLD spaceship parked at ", ship.position)
+	print("ONE_WORLD pilotable spaceship ready at ", ship.position)
 
 func _region_simple(path: String, at: Vector3, drop: Array) -> void:
 	var r := _load(path)

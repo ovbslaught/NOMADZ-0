@@ -19,6 +19,7 @@
 [ext_resource type="Script" uid="uid://cwxxe4opf3u4f" path="res://scripts/world_fell_silent.gd" id="18_un22p"]
 [ext_resource type="Script" path="res://scripts/one_world_merge.gd" id="20_merge"]
 [ext_resource type="Script" path="res://scripts/blendkit_scene_attachments.gd" id="21_bk"]
+[ext_resource type="Script" path="res://scripts/space_nebula_nursery.gd" id="22_nebula"]
 
 [sub_resource type="PanoramaSkyMaterial" id="sky_mat"]
 panorama = ExtResource("2")
@@ -181,3 +182,9 @@ script = ExtResource("20_merge")
 [node name="BlendKitAttachments" type="Node3D" parent="."]
 script = ExtResource("21_bk")
 scene_profile = "norfolk"
+
+[node name="SpaceNebulaNursery" type="Node3D" parent="."]
+script = ExtResource("22_nebula")
+nebula_offset = Vector3(-180, 620, -1650)
+nursery_offset = Vector3(240, 560, -1420)
+region_scale = 1.0

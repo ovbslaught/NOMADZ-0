@@ -11,10 +11,17 @@ enum Frequency {
 }
 
 signal frequency_pulsed(freq_type: Frequency, mana_spent: int, corruption_delta: float)
+signal mana_changed(current: float, maximum: float)
 
 var mana: float = 100.0
 var max_mana: float = 100.0
+var mana_regen_rate: float = 6.5
 var world_corruption: float = 0.0  # 0.0 (pure order) to 1.0 (pure chaos)
+
+func _process(delta: float) -> void:
+	if mana < max_mana:
+		mana = minf(max_mana, mana + mana_regen_rate * delta)
+		mana_changed.emit(mana, max_mana)
 
 func pulse_frequency(freq: Frequency) -> bool:
 	var cost := 10.0

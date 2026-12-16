@@ -88,8 +88,9 @@ func _tri(st: SurfaceTool, c: Color, n: Vector3, a: Vector3, b: Vector3, d: Vect
 func _build() -> void:
     var base_path := "res://assets/norfolk/" if FileAccess.file_exists("res://assets/norfolk/" + city_file) else "res://"
     _img = Image.load_from_file(ProjectSettings.globalize_path(base_path + heightmap_file))
-    _nx = int(ceil(float(_img.get_width() - 1) / float(STEP))) + 1 if _img != null else 0
-    _nz = int(ceil(float(_img.get_height() - 1) / float(STEP))) + 1 if _img != null else 0
+    var eff_step: int = maxi(STEP, 12) if Engine.is_editor_hint() else STEP
+    _nx = int(ceil(float(_img.get_width() - 1) / float(eff_step))) + 1 if _img != null else 0
+    _nz = int(ceil(float(_img.get_height() - 1) / float(eff_step))) + 1 if _img != null else 0
     var f := FileAccess.open(base_path + city_file, FileAccess.READ)
     if _img == null or _nx < 2 or _nz < 2 or f == null:
         push_error("Bayview city data missing or heightmap too small")
@@ -100,13 +101,20 @@ func _build() -> void:
         return
     var data: Dictionary = parsed
     var st := SurfaceTool.new()
+    if st == null:
+        return
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     var walls := [Color(0.72,0.66,0.58), Color(0.62,0.58,0.55), Color(0.78,0.70,0.60), Color(0.58,0.55,0.58), Color(0.70,0.60,0.52)]
     var i := 0
     var roofed := 0; var min_exposed := 1e9; var max_grade_range := 0.0
+    var ed_only := Engine.is_editor_hint()
+    var ed_center := Vector2(-position.x, -300.0 - position.z)
     for b in data.buildings:
         i += 1
         var pts: Array = b[1]
+        if ed_only and not pts.is_empty():
+            if Vector2(pts[0][0], pts[0][1]).distance_to(ed_center) > 900.0:
+                continue
         var poly := PackedVector2Array()
         var g_min := 1e9; var g_max := -1e9
         for q in pts:
@@ -145,6 +153,9 @@ func _build() -> void:
     for s in data.streets:
         var hw := float(s[0]) / 2.0
         var pts: Array = s[1]
+        if ed_only and not pts.is_empty():
+            if Vector2(pts[0][0], pts[0][1]).distance_to(ed_center) > 900.0:
+                continue
         for k in pts.size() - 1:
             var a2 := Vector2(pts[k][0], pts[k][1])
             var b2 := Vector2(pts[k+1][0], pts[k+1][1])

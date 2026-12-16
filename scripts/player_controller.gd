@@ -21,12 +21,16 @@ enum MovementState { IDLE, WALKING, RUNNING, CROUCHING, SWIMMING, FLYING, DRIVIN
 const PROTON_BLADE_SCRIPT := preload("res://scripts/vulture_logic/proton_blade.gd")
 const ARM_CANNON_SCRIPT := preload("res://scripts/vulture_logic/arm_cannon.gd")
 const GRAPPLE_SCRIPT := preload("res://scripts/grapple_beam.gd")
+const COMBAT_SCRIPT := preload("res://scripts/combat_system.gd")
+const POWER_SCRIPT := preload("res://scripts/power_system.gd")
+const HUD_SCRIPT := preload("res://scripts/action_hud.gd")
 # Merged-scene waterline is y=0 (norfolk Ocean plane; docs/scene_set_traversal).
-# Lower bound keeps the underground hub (y=-70) out of swim.
+# Lower bound allows deep-ocean diving while keeping underground hub (y=-70) dry.
 const WATER_LEVEL_Y := 0.0
-const WATER_FLOOR_Y := -12.0
-const SWIM_FLOAT_Y := 0.15 # player_3d.gd swim_float_y
-const SWIM_VERTICAL_SPEED := 3.0 # player_3d.gd swim_vertical_speed
+const WATER_FLOOR_Y := -62.0
+const SWIM_FLOAT_Y := 0.15
+const SWIM_VERTICAL_SPEED := 3.5
+const SWIM_DIVE_SPEED := 6.5
 const CROUCH_HEIGHT := 1.0 # CharacterCrouch3D.gd crouch_height
 const WALL_RUN_MAX_TIME := 1.2 # playercontroller.gd wall_run_max_time
 const WALL_RUN_GRAVITY_SCALE := 0.25 # playercontroller.gd
@@ -80,6 +84,7 @@ var dashes_remaining: int = 2
 var dash_timer: float = 0.0
 var dash_cooldown_timer: float = 0.0
 var is_in_water: bool = false
+var is_diving: bool = false
 var _pitch: float = 0.0
 var _camera_pivot: Node3D
 var _model: Node3D
@@ -98,6 +103,11 @@ var _collision_y: float = 0.0
 var _crouched: bool = false
 var _blade: Node3D
 var _cannon: Node3D
+var _combat: Node3D
+var _power: Node3D
+var _hud: CanvasLayer
+var _gear: Node3D
+var _piloted_ship: Node3D = null
 
 static func water_state(y: float, was_in_water: bool, on_floor: bool) -> bool:
 	if y <= WATER_FLOOR_Y:
@@ -107,46 +117,105 @@ static func water_state(y: float, was_in_water: bool, on_floor: bool) -> bool:
 	return y < WATER_LEVEL_Y
 
 static func swim_target_y(y: float, up: bool, down: bool, on_floor: bool) -> float:
-	# player_3d.gd _swim_drive vertical, verbatim values.
 	var target_y := 0.0
 	if up and not down:
-		target_y = SWIM_VERTICAL_SPEED if y < SWIM_FLOAT_Y + 0.8 else 0.0
+		target_y = SWIM_DIVE_SPEED if y < SWIM_FLOAT_Y + 0.9 else 0.0
 	elif down and not up:
-		target_y = -SWIM_VERTICAL_SPEED
+		target_y = -SWIM_DIVE_SPEED
 	else:
-		target_y = clampf((SWIM_FLOAT_Y - y) * 2.0, -1.0, 1.0)
+		# Float gently when near surface; hold neutral buoyancy when deep diving!
+		target_y = clampf((SWIM_FLOAT_Y - y) * 2.0, -1.0, 1.0) if y > -1.0 else 0.0
 	if on_floor and target_y < 0.0:
 		target_y = 0.0
 	return target_y
 
+func _ensure_input(action_name: String, keys: Array, mouse_btn: int = -1, joy_btn: int = -1) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	for k in keys:
+		var ev := InputEventKey.new()
+		ev.physical_keycode = int(k)
+		if not InputMap.action_has_event(action_name, ev):
+			InputMap.action_add_event(action_name, ev)
+	if mouse_btn >= 0:
+		var mev := InputEventMouseButton.new()
+		mev.button_index = mouse_btn
+		if not InputMap.action_has_event(action_name, mev):
+			InputMap.action_add_event(action_name, mev)
+	if joy_btn >= 0:
+		var jev := InputEventJoypadButton.new()
+		jev.button_index = joy_btn
+		if not InputMap.action_has_event(action_name, jev):
+			InputMap.action_add_event(action_name, jev)
+
 func _ready() -> void:
+	_ensure_input("melee_light", [KEY_J], MOUSE_BUTTON_LEFT, JOY_BUTTON_RIGHT_STICK)
+	_ensure_input("melee_heavy", [KEY_K], MOUSE_BUTTON_RIGHT, -1)
+	_ensure_input("weapon_cycle", [KEY_TAB], -1, -1)
+	_ensure_input("spell_cast", [KEY_Z], -1, -1)
+	_ensure_input("spell_cycle", [KEY_X], -1, -1)
+	_ensure_input("interact", [KEY_T, KEY_E], -1, JOY_BUTTON_LEFT_SHOULDER)
+
 	_camera_pivot = get_node_or_null("CameraPivot")
 	_model = get_node_or_null("Model")
+	_gear = get_node_or_null("Model/DigitizingGear")
 	floor_snap_length = 0.2
 	safe_margin = 0.04
 	_gravity = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
 	if _camera_pivot:
 		_pitch = _camera_pivot.rotation.x
-	# Controller first: do not trap the mouse on launch.
 	_collision = get_node_or_null("Collision") as CollisionShape3D
 	if _collision and _collision.shape is CapsuleShape3D:
-		_capsule = _collision.shape.duplicate() as CapsuleShape3D # never mutate scene resource
+		_capsule = _collision.shape.duplicate() as CapsuleShape3D
 		_collision.shape = _capsule
 		_stand_height = _capsule.height
 		_collision_y = _collision.position.y
-	# Brett's ability nodes at runtime; merged scene file untouched.
+	# Brett's ability + combat + power nodes at runtime; merged scene file untouched.
 	_blade = PROTON_BLADE_SCRIPT.new()
 	_blade.name = "ProtonBlade"
 	_blade.position = Vector3(0.35, 0.1, 0.0)
 	add_child(_blade)
 	_cannon = ARM_CANNON_SCRIPT.new()
 	_cannon.name = "ArmCannon"
-	_cannon.position = Vector3(0.38, 0.25, -0.35) # digitizing_gear cannon spot
+	_cannon.position = Vector3(0.38, 0.25, -0.35)
 	add_child(_cannon)
 	var grapple: Node3D = GRAPPLE_SCRIPT.new()
 	grapple.name = "GrappleBeam"
 	grapple.position = Vector3(0.0, 0.3, 0.0)
 	add_child(grapple)
+	_combat = COMBAT_SCRIPT.new()
+	_combat.name = "CombatSystem"
+	add_child(_combat)
+	_power = POWER_SCRIPT.new()
+	_power.name = "PowerSystem"
+	add_child(_power)
+	_hud = HUD_SCRIPT.new()
+	_hud.name = "ActionHUD"
+	add_child(_hud)
+
+func set_piloting_ship(active: bool, ship: Node3D = null) -> void:
+	_piloted_ship = ship if active else null
+	var cam := get_node_or_null("CameraPivot/SpringArm3D/Camera3D") as Camera3D
+	if active:
+		_set_state(MovementState.DRIVING)
+		visible = false
+		if _collision:
+			_collision.disabled = true
+		set_physics_process(false)
+		if cam:
+			cam.current = false
+	else:
+		if ship != null:
+			var dock := ship.get_node_or_null("DockPoint") as Node3D
+			global_position = dock.global_position + Vector3(0, 1.0, 0) if dock else (ship.global_position + ship.global_basis.x * 5.0 + Vector3(0, 1.2, 0))
+		velocity = Vector3.ZERO
+		visible = true
+		if _collision:
+			_collision.disabled = false
+		set_physics_process(true)
+		_set_state(MovementState.IDLE)
+		if cam:
+			cam.current = true
 
 func _apply_crouch(want: bool) -> void:
 	if _capsule == null or want == _crouched:
@@ -199,14 +268,39 @@ func _physics_process(delta: float) -> void:
 		_wall_run_spent = false
 		_wall_run_timer = 0.0
 	if InputMap.has_action("gear_blade") and Input.is_action_just_pressed("gear_blade") and _blade:
-		_blade.swing()
-		action_triggered.emit(&"attack")
+		if _combat:
+			_combat.call("set_weapon_mode", 1)
+			_combat.call("trigger_light_attack")
+		else:
+			_blade.swing()
+			action_triggered.emit(&"attack")
+	if _combat:
+		if Input.is_action_just_pressed("melee_light"):
+			_combat.call("trigger_light_attack")
+		if Input.is_action_just_pressed("melee_heavy"):
+			_combat.call("trigger_heavy_attack")
+		if Input.is_action_just_pressed("weapon_cycle"):
+			_combat.call("cycle_weapon", 1)
+		for k_idx in 5:
+			if Input.is_physical_key_pressed(KEY_1 + k_idx):
+				_combat.call("set_weapon_mode", k_idx)
+	if _power:
+		if Input.is_action_just_pressed("spell_cycle"):
+			_power.call("cycle_spell", 1)
+		if Input.is_action_just_pressed("spell_cast"):
+			_power.call("cast_spell", -1)
 	if InputMap.has_action("gear_cannon") and _cannon:
 		if Input.is_action_just_pressed("gear_cannon"):
-			_cannon.begin_charge()
+			if _combat:
+				_combat.call("begin_ranged_charge")
+			else:
+				_cannon.begin_charge()
 			action_triggered.emit(&"shoot")
 		elif Input.is_action_just_released("gear_cannon"):
-			_cannon.release(_aim_dir())
+			if _combat:
+				_combat.call("release_ranged_charge", _aim_dir())
+			else:
+				_cannon.release(_aim_dir())
 			action_triggered.emit(&"shoot")
 
 	var input_dir := Vector2.ZERO
@@ -255,18 +349,25 @@ func _physics_process(delta: float) -> void:
 
 	match state:
 		MovementState.SWIMMING:
-			var target_y := swim_target_y(global_position.y, Input.is_action_pressed("jump"), Input.is_action_pressed("crouch"), is_on_floor())
+			var want_down := Input.is_action_pressed("crouch") or Input.is_action_pressed("flydown")
+			is_diving = want_down or global_position.y < -0.6
+			var target_y := swim_target_y(global_position.y, Input.is_action_pressed("jump"), want_down, is_on_floor())
 			velocity.y = lerpf(velocity.y, target_y, 1.0 - exp(-8.0 * delta))
 		MovementState.FLYING:
+			is_diving = false
 			var vertical := Input.get_axis("flydown", "flyup")
 			if Input.is_action_pressed("crouch") and not Input.is_action_pressed("flyup"):
 				vertical = -1.0 # player_3d.gd: crouch sinks while flying
 			velocity.y = vertical * fly_speed
 		MovementState.DASHING:
-			velocity.y = 0.0 # level air dash
+			if is_in_water:
+				velocity.y = lerpf(velocity.y, _aim_dir().y * dash_velocity * 0.55, 0.5)
+			else:
+				velocity.y = 0.0 # level air dash
 			if dash_timer <= 0.0:
-				_set_state(MovementState.WALKING)
+				_set_state(MovementState.SWIMMING if is_in_water else MovementState.WALKING)
 		_:
+			is_diving = false
 			if not is_on_floor():
 				velocity.y -= _gravity * (1.0 if velocity.y > 0.0 else fall_gravity_scale) * (WALL_RUN_GRAVITY_SCALE if _wall_run_timer > 0.0 else 1.0) * delta
 				velocity.y = maxf(velocity.y, -terminal_fall_speed)
@@ -276,16 +377,16 @@ func _physics_process(delta: float) -> void:
 				_set_state(MovementState.WALKING if dir3.length() > 0.01 else MovementState.IDLE)
 
 	move_and_slide()
+	if _gear and _gear.call("is_board_active") and global_position.y < 0.25 and state != MovementState.DRIVING:
+		# Hoverboard skims smoothly over Norfolk ocean surface
+		global_position.y = 0.25
+		velocity.y = maxf(velocity.y, 0.0)
 
-	if dir3.length() > 0.01 and _model:
-		# 2026-12-16 backwards-run fix: movement is Godot -Z forward
-		# (move_forward gives input_dir.y=-1, dir3=-Z) and atan2 alone
-		# yaws the model to -Z, but the real character models face +Z
-		# (coat-guy GLB: no root rotation, eye/forehead bones at +Z;
-		# astronaut same, Brett tested him running backwards). +PI
-		# turns the +Z model onto the movement direction. Input signs
-		# and analog sticks untouched.
-		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-input_dir.x, -input_dir.y) + PI, rotation_speed * delta)
+	if _model:
+		if dir3.length() > 0.01:
+			_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-input_dir.x, -input_dir.y) + PI, rotation_speed * delta)
+		var want_dive_pitch := 0.35 if (state == MovementState.SWIMMING and Input.is_action_pressed("crouch")) else 0.0
+		_model.rotation.x = lerpf(_model.rotation.x, want_dive_pitch, minf(1.0, delta * 8.0))
 
 func _detect_environment() -> void:
 	# Real waterline test (see WATER_LEVEL_Y); no WaterArea3D exists in scene.
@@ -312,23 +413,24 @@ func is_wall_running() -> bool:
 	return _wall_run_timer > 0.0
 
 func _current_speed() -> float:
+	var board_mult: float = 1.65 if (_gear and _gear.call("is_board_active")) else 1.0
 	match state:
 		MovementState.WALKING:
-			return walk_speed
+			return walk_speed * board_mult
 		MovementState.RUNNING:
-			return run_speed
+			return run_speed * board_mult
 		MovementState.CROUCHING:
 			return crawl_speed
 		MovementState.SWIMMING:
-			return swim_speed
+			return swim_speed * board_mult
 		MovementState.FLYING:
-			return fly_speed
+			return fly_speed * board_mult
 		MovementState.DRIVING:
 			return drive_speed
 		MovementState.JUMPING:
-			return run_speed if Input.is_action_pressed("sprint") else walk_speed
+			return (run_speed if Input.is_action_pressed("sprint") else walk_speed) * board_mult
 		_:
-			return walk_speed
+			return walk_speed * board_mult
 
 func _handle_jump() -> bool:
 	if state == MovementState.FLYING:
