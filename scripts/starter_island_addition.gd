@@ -63,7 +63,7 @@ func _tex(file: String, tint: Color, uv: Vector3 = Vector3.ONE) -> StandardMater
 
 func _load_tex_img(file: String) -> Texture2D:
 	for base in ["res://assets/textures/", "res://"]:
-		var rp := base + file
+		var rp: String = String(base) + file
 		if ResourceLoader.exists(rp):
 			var t := ResourceLoader.load(rp) as Texture2D
 			if t != null:
@@ -485,7 +485,7 @@ func _dj_booth(g: Node3D) -> void:
 
 func _arcade(g: Node3D) -> void:
 	var d := _deck(g, "ArcadeArea", Vector3(38, 3.4, 24), Vector3(26, 0.5, 18))
-	var trim_dark := P.mat(Color(0.05, 0.05, 0.09), 0.35, 0.4)
+	var trim_dark := P.mat(Color(0.05, 0.05, 0.09), 0.35)
 	var specs := [
 		["COSMIC KEY", "bg_island_cosmic_key.png", "sign_cosmic_key_poster.png", Color(0.25, 0.9, 1.0)],
 		["STARFORGE", "bg_spiral_starforge.png", "wall_starforge_ember_tile.png", Color(1.0, 0.5, 0.25)],

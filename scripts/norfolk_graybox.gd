@@ -148,7 +148,7 @@ func _build() -> void:
 	if grass_tex == null: grass_tex = _texture("Texture/grass.jpg")
 	var sand_tex := _find_a2g_color(["sand", "beach"])
 	if sand_tex == null: sand_tex = _texture("Texture/sand.jpg")
-	var rock_tex := _find_a2g_color(["rock", "ground", "basalt"])
+	var rock_tex := _find_a2g_color(["moss", "rock", "ground", "basalt"])
 	if rock_tex == null: rock_tex = _texture("Texture/T_RockTrim_BaseColor.png")
 	if grass_tex != null:
 		var sh := Shader.new()

@@ -35,7 +35,7 @@ func _attach_real_spacecraft_mesh() -> void:
 		hull.name = "Hull"
 		add_child(hull)
 	var mesh_node := _load_first_spacecraft([
-		"res://assets/bk_assets/models/sci_fi_spacecraft/sci_fi_spacecraft.glb",
+		"res://assets/vehicles/BattleSpaceship.obj",
 	])
 	if mesh_node == null:
 		return
@@ -69,9 +69,13 @@ func _load_first_spacecraft(paths: Array) -> Node3D:
 	for p in paths:
 		var rp := String(p)
 		if ResourceLoader.exists(rp):
-			var ps := ResourceLoader.load(rp) as PackedScene
-			if ps != null:
-				return ps.instantiate() as Node3D
+			var res := ResourceLoader.load(rp)
+			if res is PackedScene:
+				return (res as PackedScene).instantiate() as Node3D
+			if res is Mesh:
+				var mi := MeshInstance3D.new()
+				mi.mesh = res as Mesh
+				return mi
 		var ap := ProjectSettings.globalize_path(rp)
 		if FileAccess.file_exists(ap):
 			var doc := GLTFDocument.new()

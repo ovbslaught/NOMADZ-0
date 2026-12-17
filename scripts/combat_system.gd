@@ -269,7 +269,7 @@ func _do_beatemup_strike(heavy: bool) -> bool:
 	var kb: float = 16.0 if heavy else (5.5 + combo_step * 4.5)
 	var lift: float = 7.5 if heavy else (1.5 + combo_step * 2.0)
 	_forward_lunge(9.0 if heavy else 5.5)
-	var col := Color(1.0, 0.35, 0.12) if heavy else [Color(0.2, 0.9, 1.0), Color(0.5, 0.75, 1.0), Color(1.0, 0.3, 0.85)][combo_step]
+	var col: Color = Color(1.0, 0.35, 0.12) if heavy else [Color(0.2, 0.9, 1.0), Color(0.5, 0.75, 1.0), Color(1.0, 0.3, 0.85)][combo_step]
 	_spawn_arc_vfx(col, reach * 0.85)
 	var hit_pos := _player.global_position + _facing_dir() * 2.2
 	_trigger_voxel_shatter(hit_pos, 4.2 if heavy else 2.6, 16.0 if heavy else 10.0, col)

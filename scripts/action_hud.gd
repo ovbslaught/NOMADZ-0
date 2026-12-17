@@ -86,7 +86,7 @@ func _process(delta: float) -> void:
 	var mana := float(fh.get("mana")) if fh else 0.0
 	var max_mana := float(fh.get("max_mana")) if fh else 100.0
 	var st_idx := int(_player.get("state"))
-	var st_name := ["IDLE", "WALK", "RUN", "CROUCH", "SWIM/DIVE", "FLY", "SHIP PILOT", "AIR", "DASH"][clampi(st_idx, 0, 8)]
+	var st_name: String = ["IDLE", "WALK", "RUN", "CROUCH", "SWIM/DIVE", "FLY", "SHIP PILOT", "AIR", "DASH"][clampi(st_idx, 0, 8)]
 	var wp := String(_combat.call("current_weapon_name")) if _combat else "MELEE"
 	var sp := String(_power.call("current_spell_name")) if _power else "ALPHA"
 	var hb := " | BOARD" if (_gear and _gear.call("is_board_active")) else ""

@@ -111,6 +111,9 @@ var _piloted_ship: Node3D = null
 var _joy_prev: Dictionary = {}
 var _joy_now: Dictionary = {}
 var _lt_prev: bool = false
+var _step_audio: AudioStreamPlayer3D
+var _step_timer: float = 0.0
+var _step_streams: Dictionary = {}
 
 func _poll_raw_joypads() -> void:
 	_joy_prev = _joy_now.duplicate()
@@ -173,7 +176,35 @@ func _ensure_input(action_name: String, keys: Array, mouse_btn: int = -1, joy_bt
 		if not InputMap.action_has_event(action_name, jev):
 			InputMap.action_add_event(action_name, jev)
 
+func _ensure_axis(action_name: String, axis: int, val: float) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	var jev := InputEventJoypadMotion.new()
+	jev.axis = axis
+	jev.axis_value = val
+	if not InputMap.action_has_event(action_name, jev):
+		InputMap.action_add_event(action_name, jev)
+
 func _ready() -> void:
+	_ensure_input("move_forward", [KEY_W, KEY_UP], -1, JOY_BUTTON_DPAD_UP)
+	_ensure_axis("move_forward", JOY_AXIS_LEFT_Y, -1.0)
+	_ensure_input("move_back", [KEY_S, KEY_DOWN], -1, JOY_BUTTON_DPAD_DOWN)
+	_ensure_axis("move_back", JOY_AXIS_LEFT_Y, 1.0)
+	_ensure_input("move_left", [KEY_A, KEY_LEFT], -1, JOY_BUTTON_DPAD_LEFT)
+	_ensure_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
+	_ensure_input("move_right", [KEY_D, KEY_RIGHT], -1, JOY_BUTTON_DPAD_RIGHT)
+	_ensure_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
+	_ensure_input("jump", [KEY_SPACE], -1, JOY_BUTTON_A)
+	_ensure_input("sprint", [KEY_SHIFT], -1, JOY_BUTTON_LEFT_STICK)
+	_ensure_axis("sprint", JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	_ensure_input("crouch", [KEY_CTRL, KEY_C], -1, JOY_BUTTON_X)
+	_ensure_input("dash", [KEY_E], -1, JOY_BUTTON_B)
+	_ensure_input("togglefly", [KEY_F], -1, -1)
+	_ensure_input("flydown", [KEY_CTRL, KEY_C], -1, JOY_BUTTON_X)
+	_ensure_axis("look_left", JOY_AXIS_RIGHT_X, -1.0)
+	_ensure_axis("look_right", JOY_AXIS_RIGHT_X, 1.0)
+	_ensure_axis("look_up", JOY_AXIS_RIGHT_Y, -1.0)
+	_ensure_axis("look_down", JOY_AXIS_RIGHT_Y, 1.0)
 	_ensure_input("melee_light", [KEY_J], MOUSE_BUTTON_LEFT, JOY_BUTTON_RIGHT_STICK)
 	_ensure_input("melee_heavy", [KEY_K], MOUSE_BUTTON_RIGHT, -1)
 	_ensure_input("weapon_cycle", [KEY_TAB], -1, -1)
@@ -217,6 +248,39 @@ func _ready() -> void:
 	_hud = HUD_SCRIPT.new()
 	_hud.name = "ActionHUD"
 	add_child(_hud)
+	_init_footstep_audio()
+
+func _init_footstep_audio() -> void:
+	_step_audio = AudioStreamPlayer3D.new()
+	_step_audio.name = "FootstepAudio"
+	_step_audio.volume_db = -8.0
+	add_child(_step_audio)
+	var samples := {
+		"grass": "res://audio/movement_system/sound_effects/grass/grass_footstep_1.wav",
+		"sand": "res://audio/movement_system/sound_effects/sand/sand_1.wav",
+		"water": "res://audio/movement_system/sound_effects/water/shallow_water_footstep_1.wav",
+		"concrete": "res://audio/movement_system/sound_effects/concrete/concrete_footstep1.wav",
+	}
+	for k in samples.keys():
+		if ResourceLoader.exists(samples[k]):
+			_step_streams[k] = ResourceLoader.load(samples[k])
+
+func _tick_footsteps(delta: float) -> void:
+	if _step_audio == null or _step_streams.is_empty():
+		return
+	var hspd := Vector2(velocity.x, velocity.z).length()
+	if (not is_on_floor() and not is_in_water) or hspd < 1.2 or state == MovementState.FLYING:
+		_step_timer = 0.0
+		return
+	_step_timer -= delta
+	if _step_timer > 0.0:
+		return
+	_step_timer = clampf(2.4 / maxf(hspd, 2.0), 0.22, 0.55)
+	var kind := "water" if is_in_water else ("sand" if global_position.y < 1.8 else "grass")
+	if _step_streams.has(kind):
+		_step_audio.stream = _step_streams[kind]
+		_step_audio.pitch_scale = randf_range(0.92, 1.12)
+		_step_audio.play()
 
 func set_piloting_ship(active: bool, ship: Node3D = null) -> void:
 	_piloted_ship = ship if active else null
@@ -264,7 +328,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_camera_pivot.rotation.x = _pitch
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_VISIBLE
-	if event.is_action_pressed("togglefly"):
+	if InputMap.has_action("togglefly") and event.is_action_pressed("togglefly"):
 		_set_state(MovementState.FLYING if state != MovementState.FLYING else MovementState.WALKING)
 
 func _set_state(s: int) -> void:
@@ -421,6 +485,7 @@ func _physics_process(delta: float) -> void:
 				_set_state(MovementState.WALKING if dir3.length() > 0.01 else MovementState.IDLE)
 
 	move_and_slide()
+	_tick_footsteps(delta)
 	if _gear and _gear.call("is_board_active") and global_position.y < 0.25 and state != MovementState.DRIVING:
 		# Hoverboard skims smoothly over Norfolk ocean surface
 		global_position.y = 0.25
