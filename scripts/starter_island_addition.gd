@@ -19,11 +19,19 @@ var _detail: FastNoiseLite
 var _skull_tris := 0
 
 var stats := {}
+var _arcade_machines: Array = []
+var rl_agents: Array = []
+var _cab_prompt_layer: CanvasLayer
+var _cab_prompt_lbl: Label
+var _nearest_cab: Dictionary = {}
 
 const ISLAND_GLB := "res://assets/GLB/island.glb"
+const RL_AGENT_SCRIPT := preload("res://scripts/arcade_agent.gd")
 
 func _ready() -> void:
 	P.clear_generated(self)
+	_arcade_machines.clear()
+	rl_agents.clear()
 	var g := P.gen(self, "StarterAddition")
 	var real_island_ok := _load_real_island_glb(g)
 	if not real_island_ok:
@@ -35,9 +43,14 @@ func _ready() -> void:
 	_ocean_and_abyss(g)
 	_dj_booth(g)
 	_arcade(g)
+	_spawn_rl_agents(g)
 	_platforms(g)
 	_cove_submersible(g)
+	if not Engine.is_editor_hint():
+		_init_cabinet_prompt()
 	stats["real_island_glb"] = real_island_ok
+	stats["rl_agents"] = rl_agents.size()
+	stats["rl_directive"] = "LIVE / SURVIVE"
 	stats["buildings"] = 0
 	stats["building_tris"] = 0
 	stats["unlicensed_city"] = false
@@ -138,7 +151,7 @@ func _cove_submersible(g: Node3D) -> void:
 	var sub := CharacterBody3D.new()
 	sub.name = "ArcadeCoveSubmersible"
 	sub.set_script(sub_script)
-	sub.position = Vector3(26.0, -0.5, 18.0)
+	sub.position = Vector3(48.0, -0.5, 34.0)
 	g.add_child(sub)
 
 func _count(n: Node) -> int:
@@ -582,14 +595,14 @@ func _arcade(g: Node3D) -> void:
 	var d := _deck(g, "ArcadeArea", Vector3(24.0, 2.8, 16.0), Vector3(26, 0.5, 18))
 	var trim_dark := P.mat(Color(0.05, 0.05, 0.09), 0.35)
 	var specs := [
-		["COSMIC KEY", "bg_island_cosmic_key.png", "sign_cosmic_key_poster.png", Color(0.25, 0.9, 1.0)],
-		["STARFORGE", "bg_spiral_starforge.png", "wall_starforge_ember_tile.png", Color(1.0, 0.5, 0.25)],
-		["FRITZ CORE", "bg_fritz_cosmic_glow.png", "water_fritz_glow_tile.png", Color(0.3, 1.0, 0.75)],
-		["NORFOLK NET", "bg_norfolk_nomadz_diagram.png", "sign_nomadz_architecture.png", Color(0.45, 0.8, 1.0)],
-		["GOTHICVANIA", "gothicvania-background.png", "gothicvania-tileset.png", Color(0.95, 0.35, 0.55)],
-		["GLITCH CAVERN", "glitch-cavern-bg1.png", "glitch-cavern-sky.png", Color(0.75, 0.4, 1.0)],
-		["CYBER DECAY", "nomadz-cyber-decay-tileset.png", "nomadz-skyline.png", Color(0.2, 0.95, 0.5)],
-		["CANTINA PINBALL", "cantina_pinball_atlas.png", "wall_bytez_tech_tile.png", Color(1.0, 0.8, 0.2)],
+		["COSMIC KEY", "bg_island_cosmic_key.png", "sign_cosmic_key_poster.png", Color(0.25, 0.9, 1.0), "atari2600"],
+		["STARFORGE", "bg_spiral_starforge.png", "wall_starforge_ember_tile.png", Color(1.0, 0.5, 0.25), "nes"],
+		["FRITZ CORE", "bg_fritz_cosmic_glow.png", "water_fritz_glow_tile.png", Color(0.3, 1.0, 0.75), "snes"],
+		["NORFOLK NET", "bg_norfolk_nomadz_diagram.png", "sign_nomadz_architecture.png", Color(0.45, 0.8, 1.0), "gba"],
+		["GOTHICVANIA", "gothicvania-background.png", "gothicvania-tileset.png", Color(0.95, 0.35, 0.55), "genesis"],
+		["GLITCH CAVERN", "glitch-cavern-bg1.png", "glitch-cavern-sky.png", Color(0.75, 0.4, 1.0), "n64"],
+		["CYBER DECAY", "nomadz-cyber-decay-tileset.png", "nomadz-skyline.png", Color(0.2, 0.95, 0.5), "psx"],
+		["CANTINA PINBALL", "cantina_pinball_atlas.png", "wall_bytez_tech_tile.png", Color(1.0, 0.8, 0.2), "mame"],
 	]
 	for i in specs.size():
 		var sp: Array = specs[i]
@@ -597,6 +610,7 @@ func _arcade(g: Node3D) -> void:
 		var scr_tex := _load_tex_img(String(sp[1]))
 		var side_tex := _load_tex_img(String(sp[2]))
 		var accent: Color = sp[3]
+		var sys_key := String(sp[4])
 		var side_mat := StandardMaterial3D.new()
 		side_mat.albedo_texture = side_tex if side_tex != null else scr_tex
 		side_mat.roughness = 0.6
@@ -633,9 +647,104 @@ func _arcade(g: Node3D) -> void:
 		marq.position = Vector3(0, 2.20, 0.39)
 		marq.rotation_degrees.x = 18.0
 		c.add_child(marq)
-		P.label(c, cname, Vector3(0, 2.65, 0.25), accent, 54)
+		P.label(c, "%s [%s]" % [cname, sys_key.to_upper()], Vector3(0, 2.65, 0.25), accent, 48)
+		var cab_pos := d.position + c.position
+		var front_dir := Vector3(0.0, 0.0, 1.35) if i < 4 else Vector3(0.0, 0.0, -1.35)
+		_arcade_machines.append({
+			"name": cname,
+			"system": sys_key,
+			"node": c,
+			"pos": cab_pos,
+			"front": cab_pos + front_dir,
+			"occupant": null,
+		})
 	stats["cabinets"] = specs.size()
 	stats["retro_art_cabinets"] = true
+	stats["retroarch_wired"] = true
+
+func _spawn_rl_agents(g: Node3D) -> void:
+	if Engine.is_editor_hint() or _arcade_machines.is_empty():
+		return
+	var host := Node3D.new()
+	host.name = "RLSurvivalAgents"
+	g.add_child(host)
+	var colors := [
+		Color(0.15, 0.95, 1.0),
+		Color(1.0, 0.32, 0.78),
+		Color(0.28, 1.0, 0.55),
+		Color(1.0, 0.78, 0.22),
+		Color(0.68, 0.42, 1.0),
+		Color(1.0, 0.45, 0.28),
+	]
+	for i in 6:
+		var ag: Node3D = RL_AGENT_SCRIPT.new()
+		host.add_child(ag)
+		var spawn_pos := Vector3(17.5 + float(i % 3) * 6.5, 3.05, 14.2 + float(i / 3) * 3.6)
+		ag.call("setup", i, spawn_pos, 65.0 + float(i) * 5.0, 3.1 + float(i % 2) * 0.4, colors[i], _arcade_machines, rl_agents)
+		rl_agents.append(ag)
+
+func _init_cabinet_prompt() -> void:
+	_cab_prompt_layer = CanvasLayer.new()
+	_cab_prompt_layer.name = "ArcadeCabinetPrompt"
+	_cab_prompt_layer.layer = 12
+	add_child(_cab_prompt_layer)
+	_cab_prompt_lbl = Label.new()
+	_cab_prompt_lbl.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_cab_prompt_lbl.offset_left = -360
+	_cab_prompt_lbl.offset_right = 360
+	_cab_prompt_lbl.offset_top = -108
+	_cab_prompt_lbl.offset_bottom = -72
+	_cab_prompt_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_cab_prompt_lbl.add_theme_font_size_override("font_size", 18)
+	_cab_prompt_lbl.add_theme_color_override("font_color", Color(0.25, 1.0, 0.92))
+	_cab_prompt_lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.02, 0.06))
+	_cab_prompt_lbl.add_theme_constant_override("outline_size", 5)
+	_cab_prompt_lbl.visible = false
+	_cab_prompt_layer.add_child(_cab_prompt_lbl)
+
+func _process(_delta: float) -> void:
+	if Engine.is_editor_hint() or _arcade_machines.is_empty():
+		return
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player == null and get_parent() != null:
+		player = get_parent().get_node_or_null("Player") as Node3D
+	if player == null:
+		return
+	var best: Dictionary = {}
+	var best_d := 3.8
+	for m in _arcade_machines:
+		var node := m.get("node") as Node3D
+		if node == null or not is_instance_valid(node):
+			continue
+		var d := player.global_position.distance_to(node.global_position)
+		if d < best_d:
+			best_d = d
+			best = m
+	_nearest_cab = best
+	var copilot := get_node_or_null("/root/VultureCopilot")
+	var copilot_open := copilot != null and bool(copilot.call("is_open"))
+	var ra := get_node_or_null("/root/RetroArchBridge")
+	var ra_open := ra != null and bool(ra.call("is_ui_open"))
+	if _cab_prompt_lbl != null:
+		if not best.is_empty() and not ra_open and not copilot_open:
+			_cab_prompt_lbl.visible = true
+			_cab_prompt_lbl.text = "[E / T / L1] PLAY %s (%s) — RETROARCH & ROM BROWSER" % [
+				String(best.get("name", "ARCADE")), String(best.get("system", "ALL")).to_upper()
+			]
+		else:
+			_cab_prompt_lbl.visible = false
+	if not best.is_empty() and not ra_open and not copilot_open and Input.is_action_just_pressed("interact"):
+		interact_nearest_cabinet()
+
+func interact_nearest_cabinet() -> bool:
+	var ra := get_node_or_null("/root/RetroArchBridge")
+	if ra == null:
+		return false
+	var target: Dictionary = _nearest_cab if not _nearest_cab.is_empty() else (_arcade_machines[0] if not _arcade_machines.is_empty() else {})
+	if target.is_empty():
+		return false
+	ra.call("open_cabinet_ui", String(target.get("name", "ARCADE CABINET")), String(target.get("system", "all")))
+	return true
 
 func _platforms(g: Node3D) -> void:
 	var p := Node3D.new(); p.name = "PlatformCourse"; g.add_child(p)

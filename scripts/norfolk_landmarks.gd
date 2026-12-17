@@ -10,12 +10,15 @@ extends Node3D
 const SUB_SCRIPT := preload("res://scripts/nomadz_submersible.gd")
 const MAX_TEX_DIM := 1024
 static var _tex_cache: Dictionary = {}
+var _pixel_ghosts: Array = []
 
 func _ready() -> void:
 	if not Engine.is_editor_hint() or get_child_count() == 0:
 		_ocean_view_pier()
 		_ocean_view_boardwalk_arcades()
 		_spawn_submersible()
+		if not Engine.is_editor_hint():
+			_pixel_ghost_glimpses()
 		_build_distant.call_deferred()
 
 func _build_distant() -> void:
@@ -171,3 +174,73 @@ func _naval_base_piers() -> void:
 		var z := float(i) * 140.0 - 140.0
 		_box(root, "NavalPier_%d" % i, Vector3(320.0, 4.0, 24.0), Vector3(-160.0, 1.8, z), conc, true)
 		_box(root, "PierBeacon_%d" % i, Vector3(2.0, 6.0, 2.0), Vector3(-315.0, 6.5, z), cyan, false)
+
+func _pixel_ghost_glimpses() -> void:
+	# Translucent retro pixel-art ghosts zipping briefly across 3D Norfolk streets/alleys
+	var root := Node3D.new()
+	root.name = "NorfolkPixelGhosts"
+	add_child(root)
+	var sprite_paths := [
+		"res://assets/Sideview Sci-Fi - Patreon Collection/Sideview Sci-Fi - Patreon Collection/Sprites/mech-unit/sprites/mech-unit-export1.png",
+		"res://assets/Sideview Sci-Fi - Patreon Collection/Sideview Sci-Fi - Patreon Collection/Sprites/mech-unit/sprites/mech-unit-export2.png",
+		"res://assets/Sideview Sci-Fi - Patreon Collection/Sideview Sci-Fi - Patreon Collection/Sprites/spaceship-unit/PNG/ship-unit-with-thrusts.png",
+		"res://assets/PIXEL_ART_25D/CHARACTERS/SCIFI_DROID_25D_SPRITESHEET.png",
+		"res://assets/textures/nomadz-aegis-probe-spritesheet.png",
+		"res://assets/textures/nomadz-sol-cope-spritesheet.png",
+	]
+	var corridors := [
+		[Vector3(-18.0, 3.4, -18.0), Vector3(26.0, 3.4, -14.0), Color(0.28, 0.96, 1.0)],
+		[Vector3(24.0, 3.2, 16.0), Vector3(-24.0, 3.2, 22.0), Color(1.0, 0.32, 0.85)],
+		[Vector3(-42.0, 4.0, -56.0), Vector3(32.0, 4.0, -48.0), Color(0.32, 1.0, 0.65)],
+		[Vector3(48.0, 3.6, -120.0), Vector3(-40.0, 3.6, -110.0), Color(0.75, 0.55, 1.0)],
+		[Vector3(-32.0, 4.2, -590.0), Vector3(44.0, 4.2, -595.0), Color(0.22, 0.98, 0.92)],
+		[Vector3(-60.0, 4.8, 35.0), Vector3(58.0, 4.8, -28.0), Color(1.0, 0.72, 0.35)],
+	]
+	for i in corridors.size():
+		var tex := _load_tex(sprite_paths[i % sprite_paths.size()])
+		if tex == null:
+			continue
+		var cinfo: Array = corridors[i]
+		var sp := Sprite3D.new()
+		sp.name = "PixelGhost_%d" % i
+		sp.texture = tex
+		sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		sp.shaded = false
+		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		sp.pixel_size = 0.018 if tex.get_height() < 256 else 0.0055
+		var base_col: Color = cinfo[2]
+		sp.modulate = Color(base_col.r, base_col.g, base_col.b, 0.42)
+		sp.position = cinfo[0]
+		root.add_child(sp)
+		_pixel_ghosts.append({
+			"node": sp,
+			"a": cinfo[0],
+			"b": cinfo[1],
+			"col": base_col,
+			"phase": float(i) * 1.15,
+			"speed": 0.42 + float(i % 3) * 0.18,
+		})
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint() or _pixel_ghosts.is_empty():
+		return
+	for g in _pixel_ghosts:
+		var sp := g["node"] as Sprite3D
+		if sp == null or not is_instance_valid(sp):
+			continue
+		g["phase"] = float(g["phase"]) + delta * float(g["speed"])
+		var cyc := fmod(float(g["phase"]), 4.5)
+		if cyc < 1.35:
+			# Swift translucent pixel zip across corridor
+			var t := cyc / 1.35
+			var a: Vector3 = g["a"]
+			var b: Vector3 = g["b"]
+			var pos := a.lerp(b, t)
+			pos.y += sin(t * PI * 3.0) * 0.45
+			sp.position = pos
+			var col: Color = g["col"]
+			var fade := sin(t * PI) * (0.44 + 0.10 * sin(cyc * 38.0))
+			sp.modulate = Color(col.r, col.g, col.b, clampf(fade, 0.05, 0.52))
+			sp.visible = true
+		else:
+			sp.visible = false

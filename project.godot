@@ -548,11 +548,10 @@ joypads/ignore_joypad_on_unfocused_application=false
 [autoload]
 
 FrequencyHarmonics="*res://autoloads/FrequencyHarmonics.gd"
+RetroArchBridge="*res://autoloads/RetroArchBridge.gd"
+VultureCopilot="*res://autoloads/VultureCopilot.gd"
 MCPGameInspector="*res://addons/swallowtail/services/game_inspector.gd"
 MCPGameInput="*res://addons/swallowtail/services/game_input.gd"
-VoxelServer="*res://addons/VoxelDestruction/voxel_server.gd"
-AeroUnits="*res://addons/godot_aerodynamic_physics/core/singletons/aero_units.gd"
-SimpleGrass="*res://addons/simplegrasstextured/singleton.tscn"
 
 [debug]
 
@@ -564,7 +563,7 @@ project/assembly_name="First Person 3d template selfmade test"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/VoxelDestruction/plugin.cfg", "res://addons/assets2godot/plugin.cfg", "res://addons/console/plugin.cfg", "res://addons/godot_aerodynamic_physics/plugin.cfg", "res://addons/phantom_camera/plugin.cfg", "res://addons/simplegrasstextured/plugin.cfg", "res://addons/sketchfab/plugin.cfg", "res://addons/swallowtail/plugin.cfg", "res://addons/synapse/plugin.cfg")
+enabled=PackedStringArray("res://addons/assets2godot/plugin.cfg", "res://addons/sketchfab/plugin.cfg", "res://addons/swallowtail/plugin.cfg", "res://addons/vulture_ai/plugin.cfg")
 
 [global_group]
 

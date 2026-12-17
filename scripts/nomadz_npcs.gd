@@ -11,6 +11,7 @@ const NPC_SCRIPT := preload("res://scripts/ai_test_npc.gd")
 const TREE_SCRIPT := preload("res://addons/beehave/nodes/beehave_tree.gd")
 const SEQUENCE_SCRIPT := preload("res://addons/beehave/nodes/composites/sequence.gd")
 const WANDER_SCRIPT := preload("res://scripts/wander_action.gd")
+const RIG_DRIVER := preload("res://scripts/rig_locomotion_driver.gd")
 const RIG_TEXTURE := "res://assets/bk_assets/scenes/odyssey/textures/Space01_albedo.png"
 const HEIGHTMAP := "res://assets/norfolk/north-norfolk-heightmap.png"
 const TERRAIN_OFFSET := Vector3(-3788.5, 0.0, -835.0)
@@ -45,9 +46,24 @@ const MODELS := {
 	"golem": {
 		"path": "res://assets/bk_assets/models/stone_golem/stone_golem.glb",
 		"scale": 0.0, "idle": "Start Rest (1_35)", "walk": "Defense(1_19)", "textured": true},
+	"cyclops": {
+		"path": "res://enemy/baddies/cyclops_rig.glb",
+		"scale": 0.0, "idle": "", "walk": "", "textured": true},
+	"red_robot": {
+		"path": "res://enemy/red_robot/model/red_robot.glb",
+		"scale": 0.0, "idle": "", "walk": "", "textured": true},
+	"arachnid": {
+		"path": "res://player/starship_troopers_arachnid_warrior.glb",
+		"scale": 0.0, "idle": "Idle", "walk": "Walk", "textured": true},
+	"paratroopa": {
+		"path": "res://player/paratroopa.glb",
+		"scale": 0.0, "idle": "ParatroopaArmature|AnimParatroopaIdle", "walk": "ParatroopaArmature|AnimKoopaWalk", "textured": true},
+	"cockroach": {
+		"path": "res://assets/bk_assets/models/cockroach/cockroach.glb",
+		"scale": 0.0, "idle": "1.Idle", "walk": "2.Walk", "textured": true},
 }
 
-# Ordered: already-in-RAM 'coat' crew first (0 ms disk hit), then lighter models, then heaviest models last!
+# Ordered: instant coat crew first (0 ms disk hit), then lighter models, then rigged roaming enemies!
 const TEAM := [
 	["ASH", "coat", Vector3(-8, 0, -12), Color(0.65, 0.65, 0.7)],
 	["SIFT", "coat", Vector3(-11, 0, -6), Color(1.0, 0.35, 0.8)],
@@ -55,8 +71,13 @@ const TEAM := [
 	["SHADOW CRYPTID 3", "coat", Vector3(2, 0, -28), Color(0.05, 0.05, 0.08), true],
 	["NORA", "hero", Vector3(-4, 0, -9), Color(0.75, 0.85, 1.0)],
 	["BENSON BYTEZ", "unit001", Vector3(0, 0, -14), Color(1.0, 0.85, 0.25)],
-	["SHADOW CRYPTID 2", "golem", Vector3(-18, 0, -24), Color(0.05, 0.05, 0.08), true],
-	["SHADOW CRYPTID", "bloodfang", Vector3(18, 0, -24), Color(0.05, 0.05, 0.08), true],
+	["STONE GOLEM BRUTE", "golem", Vector3(-18, 0, -24), Color(1.0, 0.42, 0.25), false, true],
+	["BLOODFANG HUNTER", "bloodfang", Vector3(18, 0, -24), Color(1.0, 0.2, 0.35), false, true],
+	["CYCLOPS RAIDER", "cyclops", Vector3(24, 0, -14), Color(1.0, 0.3, 0.5), false, true],
+	["RED MECH SENTINEL", "red_robot", Vector3(-24, 0, -16), Color(1.0, 0.22, 0.22), false, true],
+	["ARACHNID WARRIOR", "arachnid", Vector3(14, 0, -34), Color(0.95, 0.55, 0.15), false, true],
+	["PARATROOPA DRONE", "paratroopa", Vector3(-12, 0, -34), Color(0.35, 0.95, 0.4), false, true],
+	["CYBER COCKROACH", "cockroach", Vector3(8, 0, -26), Color(0.85, 0.4, 1.0), false, true],
 	["SPIFF", "pilot", Vector3(8, 0, -12), Color(1.0, 0.55, 0.15)],
 	["ROOK", "pilot", Vector3(14, 0, -15), Color(0.9, 0.25, 0.2)],
 	["FRITZ", "officer", Vector3(4, 0, -8), Color(0.2, 0.8, 1.0)],
@@ -112,10 +133,17 @@ func _process(delta: float) -> void:
 	_anim_t = 0.0
 	for e in _npcs:
 		var body := e["body"] as CharacterBody3D
-		var ap := e["ap"] as AnimationPlayer
-		if body == null or not is_instance_valid(body) or ap == null:
+		if body == null or not is_instance_valid(body):
 			continue
-		var moving := Vector2(body.velocity.x, body.velocity.z).length() > 0.2
+		var hspd := Vector2(body.velocity.x, body.velocity.z).length()
+		var drv: Node = e.get("driver", null)
+		if drv != null and drv.has_method("update_pose"):
+			drv.call("update_pose", 0.15, hspd, "WALKING" if hspd > 0.2 else "IDLE", 2.0, 4.8, body.is_on_floor())
+			continue
+		var ap := e["ap"] as AnimationPlayer
+		if ap == null:
+			continue
+		var moving := hspd > 0.2
 		var want := String(e["walk"]) if moving else String(e["idle"])
 		if want == "":
 			want = String(e["idle"]) if String(e["idle"]) != "" else String(e["walk"])
@@ -142,7 +170,7 @@ func _pump_stream() -> void:
 		return
 
 	if _loading_path == "":
-		if ResourceLoader.exists(path):
+		if not path.begins_with("res://enemy/") and ResourceLoader.exists(path):
 			var err := ResourceLoader.load_threaded_request(path, "PackedScene")
 			if err == OK:
 				_loading_path = path
@@ -211,6 +239,8 @@ func _spawn_with_skin(entry: Array, origin: Vector3, index: int, rig_tex: Textur
 	body.collision_mask = 1
 	body.floor_snap_length = 0.4
 	body.set("_t", fmod(float(index) * 0.73, 3.0))
+	if (entry.size() > 4 and bool(entry[4])) or (entry.size() > 5 and bool(entry[5])):
+		body.set("is_hostile", true)
 	var pos: Vector3 = origin + entry[2]
 	pos.y = _terrain_y(pos.x, pos.z, origin.y) + 1.2
 	body.position = pos
@@ -312,15 +342,26 @@ func _terrain_y(x: float, z: float, fallback: float) -> float:
 
 func _anim_entry(body: CharacterBody3D, skin: Node3D, spec: Dictionary) -> Dictionary:
 	var players := skin.find_children("*", "AnimationPlayer", true, false)
-	if players.is_empty():
-		return {"body": body, "ap": null, "idle": "", "walk": "", "cur": ""}
-	var ap := players[0] as AnimationPlayer
-	var idle := _pick(ap, String(spec["idle"]), "idle")
-	var walk := _pick(ap, String(spec["walk"]), "walk")
-	for n in [idle, walk]:
-		if n != "" and ap.has_animation(n):
-			ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
-	return {"body": body, "ap": ap, "idle": idle, "walk": walk, "cur": ""}
+	var ap: AnimationPlayer = players[0] as AnimationPlayer if not players.is_empty() else null
+	var idle := _pick(ap, String(spec["idle"]), "idle") if ap != null else ""
+	var walk := _pick(ap, String(spec["walk"]), "walk") if ap != null else ""
+	if ap != null:
+		for n in [idle, walk]:
+			if n != "" and ap.has_animation(n):
+				ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+		if idle == "" and walk == "" and not ap.get_animation_list().is_empty():
+			idle = ap.get_animation_list()[0]
+			walk = idle
+			ap.get_animation(idle).loop_mode = Animation.LOOP_LINEAR
+	# If model has a Skeleton3D but zero AnimationPlayer clips, bind RigLocomotionDriver so ZERO rigs ever T-pose!
+	var drv: Node = null
+	if idle == "" and walk == "":
+		var candidate := RIG_DRIVER.new()
+		if candidate.call("bind", skin):
+			candidate.name = "RigDriver"
+			body.add_child(candidate)
+			drv = candidate
+	return {"body": body, "ap": ap, "idle": idle, "walk": walk, "cur": "", "driver": drv}
 
 
 func _pick(ap: AnimationPlayer, exact: String, keyword: String) -> String:

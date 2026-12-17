@@ -28,6 +28,9 @@ var _detail: FastNoiseLite
 var _skull_tris := 0
 
 var stats := {}
+var _arcade_machines: Array = []
+var rl_agents: Array = []
+const RL_AGENT_SCRIPT := preload("res://scripts/arcade_agent.gd")
 
 # --- 2.5D secret area -------------------------------------------------
 # AGENTS.md: "some things video-game pixels, some realistic, surreal".
@@ -159,6 +162,7 @@ func _ready() -> void:
 	_sky()
 	_dj_booth(g)
 	_arcade(g)
+	_spawn_rl_agents(g)
 	_platforms(g)
 	stats["real_island_glb"] = real_island_ok
 	stats["buildings"] = 0
@@ -773,6 +777,8 @@ func _arcade(g: Node3D) -> void:
 	var d := _deck(g, "ArcadeArea", Vector3(38, 3.4, 24), Vector3(24, 0.5, 16))
 	var body := _tex("nomadz-cyber-decay-tileset.png", Color(1, 1, 1))
 	var names := ["VOID", "ORBIT", "NEON", "ABYSS", "ARCADE", "DUNES", "GRATE", "STAR"]
+	var systems := ["atari2600", "nes", "snes", "gba", "genesis", "n64", "psx", "mame"]
+	_arcade_machines.clear()
 	for i in 8:
 		var c := Node3D.new(); c.name = "Cabinet_" + names[i]
 		c.position = Vector3(-9.0 + (i % 4) * 6.0, 0.25, -4.5 + (i / 4) * 9.0)
@@ -781,8 +787,28 @@ func _arcade(g: Node3D) -> void:
 		P.box(c, "Body", Vector3(1.4, 2.2, 0.9), Vector3(0, 1.1, 0), body, true)
 		P.box(c, "Screen", Vector3(1.05, 0.85, 0.08), Vector3(0, 1.55, 0.48),
 				P.glow(Color.from_hsv(float(i) / 8.0, 0.75, 1.0), 1.5))
-		P.label(c, names[i], Vector3(0, 2.7, 0), Color(1.0, 0.5, 0.9), 56)
+		P.label(c, "%s [%s]" % [names[i], systems[i].to_upper()], Vector3(0, 2.7, 0), Color(1.0, 0.5, 0.9), 48)
+		var cab_pos := d.position + c.position
+		var front_dir := Vector3(0.0, 0.0, 1.35) if i < 4 else Vector3(0.0, 0.0, -1.35)
+		_arcade_machines.append({"name": names[i], "system": systems[i], "node": c, "pos": cab_pos, "front": cab_pos + front_dir, "occupant": null})
 	stats["cabinets"] = 8
+	stats["retroarch_wired"] = true
+
+func _spawn_rl_agents(g: Node3D) -> void:
+	if Engine.is_editor_hint() or _arcade_machines.is_empty():
+		return
+	rl_agents.clear()
+	var host := Node3D.new()
+	host.name = "RLSurvivalAgents"
+	g.add_child(host)
+	var colors := [Color(0.15, 0.95, 1.0), Color(1.0, 0.32, 0.78), Color(0.28, 1.0, 0.55), Color(1.0, 0.78, 0.22), Color(0.68, 0.42, 1.0), Color(1.0, 0.45, 0.28)]
+	for i in 6:
+		var ag: Node3D = RL_AGENT_SCRIPT.new()
+		host.add_child(ag)
+		var spawn_pos := Vector3(31.5 + float(i % 3) * 6.0, 3.65, 22.0 + float(i / 3) * 3.5)
+		ag.call("setup", i, spawn_pos, 65.0 + float(i) * 5.0, 3.0 + float(i % 2) * 0.4, colors[i], _arcade_machines, rl_agents)
+		rl_agents.append(ag)
+	stats["rl_agents"] = rl_agents.size()
 
 func _platforms(g: Node3D) -> void:
 	var p := Node3D.new(); p.name = "PlatformCourse"; g.add_child(p)

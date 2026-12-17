@@ -1,8 +1,9 @@
-[gd_scene load_steps=9 format=3 uid="uid://dcvpcs7m6frmk"]
+[gd_scene load_steps=10 format=3 uid="uid://dcvpcs7m6frmk"]
 
 [ext_resource type="Script" path="res://scripts/starter_island_addition.gd" id="1_island"]
 [ext_resource type="PackedScene" path="res://scenes/characters/hero_astronaut.tscn" id="2_player"]
 [ext_resource type="Script" path="res://scripts/space_nebula_nursery.gd" id="3_nebula"]
+[ext_resource type="Script" path="res://scripts/fever_dream_post.gd" id="4_post"]
 [ext_resource type="Shader" path="res://shaders/star_sky.gdshader" id="5_sky"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
@@ -54,3 +55,7 @@ apply_sky = true
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 7.5, -14.0)
+
+[node name="AnimalWellPost25D" type="CanvasLayer" parent="."]
+script = ExtResource("4_post")
+style_profile = "arcade_25d"

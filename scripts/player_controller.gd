@@ -124,6 +124,10 @@ var _lt_prev: bool = false
 var _step_audio: AudioStreamPlayer3D
 var _step_timer: float = 0.0
 var _step_streams: Dictionary = {}
+var force_25d_mode: int = -1 # -1: auto (Arcade Island = 2.5D, Norfolk = 3D), 0: 3D, 1: 2.5D
+var _arcade_25d_blend: float = 0.0
+var _pixel_halo: OmniLight3D = null
+const ARCADE_ISLAND_WORLD_POS := Vector3(600.0, 0.0, -4200.0)
 
 func _poll_raw_joypads() -> void:
 	_joy_prev = _joy_now.duplicate()
@@ -268,6 +272,43 @@ func _ready() -> void:
 	add_child(_hud)
 	_init_dive_light()
 	_init_footstep_audio()
+	_init_arcade_25d_halo()
+
+func _init_arcade_25d_halo() -> void:
+	_pixel_halo = OmniLight3D.new()
+	_pixel_halo.name = "Arcade25DHalo"
+	_pixel_halo.light_color = Color(0.22, 0.98, 0.88)
+	_pixel_halo.light_energy = 0.0
+	_pixel_halo.omni_range = 6.5
+	_pixel_halo.position = Vector3(0.0, 1.15, 0.0)
+	_pixel_halo.visible = false
+	add_child(_pixel_halo)
+
+func is_in_arcade_25d() -> bool:
+	if force_25d_mode == 1:
+		return true
+	if force_25d_mode == 0:
+		return false
+	var sc := get_tree().current_scene if get_tree() != null else null
+	if sc != null and ("arcade" in sc.scene_file_path.to_lower() or "arcade" in sc.name.to_lower()):
+		return true
+	return global_position.distance_to(ARCADE_ISLAND_WORLD_POS) < 1200.0
+
+func set_25d_override(mode: int) -> void:
+	force_25d_mode = clampi(mode, -1, 1)
+
+func _update_arcade_25d_extrusion(delta: float) -> void:
+	var want := 1.0 if is_in_arcade_25d() else 0.0
+	_arcade_25d_blend = lerpf(_arcade_25d_blend, want, minf(1.0, delta * 5.0))
+	if _model != null:
+		_model.scale = Vector3(
+			lerpf(1.0, 1.08, _arcade_25d_blend),
+			lerpf(1.0, 1.04, _arcade_25d_blend),
+			lerpf(1.0, 0.28, _arcade_25d_blend)
+		)
+	if _pixel_halo != null:
+		_pixel_halo.visible = _arcade_25d_blend > 0.08
+		_pixel_halo.light_energy = 0.72 * _arcade_25d_blend
 
 func _init_dive_light() -> void:
 	var host: Node3D = _camera_pivot if _camera_pivot != null else self
@@ -545,6 +586,7 @@ func _physics_process(delta: float) -> void:
 			_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-input_dir.x, -input_dir.y) + PI, rotation_speed * delta)
 		var want_dive_pitch := 0.35 if (state == MovementState.SWIMMING and Input.is_action_pressed("crouch")) else 0.0
 		_model.rotation.x = lerpf(_model.rotation.x, want_dive_pitch, minf(1.0, delta * 8.0))
+	_update_arcade_25d_extrusion(delta)
 
 func _detect_environment() -> void:
 	# Real waterline test (see WATER_LEVEL_Y); deep ocean offshore + Arcade Island abyss, Norfolk underground stays dry.

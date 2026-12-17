@@ -7,7 +7,7 @@ extends CanvasLayer
 
 var _label: Label
 var _t := 0.0
-var _lane := "Ollama qwen3:0.6b + GDLLM qwen2.5-coder:3b"
+var _lane := "Ollama Local"
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -46,7 +46,12 @@ func _refresh() -> void:
 				n += 1
 				if c.has_method("current_state") and c.current_state() == &"Wander":
 					wandering += 1
-	_label.text = "NOMADZ AI  |  NPCs %d (%d wandering)  |  Synapse+Beehave  |  %s" % [n, wandering, _lane]
+	var enemies := get_tree().get_nodes_in_group("enemies").size()
+	var vc := get_node_or_null("/root/VultureCopilot")
+	var ai_txt := _lane
+	if vc != null:
+		ai_txt = "Ollama LIVE (%s)" % String(vc.get("active_model")) if bool(vc.get("ollama_online")) else "Ollama Offline (Matrix Local)"
+	_label.text = "VULTURE:AI [F9]  |  NPCs %d (%d active)  |  Enemies %d  |  %s" % [n, wandering, enemies, ai_txt]
 
 func _on_tags(_r: int, code: int, _h: PackedStringArray, _b: PackedByteArray) -> void:
 	_lane += "  |  Ollama HTTP %d" % code
