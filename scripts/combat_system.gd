@@ -36,6 +36,11 @@ var _swing_pivot: Node3D
 var _swing_t: float = 0.0
 var _air_slamming: bool = false
 var _hitstop_t: float = 0.0
+var _shake_trauma: float = 0.0
+static var _spark_mesh: BoxMesh = null
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 
 func _ready() -> void:
 	_player = get_parent() as CharacterBody3D
@@ -336,6 +341,8 @@ func _finish_air_meteor_slam() -> void:
 		return
 	var col := Color(1.0, 0.35, 0.15)
 	_spawn_arc_vfx(col, 5.5)
+	_add_camera_shake(0.85)
+	_spawn_impact_sparks(_player.global_position + Vector3(0, 0.4, 0), col, 10)
 	_trigger_voxel_shatter(_player.global_position, 6.5, 24.0, col)
 	_melee_sweep(72.0, 5.8, 360.0, 20.0, 10.5)
 	combo_changed.emit(4, "METEOR SLAM", 72.0)
@@ -419,8 +426,60 @@ func _melee_sweep(dmg: float, reach: float, arc_deg: float, kb: float, lift: flo
 			var push_dir := flat_to.normalized() if flat_to.length() > 0.05 else fwd
 			target.call("apply_knockback", push_dir * kb + Vector3.UP * lift)
 		if dealt > 0.0:
-			_hitstop_t = 0.032
+			var is_crit := dmg >= 42.0
+			_hitstop_t = 0.042 if is_crit else 0.026
+			Engine.time_scale = 0.16
+			_add_camera_shake(0.55 if is_crit else 0.28)
+			var hit_pt := target.global_position + Vector3(0.0, 1.35, 0.0)
+			var fx_col := Color(1.0, 0.32, 0.85) if is_crit else Color(0.22, 0.98, 1.0)
+			_spawn_damage_popup(hit_pt, dealt, is_crit)
+			_spawn_impact_sparks(hit_pt, fx_col, 8 if is_crit else 5)
 		combo_changed.emit(maxi(1, combo_step + 1), String(target.name), dealt)
+
+func _add_camera_shake(amount: float) -> void:
+	_shake_trauma = minf(1.0, _shake_trauma + amount)
+
+func _spawn_damage_popup(pos: Vector3, amount: float, is_crit: bool) -> void:
+	if get_tree() == null or get_tree().current_scene == null:
+		return
+	var lbl := Label3D.new()
+	lbl.text = ("CRIT -%d!" % int(roundf(amount))) if is_crit else ("-%d" % int(roundf(amount)))
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.no_depth_test = true
+	lbl.font_size = 56 if is_crit else 42
+	lbl.pixel_size = 0.0085
+	lbl.modulate = Color(1.0, 0.82, 0.18) if is_crit else Color(0.25, 0.98, 1.0)
+	lbl.outline_size = 10
+	lbl.outline_modulate = Color(0.04, 0.01, 0.08)
+	get_tree().current_scene.add_child(lbl)
+	lbl.global_position = pos + Vector3(randf_range(-0.35, 0.35), 0.25, randf_range(-0.35, 0.35))
+	var tw := lbl.create_tween()
+	tw.tween_property(lbl, "global_position:y", lbl.global_position.y + 1.45, 0.62)
+	tw.parallel().tween_property(lbl, "modulate:a", 0.0, 0.62)
+	tw.tween_callback(lbl.queue_free)
+
+func _spawn_impact_sparks(pos: Vector3, col: Color, count: int) -> void:
+	if get_tree() == null or get_tree().current_scene == null:
+		return
+	if _spark_mesh == null:
+		_spark_mesh = BoxMesh.new()
+		_spark_mesh.size = Vector3(0.09, 0.09, 0.36)
+	for _i in count:
+		var mi := MeshInstance3D.new()
+		mi.mesh = _spark_mesh
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(col.r, col.g, col.b, 0.95)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mi.material_override = m
+		get_tree().current_scene.add_child(mi)
+		mi.global_position = pos
+		var dir := Vector3(randf_range(-1.0, 1.0), randf_range(0.2, 1.2), randf_range(-1.0, 1.0)).normalized()
+		mi.look_at(pos + dir, Vector3.UP)
+		var tw := mi.create_tween()
+		tw.tween_property(mi, "global_position", pos + dir * randf_range(1.4, 3.2), 0.28)
+		tw.parallel().tween_property(m, "albedo_color:a", 0.0, 0.28)
+		tw.tween_callback(mi.queue_free)
 
 static var _arc_torus: TorusMesh = null
 
@@ -448,10 +507,20 @@ func _spawn_arc_vfx(col: Color, radius: float) -> void:
 	tw.tween_callback(mi.queue_free)
 
 func _process(delta: float) -> void:
-	_attack_cool = maxf(0.0, _attack_cool - delta)
-	_gun_cool = maxf(0.0, _gun_cool - delta)
+	var real_dt := delta / maxf(Engine.time_scale, 0.05)
+	_attack_cool = maxf(0.0, _attack_cool - real_dt)
+	_gun_cool = maxf(0.0, _gun_cool - real_dt)
 	if _hitstop_t > 0.0:
-		_hitstop_t -= delta
+		_hitstop_t -= real_dt
+		if _hitstop_t <= 0.0:
+			Engine.time_scale = 1.0
+	if _shake_trauma > 0.0:
+		_shake_trauma = maxf(0.0, _shake_trauma - real_dt * 2.4)
+		var cam := get_viewport().get_camera_3d() if get_viewport() != null else null
+		if cam != null:
+			var mag := _shake_trauma * _shake_trauma * 0.28
+			cam.h_offset = randf_range(-mag, mag) if mag > 0.001 else 0.0
+			cam.v_offset = randf_range(-mag, mag) if mag > 0.001 else 0.0
 	if _air_slamming and _player != null:
 		if _player.is_on_floor() or bool(_player.get("is_in_water")):
 			_finish_air_meteor_slam()
