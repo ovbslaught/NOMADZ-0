@@ -580,18 +580,23 @@ func _update_underwater_fx(delta: float) -> void:
 			_bubble_t = 0.07 if state == MovementState.DASHING else 0.18
 			_spawn_bubble()
 
+static var _bubble_mesh: SphereMesh = null
+static var _ring_mesh: TorusMesh = null
+
 func _spawn_bubble() -> void:
-	if get_tree().current_scene == null:
+	if get_tree() == null or get_tree().current_scene == null:
 		return
+	if _bubble_mesh == null:
+		_bubble_mesh = SphereMesh.new()
+		_bubble_mesh.radius = 0.10; _bubble_mesh.height = 0.20; _bubble_mesh.radial_segments = 8; _bubble_mesh.rings = 4
 	var mi := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	var r := randf_range(0.05, 0.14)
-	sm.radius = r; sm.height = r * 2.0; sm.radial_segments = 8; sm.rings = 4
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = Color(0.55, 0.96, 1.0, 0.65)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	sm.material = mat; mi.mesh = sm
+	mi.mesh = _bubble_mesh
+	mi.material_override = mat
+	mi.scale = Vector3.ONE * randf_range(0.55, 1.35)
 	get_tree().current_scene.add_child(mi)
 	mi.global_position = global_position + Vector3(randf_range(-0.35, 0.35), randf_range(-0.2, 0.4), randf_range(-0.35, 0.35))
 	var tw := mi.create_tween()
@@ -600,21 +605,24 @@ func _spawn_bubble() -> void:
 	tw.tween_callback(mi.queue_free)
 
 func _spawn_mobility_ring(col: Color, radius: float = 1.2) -> void:
-	if get_tree().current_scene == null:
+	if get_tree() == null or get_tree().current_scene == null:
 		return
+	if _ring_mesh == null:
+		_ring_mesh = TorusMesh.new()
+		_ring_mesh.inner_radius = 0.55; _ring_mesh.outer_radius = 0.72
+		_ring_mesh.rings = 16; _ring_mesh.ring_segments = 6
 	var mi := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = radius * 0.55; tm.outer_radius = radius * 0.72
-	tm.rings = 18; tm.ring_segments = 6
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_color = Color(col, 0.85)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	tm.material = m; mi.mesh = tm
+	mi.mesh = _ring_mesh
+	mi.material_override = m
+	mi.scale = Vector3.ONE * radius
 	get_tree().current_scene.add_child(mi)
 	mi.global_position = global_position - Vector3(0, 0.5, 0)
 	var tw := mi.create_tween()
-	tw.tween_property(mi, "scale", Vector3.ONE * 1.9, 0.22)
+	tw.tween_property(mi, "scale", Vector3.ONE * (radius * 1.9), 0.22)
 	tw.parallel().tween_property(m, "albedo_color:a", 0.0, 0.22)
 	tw.tween_callback(mi.queue_free)
 

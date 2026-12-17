@@ -22,10 +22,31 @@ const OCEAN_Y := -180.0
 const CRATER_CENTER := Vector3(0.0, -330.0, -500.0)
 const CRATER_R := 1000.0  # real radius ~42.5 km; compressed, see design doc
 
+var _built: bool = false
+var _check_t: float = 0.0
+
 func _ready() -> void:
-	rebuild()
+	# Standalone underground.tscn or editor builds immediately; when embedded under Norfolk,
+	# procedurally generate underground layers ON THE FLY when player nears shaft or descends!
+	if Engine.is_editor_hint() or (get_tree() and get_tree().current_scene == self):
+		rebuild()
+
+func _process(delta: float) -> void:
+	if _built or Engine.is_editor_hint():
+		return
+	_check_t += delta
+	if _check_t < 0.5:
+		return
+	_check_t = 0.0
+	var par := get_parent()
+	var pl := par.get_node_or_null("Player") as Node3D if par else null
+	if pl == null:
+		return
+	if pl.global_position.y < -15.0 or pl.global_position.distance_to(Vector3(60, 21.5, -300)) < 95.0:
+		rebuild()
 
 func rebuild() -> void:
+	_built = true
 	for c in get_children():
 		if c.name.begins_with("Gen_"):
 			c.queue_free()

@@ -4,7 +4,6 @@
 [ext_resource type="Shader" path="res://shaders/fever_dream_sky.gdshader" id="2"]
 [ext_resource type="Script" uid="uid://dw71txn4nktxo" path="res://scripts/player_controller.gd" id="3_player"]
 [ext_resource type="Shader" uid="uid://ddsc003b41r0q" path="res://shaders/ocean_water.gdshader" id="4_water"]
-[ext_resource type="PackedScene" uid="uid://bkv3vyom1dcqy" path="res://assets/bk_assets/models/cyberpunk-rigged-character/cyberpunk-rigged-character_gltf_godot.glb" id="5_rj38k"]
 [ext_resource type="Script" uid="uid://bqogi7jh5ax0h" path="res://scripts/digitizing_gear.gd" id="6_j5k0a"]
 [ext_resource type="Script" uid="uid://ddtqj0k1qmjbq" path="res://scripts/camera_mode.gd" id="8_86jeg"]
 [ext_resource type="Script" uid="uid://kj0rljq7y1uh" path="res://scripts/bayview_city.gd" id="8_x7b2o"]
@@ -57,15 +56,15 @@ shader_parameter/wave_speed = 1.0
 [sub_resource type="PlaneMesh" id="PlaneMesh_water"]
 material = SubResource("ShaderMaterial_water")
 size = Vector2(10287, 5502)
-subdivide_width = 128
-subdivide_depth = 128
+subdivide_width = 48
+subdivide_depth = 48
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_outer_ocean"]
 material = SubResource("ShaderMaterial_water")
 top_radius = 8200.0
 bottom_radius = 8200.0
 height = 6.0
-radial_segments = 128
+radial_segments = 48
 rings = 1
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
@@ -106,7 +105,7 @@ script = ExtResource("1")
 W = 10287.0
 D = 5502.0
 heightmap_file = "north-norfolk-heightmap.png"
-STEP = 4
+STEP = 10
 
 [node name="Ocean" type="MeshInstance3D" parent="." unique_id=446624848]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3788.5, 0, -835)
@@ -124,9 +123,6 @@ script = ExtResource("3_player")
 shape = SubResource("CapsuleShape3D_player")
 
 [node name="Model" type="Node3D" parent="Player" unique_id=1464059173]
-
-[node name="CyberpunkSkin" parent="Player/Model" unique_id=1770411900 instance=ExtResource("5_rj38k")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 0)
 
 [node name="DigitizingGear" type="Node3D" parent="Player/Model" unique_id=828600368]
 script = ExtResource("6_j5k0a")
@@ -156,7 +152,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3788.5, 0, -835)
 script = ExtResource("8_x7b2o")
 W = 10287.0
 D = 5502.0
-STEP = 4
+STEP = 8
 heightmap_file = "north-norfolk-heightmap.png"
 city_file = "north-norfolk-city.json"
 

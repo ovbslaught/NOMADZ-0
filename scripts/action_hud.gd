@@ -19,6 +19,8 @@ var _combo_t: float = 0.0
 var _charge_lvl: int = 0
 var _charge_frac: float = 0.0
 var _prompt_txt: String = ""
+var _pad_txt: String = "PAD: NONE"
+var _pad_poll_t: float = 0.5
 
 func _ready() -> void:
 	layer = 10
@@ -62,7 +64,7 @@ void fragment() {
 	add_child(_water_tint)
 
 	var panel := PanelContainer.new()
-	panel.position = Vector2(14, 14)
+	panel.position = Vector2(14, 44)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.04, 0.05, 0.09, 0.78)
 	sb.border_color = Color(0.18, 0.85, 1.0, 0.65)
@@ -138,9 +140,12 @@ func _process(delta: float) -> void:
 		var lamp := " | LAMP" if d_m > 4.5 else ""
 		depth = " | DEPTH %.1fm [%s]%s" % [d_m, zone, lamp]
 	var chg := ("  |  CHARGE LVL %d" % _charge_lvl) if _charge_frac > 0.02 else ""
-	var pads := Input.get_connected_joypads()
-	var pad_txt := "PAD: %s" % Input.get_joy_name(pads[0]).left(18) if not pads.is_empty() else "PAD: NONE"
-	_stats_lbl.text = "NOMADZ-0   HP %.0f/%.0f   MANA %.0f/%.0f   %s   %s%s%s%s   |   %s" % [hp, mhp, mana, max_mana, pips, st_name, hb, sh_txt, depth, pad_txt]
+	_pad_poll_t += delta
+	if _pad_poll_t >= 0.5:
+		_pad_poll_t = 0.0
+		var pads := Input.get_connected_joypads()
+		_pad_txt = "PAD: %s" % Input.get_joy_name(pads[0]).left(18) if not pads.is_empty() else "PAD: NONE"
+	_stats_lbl.text = "NOMADZ-0   HP %.0f/%.0f   MANA %.0f/%.0f   %s   %s%s%s%s   |   %s" % [hp, mhp, mana, max_mana, pips, st_name, hb, sh_txt, depth, _pad_txt]
 	_status_lbl.text = "WEAPON: %s%s   |   SPELL: %s%s" % [wp, chg, sp, ("   |   " + _combo_txt) if _combo_txt != "" else ""]
 	_prompt_lbl.text = _prompt_txt
 

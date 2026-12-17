@@ -139,13 +139,16 @@ func _activate_aegis_shield(dur: float, col: Color) -> void:
 	if _shield_dome:
 		_shield_dome.visible = true
 
+static var _pulse_shader: Shader = null
+static var _sphere_mesh: SphereMesh = null
+static var _beacon_mesh: CylinderMesh = null
+
 func _spawn_pulse_sphere(at: Vector3, col: Color, target_radius: float, dur: float) -> void:
-	if get_tree().current_scene == null:
+	if get_tree() == null or get_tree().current_scene == null:
 		return
-	var mi := MeshInstance3D.new()
-	var sm := SphereMesh.new(); sm.radius = 0.5; sm.height = 1.0; sm.radial_segments = 24; sm.rings = 12
-	var sh := Shader.new()
-	sh.code = """shader_type spatial;
+	if _pulse_shader == null:
+		_pulse_shader = Shader.new()
+		_pulse_shader.code = """shader_type spatial;
 render_mode blend_add, cull_disabled, unshaded;
 uniform vec4 tint : source_color;
 uniform float alpha_val = 0.8;
@@ -155,9 +158,15 @@ void fragment() {
 	ALPHA = (0.15 + fres * 0.85) * alpha_val;
 }
 """
-	var mat := ShaderMaterial.new(); mat.shader = sh
+	if _sphere_mesh == null:
+		_sphere_mesh = SphereMesh.new()
+		_sphere_mesh.radius = 0.5; _sphere_mesh.height = 1.0; _sphere_mesh.radial_segments = 20; _sphere_mesh.rings = 10
+	var mi := MeshInstance3D.new()
+	var mat := ShaderMaterial.new()
+	mat.shader = _pulse_shader
 	mat.set_shader_parameter("tint", col); mat.set_shader_parameter("alpha_val", 0.9)
-	sm.material = mat; mi.mesh = sm
+	mi.mesh = _sphere_mesh
+	mi.material_override = mat
 	get_tree().current_scene.add_child(mi)
 	mi.global_position = at
 	var tw := mi.create_tween()
@@ -166,13 +175,16 @@ void fragment() {
 	tw.tween_callback(mi.queue_free)
 
 func _spawn_beacon(at: Vector3, col: Color) -> void:
-	if get_tree().current_scene == null:
+	if get_tree() == null or get_tree().current_scene == null:
 		return
+	if _beacon_mesh == null:
+		_beacon_mesh = CylinderMesh.new()
+		_beacon_mesh.top_radius = 0.25; _beacon_mesh.bottom_radius = 0.25; _beacon_mesh.height = 14.0; _beacon_mesh.radial_segments = 10
 	var mi := MeshInstance3D.new()
-	var cm := CylinderMesh.new(); cm.top_radius = 0.25; cm.bottom_radius = 0.25; cm.height = 14.0
 	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_color = Color(col, 0.65); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	cm.material = m; mi.mesh = cm
+	mi.mesh = _beacon_mesh
+	mi.material_override = m
 	get_tree().current_scene.add_child(mi); mi.global_position = at
 	var tw := mi.create_tween()
 	tw.tween_property(m, "albedo_color:a", 0.0, 2.2)

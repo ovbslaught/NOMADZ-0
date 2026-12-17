@@ -27,7 +27,7 @@ const MIXAMO_CLIPS := {
 
 @export var roster: Array[Dictionary] = [
 	{
-		"name": "Coat Guy", "path": "", "scale": 1.0, "y_offset": 0.0, "yaw_deg": 0.0,
+		"name": "Coat Guy", "path": "res://assets/bk_assets/models/cyberpunk-rigged-character/cyberpunk_coat_opt.glb", "scale": 1.0, "y_offset": 0.0, "yaw_deg": 0.0,
 		"idle": "Hard stand", "walk": "Walk (1_24)", "run": "Run (1_18)",
 	},
 	{
@@ -291,6 +291,13 @@ func _instantiate_model(path: String, label: String) -> Node3D:
 			if inst != null:
 				return inst
 	var abs_path := ProjectSettings.globalize_path(path)
+	if not FileAccess.file_exists(abs_path) and path.ends_with("cyberpunk_coat_opt.glb"):
+		path = "res://assets/bk_assets/models/cyberpunk-rigged-character/cyberpunk-rigged-character_gltf_godot.glb"
+		if ResourceLoader.exists(path):
+			var packed_fb := ResourceLoader.load(path) as PackedScene
+			if packed_fb != null:
+				return packed_fb.instantiate() as Node3D
+		abs_path = ProjectSettings.globalize_path(path)
 	if not FileAccess.file_exists(abs_path):
 		push_warning("CharacterRoster: skipping %s, missing file: %s" % [label, path])
 		return null

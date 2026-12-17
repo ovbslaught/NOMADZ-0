@@ -21,6 +21,9 @@ class VoxelChunk:
 
 var _chunks: Array[VoxelChunk] = []
 var _debris_mesh: BoxMesh
+var _debris_unit_mesh: BoxMesh
+var _shock_torus: TorusMesh
+var _mat_cache: Dictionary = {}
 var _debris_pool: Array[Dictionary] = []
 
 func _ready() -> void:
@@ -31,8 +34,12 @@ func _ready() -> void:
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 0.65
 	_debris_mesh.material = mat
+	_debris_unit_mesh = BoxMesh.new()
+	_debris_unit_mesh.size = Vector3.ONE
+	_shock_torus = TorusMesh.new()
+	_shock_torus.inner_radius = 0.3; _shock_torus.outer_radius = 0.55; _shock_torus.rings = 14; _shock_torus.ring_segments = 6
 	if not Engine.is_editor_hint():
-		_spawn_arcade_structures()
+		_spawn_arcade_structures.call_deferred()
 
 func _spawn_arcade_structures() -> void:
 	# Atomic-Age x 80s Arcade voxel arches, brick walls, neon monoliths & beach huts near spawn
@@ -145,18 +152,26 @@ func explode_at(world_pos: Vector3, radius: float = 3.2, force: float = 14.0, ti
 	_spawn_shock_ring(world_pos, radius, tint)
 	return carved + burst_cnt
 
+func _cached_debris_mat(col: Color) -> StandardMaterial3D:
+	# Quantize color to 8-step bucket so max ~32 cached GPU materials instead of 1000s!
+	var key := "%d_%d_%d" % [int(col.r * 5.0), int(col.g * 5.0), int(col.b * 5.0)]
+	if _mat_cache.has(key):
+		return _mat_cache[key] as StandardMaterial3D
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.emission_enabled = true; m.emission = col; m.emission_energy_multiplier = 0.65
+	_mat_cache[key] = m
+	return m
+
 func _spawn_debris(pos: Vector3, vel: Vector3, col: Color) -> void:
 	if _debris_pool.size() >= MAX_DEBRIS:
 		var oldest: Dictionary = _debris_pool.pop_front()
 		if is_instance_valid(oldest["node"]):
 			(oldest["node"] as Node).queue_free()
 	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3.ONE * randf_range(0.28, 0.56)
-	var m := StandardMaterial3D.new()
-	m.albedo_color = col
-	m.emission_enabled = true; m.emission = col; m.emission_energy_multiplier = 0.65
-	bm.material = m; mi.mesh = bm
+	mi.mesh = _debris_unit_mesh
+	mi.material_override = _cached_debris_mat(col)
+	mi.scale = Vector3.ONE * randf_range(0.28, 0.56)
 	add_child(mi)
 	mi.global_position = pos
 	_debris_pool.append({
@@ -168,10 +183,10 @@ func _spawn_debris(pos: Vector3, vel: Vector3, col: Color) -> void:
 
 func _spawn_shock_ring(pos: Vector3, radius: float, col: Color) -> void:
 	var mi := MeshInstance3D.new()
-	var tm := TorusMesh.new(); tm.inner_radius = 0.3; tm.outer_radius = 0.55; tm.rings = 16; tm.ring_segments = 6
 	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_color = Color(col, 0.85); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	tm.material = m; mi.mesh = tm
+	mi.mesh = _shock_torus
+	mi.material_override = m
 	add_child(mi); mi.global_position = pos + Vector3(0, 0.15, 0)
 	var tw := mi.create_tween()
 	tw.tween_property(mi, "scale", Vector3.ONE * radius, 0.24)

@@ -422,23 +422,28 @@ func _melee_sweep(dmg: float, reach: float, arc_deg: float, kb: float, lift: flo
 			_hitstop_t = 0.032
 		combo_changed.emit(maxi(1, combo_step + 1), String(target.name), dealt)
 
+static var _arc_torus: TorusMesh = null
+
 func _spawn_arc_vfx(col: Color, radius: float) -> void:
-	if _player == null or get_tree().current_scene == null:
+	if _player == null or get_tree() == null or get_tree().current_scene == null:
 		return
+	if _arc_torus == null:
+		_arc_torus = TorusMesh.new()
+		_arc_torus.inner_radius = 0.55; _arc_torus.outer_radius = 0.72
+		_arc_torus.rings = 16; _arc_torus.ring_segments = 6
 	var mi := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = radius * 0.55; tm.outer_radius = radius * 0.72
-	tm.rings = 18; tm.ring_segments = 6
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.albedo_color = Color(col, 0.85)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	tm.material = m; mi.mesh = tm
+	mi.mesh = _arc_torus
+	mi.material_override = m
+	mi.scale = Vector3.ONE * radius
 	get_tree().current_scene.add_child(mi)
 	mi.global_position = _player.global_position + _facing_dir() * 0.8 + Vector3(0, 0.2, 0)
 	mi.rotation.x = randf_range(-0.35, 0.35)
 	var tw := mi.create_tween()
-	tw.tween_property(mi, "scale", Vector3.ONE * 1.45, 0.16)
+	tw.tween_property(mi, "scale", Vector3.ONE * (radius * 1.45), 0.16)
 	tw.parallel().tween_property(m, "albedo_color:a", 0.0, 0.16)
 	tw.tween_callback(mi.queue_free)
 

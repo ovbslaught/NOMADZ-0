@@ -8,21 +8,42 @@ extends Node3D
 ## - Naval Station Norfolk concrete carrier piers
 
 const SUB_SCRIPT := preload("res://scripts/nomadz_submersible.gd")
+const MAX_TEX_DIM := 1024
+static var _tex_cache: Dictionary = {}
 
 func _ready() -> void:
 	if not Engine.is_editor_hint() or get_child_count() == 0:
-		_build_all()
+		_ocean_view_pier()
+		_ocean_view_boardwalk_arcades()
+		_spawn_submersible()
+		_build_distant.call_deferred()
+
+func _build_distant() -> void:
+	_impact_crater_dressing()
+	_willoughby_hrbt_bridge_tunnel()
+	_naval_base_piers()
 
 func _load_tex(path: String) -> Texture2D:
-	if ResourceLoader.exists(path):
-		var t := ResourceLoader.load(path) as Texture2D
-		if t: return t
+	if _tex_cache.has(path):
+		return _tex_cache[path] as Texture2D
 	var ap := ProjectSettings.globalize_path(path)
 	if FileAccess.file_exists(ap):
 		var img := Image.load_from_file(ap)
-		if img:
+		if img != null and not img.is_empty():
+			var w := img.get_width(); var h := img.get_height()
+			if w > MAX_TEX_DIM or h > MAX_TEX_DIM:
+				var sc := float(MAX_TEX_DIM) / float(maxi(w, h))
+				img.resize(maxi(64, int(w * sc)), maxi(64, int(h * sc)), Image.INTERPOLATE_BILINEAR)
 			img.generate_mipmaps()
-			return ImageTexture.create_from_image(img)
+			var t := ImageTexture.create_from_image(img)
+			_tex_cache[path] = t
+			return t
+	if ResourceLoader.exists(path):
+		var t := ResourceLoader.load(path) as Texture2D
+		if t:
+			_tex_cache[path] = t
+			return t
+	_tex_cache[path] = null
 	return null
 
 func _mat(col: Color, tex_path: String = "", emissive: bool = false, e_mult: float = 1.6) -> StandardMaterial3D:

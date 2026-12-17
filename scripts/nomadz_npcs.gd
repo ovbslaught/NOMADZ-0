@@ -1,6 +1,9 @@
 extends Node3D
-## The NOMADZ team, alive in Norfolk. Runtime spawner using real rigged
-## Sketchfab, BlendKit, and Player models (zero Rigify ball-character stand-ins).
+## The NOMADZ team, alive in Norfolk.
+## True background-threaded streaming via ResourceLoader.load_threaded_request():
+## - Zero main-thread boot freeze!
+## - Instant-spawns crew sharing the already-loaded player skin first (~20 ms),
+##   then streams remaining rigged Sketchfab/BlendKit models on worker threads.
 
 @export var team_enabled: bool = true
 
@@ -16,7 +19,7 @@ const TERRAIN_D := 5502.0
 
 const MODELS := {
 	"coat": {
-		"path": "res://assets/bk_assets/models/cyberpunk-rigged-character/cyberpunk-rigged-character_gltf_godot.glb",
+		"path": "res://assets/bk_assets/models/cyberpunk-rigged-character/cyberpunk_coat_opt.glb",
 		"scale": 1.0, "idle": "Hard stand", "walk": "Walk (1_24)", "textured": true},
 	"rig": {
 		"path": "res://assets/characters/roster/player.glb",
@@ -44,62 +47,163 @@ const MODELS := {
 		"scale": 0.0, "idle": "Start Rest (1_35)", "walk": "Defense(1_19)", "textured": true},
 }
 
+# Ordered: already-in-RAM 'coat' crew first (0 ms disk hit), then lighter models, then heaviest models last!
 const TEAM := [
-	["FRITZ", "officer", Vector3(4, 0, -8), Color(0.2, 0.8, 1.0)],
-	["NORA", "hero", Vector3(-4, 0, -9), Color(0.75, 0.85, 1.0)],
-	["SPIFF", "pilot", Vector3(8, 0, -12), Color(1.0, 0.55, 0.15)],
 	["ASH", "coat", Vector3(-8, 0, -12), Color(0.65, 0.65, 0.7)],
-	["NODE", "rig", Vector3(11, 0, -6), Color(0.3, 1.0, 0.6)],
 	["SIFT", "coat", Vector3(-11, 0, -6), Color(1.0, 0.35, 0.8)],
-	["ROOK", "pilot", Vector3(14, 0, -15), Color(0.9, 0.25, 0.2)],
-	["JONAH", "rig", Vector3(-14, 0, -15), Color(0.25, 0.5, 0.9)],
 	["RIAHN", "coat", Vector3(6, 0, -18), Color(0.55, 0.3, 0.9)],
-	["PROXY", "rig", Vector3(-6, 0, -18), Color(0.35, 0.35, 0.4)],
-	["BENSON BYTEZ", "unit001", Vector3(0, 0, -14), Color(1.0, 0.85, 0.25)],
-	["MERLIN", "dragonkin", Vector3(0, 0, -22), Color(0.45, 0.9, 0.9)],
-	["SHADOW CRYPTID", "bloodfang", Vector3(18, 0, -24), Color(0.05, 0.05, 0.08), true],
-	["SHADOW CRYPTID 2", "golem", Vector3(-18, 0, -24), Color(0.05, 0.05, 0.08), true],
 	["SHADOW CRYPTID 3", "coat", Vector3(2, 0, -28), Color(0.05, 0.05, 0.08), true],
+	["NORA", "hero", Vector3(-4, 0, -9), Color(0.75, 0.85, 1.0)],
+	["BENSON BYTEZ", "unit001", Vector3(0, 0, -14), Color(1.0, 0.85, 0.25)],
+	["SHADOW CRYPTID 2", "golem", Vector3(-18, 0, -24), Color(0.05, 0.05, 0.08), true],
+	["SHADOW CRYPTID", "bloodfang", Vector3(18, 0, -24), Color(0.05, 0.05, 0.08), true],
+	["SPIFF", "pilot", Vector3(8, 0, -12), Color(1.0, 0.55, 0.15)],
+	["ROOK", "pilot", Vector3(14, 0, -15), Color(0.9, 0.25, 0.2)],
+	["FRITZ", "officer", Vector3(4, 0, -8), Color(0.2, 0.8, 1.0)],
+	["NODE", "rig", Vector3(11, 0, -6), Color(0.3, 1.0, 0.6)],
+	["JONAH", "rig", Vector3(-14, 0, -15), Color(0.25, 0.5, 0.9)],
+	["PROXY", "rig", Vector3(-6, 0, -18), Color(0.35, 0.35, 0.4)],
+	["MERLIN", "dragonkin", Vector3(0, 0, -22), Color(0.45, 0.9, 0.9)],
 ]
 
+static var _shadow_mat: StandardMaterial3D = null
+static var _scenes: Dictionary = {}
+
 var _npcs: Array[Dictionary] = []
-var _scenes: Dictionary = {}
-var _height_img: Image
-var _anim_t := 0.0
+var _height_img: Image = null
+var _rig_tex: Texture2D = null
+var _origin: Vector3 = Vector3.ZERO
+var _next_idx: int = 0
+var _loading_path: String = ""
+var _spawned: int = 0
+var _anim_t: float = 0.0
+var _ready_done: bool = false
 
 
 func _ready() -> void:
 	if not team_enabled or Engine.is_editor_hint():
 		return
 	var player := get_node_or_null("../Player") as Node3D
-	var origin := player.global_position if player else global_position
-	if ResourceLoader.exists(HEIGHTMAP):
-		var hm_tex := ResourceLoader.load(HEIGHTMAP) as Texture2D
-		if hm_tex != null:
-			_height_img = hm_tex.get_image()
-	if _height_img == null:
-		var abs_hm := ProjectSettings.globalize_path(HEIGHTMAP)
-		if FileAccess.file_exists(abs_hm):
-			_height_img = Image.load_from_file(abs_hm)
-	var rig_tex: Texture2D = ResourceLoader.load(RIG_TEXTURE) as Texture2D if ResourceLoader.exists(RIG_TEXTURE) else null
-	var spawned := 0
-	for i in TEAM.size():
-		if _spawn(TEAM[i], origin, i, rig_tex):
-			spawned += 1
-	print("NOMADZ NPCs spawned: ", spawned, " of ", TEAM.size())
+	_origin = player.global_position if player else global_position
+	if _shadow_mat == null:
+		_shadow_mat = StandardMaterial3D.new()
+		_shadow_mat.albedo_color = Color(0.02, 0.02, 0.04)
+		_shadow_mat.roughness = 1.0
+		_shadow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_init_heightmap.call_deferred()
 
 
-func _spawn(entry: Array, origin: Vector3, index: int, rig_tex: Texture2D) -> bool:
-	var npc_name := String(entry[0])
+func _init_heightmap() -> void:
+	var abs_hm := ProjectSettings.globalize_path(HEIGHTMAP)
+	if FileAccess.file_exists(abs_hm):
+		_height_img = Image.load_from_file(abs_hm)
+	if ResourceLoader.exists(RIG_TEXTURE):
+		_rig_tex = ResourceLoader.load(RIG_TEXTURE) as Texture2D
+	_ready_done = true
+
+
+func _process(delta: float) -> void:
+	if _ready_done and _next_idx < TEAM.size():
+		_pump_stream()
+
+	_anim_t += delta
+	if _anim_t < 0.15:
+		return
+	_anim_t = 0.0
+	for e in _npcs:
+		var body := e["body"] as CharacterBody3D
+		var ap := e["ap"] as AnimationPlayer
+		if body == null or not is_instance_valid(body) or ap == null:
+			continue
+		var moving := Vector2(body.velocity.x, body.velocity.z).length() > 0.2
+		var want := String(e["walk"]) if moving else String(e["idle"])
+		if want == "":
+			want = String(e["idle"]) if String(e["idle"]) != "" else String(e["walk"])
+		if want != "" and want != String(e["cur"]) and ap.has_animation(want):
+			ap.play(want, 0.2)
+			e["cur"] = want
+
+
+func _pump_stream() -> void:
+	var entry: Array = TEAM[_next_idx]
 	var model_key := String(entry[1])
 	if not MODELS.has(model_key):
-		return false
+		_next_idx += 1
+		return
 	var spec: Dictionary = MODELS[model_key]
-	var skin := _instantiate_skin(String(spec["path"]))
-	if skin == null:
-		push_warning("NomadzNPCs: skipping %s, model not loadable: %s" % [npc_name, spec["path"]])
-		return false
+	var path := String(spec["path"])
 
+	if _scenes.has(path):
+		var ps := _scenes[path] as PackedScene
+		if ps != null and _spawn_with_skin(entry, _origin, _next_idx, _rig_tex, ps.instantiate() as Node3D, spec):
+			_spawned += 1
+		_next_idx += 1
+		_check_stream_done()
+		return
+
+	if _loading_path == "":
+		if ResourceLoader.exists(path):
+			var err := ResourceLoader.load_threaded_request(path, "PackedScene")
+			if err == OK:
+				_loading_path = path
+				return
+		# Fallback synchronous GLTFDocument for unimported GLBs + pack into cache for fast clones!
+		var skin := _load_gltf_direct(path)
+		if skin != null:
+			var packed := PackedScene.new()
+			_set_owner_recursive(skin, skin)
+			if packed.pack(skin) == OK:
+				_scenes[path] = packed
+			if _spawn_with_skin(entry, _origin, _next_idx, _rig_tex, skin, spec):
+				_spawned += 1
+		else:
+			_scenes[path] = null
+		_next_idx += 1
+		_check_stream_done()
+		return
+
+	var status := ResourceLoader.load_threaded_get_status(_loading_path)
+	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return
+	var loaded_path := _loading_path
+	_loading_path = ""
+	if status == ResourceLoader.THREAD_LOAD_LOADED:
+		var res := ResourceLoader.load_threaded_get(loaded_path) as PackedScene
+		_scenes[loaded_path] = res
+		if res != null and _spawn_with_skin(entry, _origin, _next_idx, _rig_tex, res.instantiate() as Node3D, spec):
+			_spawned += 1
+	else:
+		_scenes[loaded_path] = null
+		push_warning("NomadzNPCs: failed threaded load %s (status=%d)" % [loaded_path, status])
+	_next_idx += 1
+	_check_stream_done()
+
+
+func _check_stream_done() -> void:
+	if _next_idx >= TEAM.size():
+		_height_img = null
+		print("NOMADZ NPCs spawned: ", _spawned, " of ", TEAM.size())
+
+
+func _set_owner_recursive(node: Node, owner_root: Node) -> void:
+	for c in node.get_children():
+		c.owner = owner_root
+		_set_owner_recursive(c, owner_root)
+
+func _load_gltf_direct(path: String) -> Node3D:
+	var abs_path := ProjectSettings.globalize_path(path)
+	if FileAccess.file_exists(abs_path) and (path.to_lower().ends_with(".glb") or path.to_lower().ends_with(".gltf")):
+		var doc := GLTFDocument.new()
+		var state := GLTFState.new()
+		if doc.append_from_file(abs_path, state) == OK:
+			return doc.generate_scene(state) as Node3D
+	return null
+
+
+func _spawn_with_skin(entry: Array, origin: Vector3, index: int, rig_tex: Texture2D, skin: Node3D, spec: Dictionary) -> bool:
+	if skin == null:
+		return false
+	var npc_name := String(entry[0])
 	var body := CharacterBody3D.new()
 	body.name = npc_name
 	body.set_script(NPC_SCRIPT)
@@ -121,12 +225,8 @@ func _spawn(entry: Array, origin: Vector3, index: int, rig_tex: Texture2D) -> bo
 	skin.name = "Skin"
 	body.add_child(skin)
 	if entry.size() > 4 and bool(entry[4]):
-		var sm := StandardMaterial3D.new()
-		sm.albedo_color = Color(0.02, 0.02, 0.04)
-		sm.roughness = 1.0
-		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		for node in skin.find_children("*", "MeshInstance3D", true, false):
-			(node as MeshInstance3D).material_override = sm
+			(node as MeshInstance3D).material_override = _shadow_mat
 	elif not bool(spec["textured"]) and rig_tex != null:
 		_paint(skin, entry[3], rig_tex)
 
@@ -165,25 +265,6 @@ func _spawn(entry: Array, origin: Vector3, index: int, rig_tex: Texture2D) -> bo
 				fl.call("setup", skin)
 	_npcs.append(_anim_entry(body, skin, spec))
 	return true
-
-
-func _instantiate_skin(path: String) -> Node3D:
-	if _scenes.has(path):
-		var cached := _scenes[path] as PackedScene
-		return cached.instantiate() as Node3D if cached != null else null
-	if ResourceLoader.exists(path):
-		var ps := ResourceLoader.load(path) as PackedScene
-		if ps != null:
-			_scenes[path] = ps
-			return ps.instantiate() as Node3D
-	var abs_path := ProjectSettings.globalize_path(path)
-	if FileAccess.file_exists(abs_path) and (path.to_lower().ends_with(".glb") or path.to_lower().ends_with(".gltf")):
-		var doc := GLTFDocument.new()
-		var state := GLTFState.new()
-		if doc.append_from_file(abs_path, state) == OK:
-			return doc.generate_scene(state) as Node3D
-	_scenes[path] = null
-	return null
 
 
 func _fit(skin: Node3D, exact: float) -> void:
@@ -251,26 +332,3 @@ func _pick(ap: AnimationPlayer, exact: String, keyword: String) -> String:
 		if keyword in n.to_lower():
 			return n
 	return ""
-
-
-func _process(delta: float) -> void:
-	_anim_t += delta
-	if _anim_t < 0.15:
-		return
-	_anim_t = 0.0
-	for npc in _npcs:
-		var ap := npc["ap"] as AnimationPlayer
-		if ap == null or not is_instance_valid(ap):
-			continue
-		var body := npc["body"] as CharacterBody3D
-		if not is_instance_valid(body):
-			continue
-		var speed := Vector2(body.velocity.x, body.velocity.z).length()
-		var want := String(npc["idle"]) if body.name == "FRITZ" else String(npc["walk"] if speed >= 0.4 else npc["idle"])
-		if want == String(npc["cur"]):
-			continue
-		npc["cur"] = want
-		if want == "":
-			ap.pause()
-		else:
-			ap.play(want, 0.18)

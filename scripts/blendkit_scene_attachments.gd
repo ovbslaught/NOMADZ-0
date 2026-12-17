@@ -236,28 +236,109 @@ const PROFILES := {
 }
 
 
+static var _res_cache: Dictionary = {}
+
+var _queue: Array = []
+var _placed: int = 0
+var _total: int = 0
+var _tick_t: float = 0.0
+var _waiting_underground: bool = false
+var _loading_path: String = ""
+var _loading_cfg: Dictionary = {}
+
 func _ready() -> void:
 	var entries: Array = PROFILES.get(scene_profile, [])
 	if entries.is_empty():
 		return
-	var placed := 0
-	for cfg in entries:
-		if _place(cfg):
-			placed += 1
-	print("BLENDKIT_ATTACHED profile=%s placed=%d/%d" % [scene_profile, placed, entries.size()])
+	_total = entries.size()
+	if scene_profile == "underground" and not Engine.is_editor_hint():
+		_queue = entries.duplicate()
+		_waiting_underground = true
+		return
+	if entries.size() <= 4 or Engine.is_editor_hint():
+		for cfg in entries:
+			if _place(cfg):
+				_placed += 1
+		print("BLENDKIT_ATTACHED profile=%s placed=%d/%d" % [scene_profile, _placed, _total])
+	else:
+		# Zero sync blocking on boot: background-stream all heavy BlendKit GLBs via load_threaded_request!
+		_queue = entries.duplicate()
+
+func _process(delta: float) -> void:
+	if _queue.is_empty() and _loading_path.is_empty():
+		return
+	if _waiting_underground:
+		_tick_t += delta
+		if _tick_t < 0.6:
+			return
+		_tick_t = 0.0
+		var sc := get_tree().current_scene if get_tree() else null
+		var pl := sc.get_node_or_null("Player") as Node3D if sc else null
+		if pl != null and pl.global_position.y < -35.0:
+			_waiting_underground = false
+		else:
+			return
+	if _loading_path.is_empty():
+		var cfg: Dictionary = _queue.pop_front()
+		var rp := String(cfg.get("path", ""))
+		if rp.is_empty():
+			return
+		if _res_cache.has(rp):
+			if _place(cfg):
+				_placed += 1
+			_check_done()
+			return
+		if ResourceLoader.exists(rp) and ResourceLoader.load_threaded_request(rp) == OK:
+			_loading_path = rp
+			_loading_cfg = cfg
+		else:
+			if _place(cfg):
+				_placed += 1
+			_check_done()
+		return
+	var st := ResourceLoader.load_threaded_get_status(_loading_path)
+	if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return
+	var lp := _loading_path
+	var lcfg := _loading_cfg
+	_loading_path = ""
+	_loading_cfg = {}
+	if st == ResourceLoader.THREAD_LOAD_LOADED:
+		_res_cache[lp] = ResourceLoader.load_threaded_get(lp)
+		if _place(lcfg):
+			_placed += 1
+	else:
+		_res_cache[lp] = null
+	_check_done()
+
+func _check_done() -> void:
+	if _queue.is_empty() and _loading_path.is_empty():
+		print("BLENDKIT_ATTACHED profile=%s placed=%d/%d" % [scene_profile, _placed, _total])
 
 
 func _load_model(res_path: String) -> Node3D:
+	if _res_cache.has(res_path):
+		var c: Variant = _res_cache[res_path]
+		if c is PackedScene:
+			return (c as PackedScene).instantiate() as Node3D
+		if c is Mesh:
+			var mi := MeshInstance3D.new()
+			mi.mesh = c as Mesh
+			return mi
+		return null
 	if ResourceLoader.exists(res_path):
 		var res := ResourceLoader.load(res_path)
 		if res is PackedScene:
+			_res_cache[res_path] = res
 			return (res as PackedScene).instantiate() as Node3D
 		if res is Mesh:
+			_res_cache[res_path] = res
 			var mi := MeshInstance3D.new()
 			mi.mesh = res as Mesh
 			return mi
 	var abs_path := ProjectSettings.globalize_path(res_path)
 	if not FileAccess.file_exists(abs_path):
+		_res_cache[res_path] = null
 		return null
 	var low := res_path.to_lower()
 	if low.ends_with(".glb") or low.ends_with(".gltf"):
@@ -265,6 +346,7 @@ func _load_model(res_path: String) -> Node3D:
 		var state := GLTFState.new()
 		if doc.append_from_file(abs_path, state) == OK:
 			return doc.generate_scene(state) as Node3D
+	_res_cache[res_path] = null
 	return null
 
 

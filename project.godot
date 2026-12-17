@@ -533,8 +533,17 @@ Shortcuts/Brush/Cycle_Swatch_Color=Object(Shortcut,
 
 config/name="NOMADZ-0"
 run/main_scene="res://entry.tscn"
+run/max_fps=60
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="uid://ek0hwa3cvjpq"
+
+[filesystem]
+
+import/blender/enabled=false
+
+[input_devices]
+
+joypads/ignore_joypad_on_unfocused_application=false
 
 [autoload]
 
@@ -1013,10 +1022,10 @@ Interact={
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/vram_compression/compress_with_gpu=false
-lights_and_shadows/directional_shadow/size=8192
-lights_and_shadows/positional_shadow/atlas_size=8192
-lights_and_shadows/positional_shadow/atlas_size.mobile=4096
+textures/vram_compression/compress_with_gpu=true
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/positional_shadow/atlas_size=2048
+lights_and_shadows/positional_shadow/atlas_size.mobile=1024
 
 [shader_globals]
 
