@@ -176,7 +176,7 @@ const PROFILES := {
 		},
 		{
 			"name": "BK_SciFiSpacecraft",
-			"path": "res://assets/bk_assets/models/sci_fi_spacecraft/sci_fi_spacecraft.glb",
+			"path": "res://assets/vehicles/BattleSpaceship.obj",
 			"pos": Vector3(-35, 18, -45),
 			"rot": Vector3(-6, 30, 8),
 			"height": 12.0,
@@ -205,7 +205,7 @@ const PROFILES := {
 		},
 		{
 			"name": "BK_SciFiSpacecraft",
-			"path": "res://assets/bk_assets/models/sci_fi_spacecraft/sci_fi_spacecraft.glb",
+			"path": "res://assets/vehicles/BattleSpaceship.obj",
 			"pos": Vector3(16, 4, -22),
 			"rot": Vector3(2, -25, 0),
 			"height": 10.0,

@@ -20,31 +20,126 @@ var _skull_tris := 0
 
 var stats := {}
 
+const ISLAND_GLB := "res://assets/GLB/island.glb"
+
 func _ready() -> void:
 	P.clear_generated(self)
 	var g := P.gen(self, "StarterAddition")
-	# Brett 21:52 EST: all space right now, no water. _ocean/_lagoon kept, uncalled.
-	_terrain(g)
-	_underside(g)
-	_mountain(g)
-	_skull_mountain(g)
-	_space(g)
+	var real_island_ok := _load_real_island_glb(g)
+	if not real_island_ok:
+		_terrain(g)
+		_underside(g)
+		_mountain(g)
+		_skull_mountain(g)
+		_scatter(g)
+	_ocean_and_abyss(g)
 	_dj_booth(g)
 	_arcade(g)
 	_platforms(g)
-	_scatter(g)
-	# Brett 2026-12-13 02:49 EST: buildings/houses OFF the island.
-	# Island with the volcano only; Norfolk levels keep theirs.
-	# _buildings() kept uncalled below, nothing deleted.
+	_cove_submersible(g)
+	stats["real_island_glb"] = real_island_ok
 	stats["buildings"] = 0
 	stats["building_tris"] = 0
 	stats["unlicensed_city"] = false
-	# Roster data only, agents still wait. Proven/licensed first; franchise
-	# and unlicensed player-folder models are NOT wired (see PROOF.md).
 	stats["character_roster"] = ["Sol_FORGE7_106j_idle_run", "DragonSuit_CC_BY_Diuis_rig_no_clips", "SciFiRobot_local_no_clips", "DroidSprite_own", "AegisProbeSprite_own"]
 	stats["encounter"] = "rpg_map_flash_to_fight_data_only"
 	stats["genres"] = ["rpg_overworld", "turn_based_fight", "action_rpg", "metroidvania", "side_scroller", "shmup", "top_down_dungeon", "gauntlet_coop", "isometric_hub", "platformer_3d", "racing", "puzzle", "fighting", "rhythm_dj", "twin_stick", "stealth", "survival", "fishing_lagoon", "space_flight", "submersible"]
 	stats["nodes"] = _count(g)
+
+func _load_real_island_glb(g: Node3D) -> bool:
+	var inst: Node3D = null
+	if ResourceLoader.exists(ISLAND_GLB):
+		var ps := ResourceLoader.load(ISLAND_GLB) as PackedScene
+		if ps != null:
+			inst = ps.instantiate() as Node3D
+	if inst == null:
+		var ap := ProjectSettings.globalize_path(ISLAND_GLB)
+		if FileAccess.file_exists(ap):
+			var doc := GLTFDocument.new()
+			var st := GLTFState.new()
+			if doc.append_from_file(ap, st) == OK:
+				inst = doc.generate_scene(st) as Node3D
+	if inst == null:
+		return false
+	inst.name = "RealIslandGLB"
+	inst.position = Vector3.ZERO
+	g.add_child(inst)
+	# Strip Blender-only sky/mist/sea proxy cards; texture untextured Blender procedural meshes; add hero colliders
+	var colliders := 0
+	var rock_mat := _tex("Texture/T_RockTrim_BaseColor.png", Color(0.54, 0.50, 0.56), Vector3(8, 8, 1))
+	var grass_mat := _tex("Texture/grass.jpg", Color(0.72, 0.88, 0.62), Vector3(14, 14, 1))
+	var sand_mat := _tex("Texture/sand.jpg", Color(0.95, 0.86, 0.68), Vector3(24, 24, 1))
+	var bark_mat := _tex("Texture/T_WoodTrim_BaseColor.png", Color(0.45, 0.36, 0.28), Vector3(4, 4, 1))
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m == null or m.mesh == null:
+			continue
+		var nm_l := m.name.to_lower()
+		var nl := (m.name + " " + m.mesh.resource_name).to_lower()
+		if nm_l in ["sky", "mist", "sea"] or "cube.002" in nl or "plane.004" in nl or "plane.003" in nl:
+			m.visible = false
+			continue
+		if nm_l == "island":
+			m.material_override = grass_mat
+		elif nm_l == "rocks" or nm_l == "cliff":
+			m.material_override = rock_mat
+		elif nm_l == "ground":
+			m.material_override = sand_mat
+		elif nm_l == "roots":
+			m.material_override = bark_mat
+		if "cliff" in nl or "landscape" in nl or "rocky" in nl or "lighthouse" in nl or "vi_coast" in nl or "tof_apr" in nl or "big rock" in nl or "ground" in nl or nm_l == "island" or nm_l == "rocks" or "cube.001" in nl or "plane.005" in nl:
+			m.create_trimesh_collision()
+			colliders += 1
+	stats["island_glb_colliders"] = colliders
+	print("ARCADE_ISLAND real island.glb loaded colliders=", colliders)
+	return true
+
+func _ocean_and_abyss(g: Node3D) -> void:
+	# Diveable ocean plane surrounding island.glb + deep abyssal seabed (-90 m)
+	var water := MeshInstance3D.new()
+	water.name = "ArcadeOcean"
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(3200.0, 3200.0)
+	pm.subdivide_width = 32
+	pm.subdivide_depth = 32
+	water.mesh = pm
+	if ResourceLoader.exists("res://shaders/ocean_water.gdshader"):
+		var sh := ResourceLoader.load("res://shaders/ocean_water.gdshader") as Shader
+		if sh != null:
+			var sm := ShaderMaterial.new()
+			sm.shader = sh
+			water.material_override = sm
+		else:
+			water.material_override = _water_mat(Color(0.03, 0.24, 0.42), 0.72)
+	else:
+		water.material_override = _water_mat(Color(0.03, 0.24, 0.42), 0.72)
+	water.position = Vector3(0.0, 0.0, 0.0)
+	g.add_child(water)
+
+	# Deep abyssal seabed with collision so deep diving has a real glowing seafloor
+	var bed := MeshInstance3D.new()
+	bed.name = "AbyssalSeabed"
+	var bm := PlaneMesh.new()
+	bm.size = Vector2(3200.0, 3200.0)
+	bed.mesh = bm
+	bed.material_override = _tex("Texture/sand.jpg", Color(0.14, 0.22, 0.30), Vector3(80, 80, 1))
+	bed.position = Vector3(0.0, -90.0, 0.0)
+	g.add_child(bed)
+	var sb := StaticBody3D.new(); sb.name = "AbyssalFloorBody"; bed.add_child(sb)
+	var cs := CollisionShape3D.new(); var shb := BoxShape3D.new(); shb.size = Vector3(3200.0, 2.0, 3200.0)
+	cs.shape = shb; cs.position = Vector3(0.0, -1.0, 0.0); sb.add_child(cs)
+
+func _cove_submersible(g: Node3D) -> void:
+	if Engine.is_editor_hint():
+		return
+	var sub_script := load("res://scripts/nomadz_submersible.gd")
+	if sub_script == null:
+		return
+	var sub := CharacterBody3D.new()
+	sub.name = "ArcadeCoveSubmersible"
+	sub.set_script(sub_script)
+	sub.position = Vector3(26.0, -0.5, 18.0)
+	g.add_child(sub)
 
 func _count(n: Node) -> int:
 	var c := 1
@@ -474,7 +569,7 @@ func _lagoon(g: Node3D) -> void:
 func _dj_booth(g: Node3D) -> void:
 	# Same shape as the proven arcade_island.gd booth. Stems reference only:
 	# no audio loaded, no mixer wiring, agents_make_music stays false.
-	var d := Node3D.new(); d.name = "DJBooth"; d.position = Vector3(-36, 3.65, 8.5); g.add_child(d)
+	var d := Node3D.new(); d.name = "DJBooth"; d.position = Vector3(10.0, 3.05, 22.0); g.add_child(d)
 	P.box(d, "Booth", Vector3(3.2, 1.1, 1.0), Vector3(0, 0.55, 0), _tex("Texture/T_WoodTrim_BaseColor.png", Color(0.8, 0.7, 1.0), Vector3(2, 1, 1)), true)
 	P.box(d, "Mixer", Vector3(0.9, 0.12, 0.7), Vector3(0, 1.16, 0), P.glow(Color(0.15, 0.9, 1.0), 1.2))
 	for sx in [-1.0, 1.0]:
@@ -484,7 +579,7 @@ func _dj_booth(g: Node3D) -> void:
 	stats["audio_loaded"] = false
 
 func _arcade(g: Node3D) -> void:
-	var d := _deck(g, "ArcadeArea", Vector3(38, 3.4, 24), Vector3(26, 0.5, 18))
+	var d := _deck(g, "ArcadeArea", Vector3(24.0, 2.8, 16.0), Vector3(26, 0.5, 18))
 	var trim_dark := P.mat(Color(0.05, 0.05, 0.09), 0.35)
 	var specs := [
 		["COSMIC KEY", "bg_island_cosmic_key.png", "sign_cosmic_key_poster.png", Color(0.25, 0.9, 1.0)],
@@ -546,7 +641,7 @@ func _platforms(g: Node3D) -> void:
 	var p := Node3D.new(); p.name = "PlatformCourse"; g.add_child(p)
 	var tops: Array = []
 	for i in 7:
-		var pos := Vector3(52.0 + i * 9.0, 4.0 + i * 2.2, 6.0 - i * 7.0)
+		var pos := Vector3(28.0 + i * 9.0, 7.0 + i * 2.4, -14.0 - i * 7.0)
 		var disc := P.cylinder(p, "Platform%d" % i, 3.4, 2.6, 0.7, pos,
 				_tex("Texture/grass.jpg", Color(1, 1, 1), Vector3(3, 1, 3)))
 		var body := StaticBody3D.new()

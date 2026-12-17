@@ -138,43 +138,84 @@ func _deep_space(env: Environment) -> void:
 	stats["volumetric_fog"] = true
 	stats["deep_space"] = true
 
+const ISLAND_GLB := "res://assets/GLB/island.glb"
+
 func _ready() -> void:
 	print("ARCADEISLE_READY_ENTERED")
 	P.clear_generated(self)
 	var g := P.gen(self, "StarterAddition")
-	# Brett 2026-12-13 20:07 EST: island WITH an ocean, middle of outer
-	# space. Water ON (supersedes Dec 12 all-space). Lagoon deck too.
-	_terrain(g)
+	var real_island_ok := _load_real_island_glb(g)
+	if not real_island_ok:
+		_terrain(g)
+		_underside(g)
+		_mountain(g)
+		_skull_mountain(g)
+		_scatter(g)
 	_ocean(g)
 	_seabed(g)
 	_lagoon(g)
-	_underside(g)
-	_mountain(g)
-	_skull_mountain(g)
 	_space(g)
-	# 2.5D secret area (Brett 2026-12-13): real 3D terrain with retro
-	# pixel billboards standing on it, the surreal mixed-medium note in
-	# AGENTS.md. Existing Sideview Sci-Fi export PNGs only, bounded count.
 	_sprites(g)
 	_sky()
 	_dj_booth(g)
 	_arcade(g)
 	_platforms(g)
-	_scatter(g)
-	# Brett 2026-12-13 02:49 EST: buildings/houses OFF the island.
-	# Island with the volcano only; Norfolk levels keep theirs.
-	# _buildings() kept uncalled below, nothing deleted.
+	stats["real_island_glb"] = real_island_ok
 	stats["buildings"] = 0
 	stats["building_tris"] = 0
 	stats["unlicensed_city"] = false
-	# Roster data only, agents still wait. Proven/licensed first; franchise
-	# and unlicensed player-folder models are NOT wired (see PROOF.md).
 	stats["character_roster"] = ["Sol_FORGE7_106j_idle_run", "DragonSuit_CC_BY_Diuis_rig_no_clips", "SciFiRobot_local_no_clips", "DroidSprite_own", "AegisProbeSprite_own"]
 	stats["encounter"] = "rpg_map_flash_to_fight_data_only"
 	stats["genres"] = ["rpg_overworld", "turn_based_fight", "action_rpg", "metroidvania", "side_scroller", "shmup", "top_down_dungeon", "gauntlet_coop", "isometric_hub", "platformer_3d", "racing", "puzzle", "fighting", "rhythm_dj", "twin_stick", "stealth", "survival", "fishing_lagoon", "space_flight", "submersible"]
 	stats["nodes"] = _count(g)
 	for k in stats:
 		print("ARCADEISLE_STATS ", k, "=", str(stats[k]))
+
+func _load_real_island_glb(g: Node3D) -> bool:
+	var inst: Node3D = null
+	if ResourceLoader.exists(ISLAND_GLB):
+		var ps := ResourceLoader.load(ISLAND_GLB) as PackedScene
+		if ps != null:
+			inst = ps.instantiate() as Node3D
+	if inst == null:
+		var ap := ProjectSettings.globalize_path(ISLAND_GLB)
+		if FileAccess.file_exists(ap):
+			var doc := GLTFDocument.new()
+			var st := GLTFState.new()
+			if doc.append_from_file(ap, st) == OK:
+				inst = doc.generate_scene(st) as Node3D
+	if inst == null:
+		return false
+	inst.name = "RealIslandGLB"
+	inst.position = Vector3.ZERO
+	g.add_child(inst)
+	var colliders := 0
+	var rock_mat := _tex("nomadz-hub-rock.png", Color(0.54, 0.50, 0.56), Vector3(8, 8, 1))
+	var grass_mat := _tex("nomadz-hub-grass.png", Color(0.72, 0.88, 0.62), Vector3(14, 14, 1))
+	var sand_mat := _tex("Texture/sand.jpg", Color(0.95, 0.86, 0.68), Vector3(24, 24, 1))
+	var bark_mat := _tex("nomadz-hub-wood.png", Color(0.45, 0.36, 0.28), Vector3(4, 4, 1))
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m == null or m.mesh == null:
+			continue
+		var nm_l := m.name.to_lower()
+		var nl := (m.name + " " + m.mesh.resource_name).to_lower()
+		if nm_l in ["sky", "mist", "sea"] or "cube.002" in nl or "plane.004" in nl or "plane.003" in nl:
+			m.visible = false
+			continue
+		if nm_l == "island":
+			m.material_override = grass_mat
+		elif nm_l == "rocks" or nm_l == "cliff":
+			m.material_override = rock_mat
+		elif nm_l == "ground":
+			m.material_override = sand_mat
+		elif nm_l == "roots":
+			m.material_override = bark_mat
+		if "cliff" in nl or "landscape" in nl or "rocky" in nl or "lighthouse" in nl or "vi_coast" in nl or "tof_apr" in nl or "big rock" in nl or "ground" in nl or nm_l == "island" or nm_l == "rocks" or "cube.001" in nl or "plane.005" in nl:
+			m.create_trimesh_collision()
+			colliders += 1
+	stats["island_glb_colliders"] = colliders
+	return true
 
 func _count(n: Node) -> int:
 	var c := 1

@@ -1,7 +1,8 @@
-[gd_scene load_steps=8 format=3 uid="uid://dcvpcs7m6frmk"]
+[gd_scene load_steps=9 format=3 uid="uid://dcvpcs7m6frmk"]
 
 [ext_resource type="Script" path="res://scripts/starter_island_addition.gd" id="1_island"]
 [ext_resource type="PackedScene" path="res://scenes/characters/hero_astronaut.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/space_nebula_nursery.gd" id="3_nebula"]
 [ext_resource type="Shader" path="res://shaders/star_sky.gdshader" id="5_sky"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
@@ -44,5 +45,12 @@ shape = SubResource("BoxShape3D_moon")
 [node name="StarterIsland" type="Node3D" parent="."]
 script = ExtResource("1_island")
 
+[node name="SpaceNebulaNursery" type="Node3D" parent="."]
+script = ExtResource("3_nebula")
+nebula_offset = Vector3(-120, 140, -320)
+nursery_offset = Vector3(160, 110, -280)
+region_scale = 0.55
+apply_sky = true
+
 [node name="Player" parent="." instance=ExtResource("2_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 7.5, -14.0)

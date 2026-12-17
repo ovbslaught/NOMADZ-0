@@ -1,9 +1,10 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/sci_fi_district.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/starter_island_addition_arcade.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/player_cooper.tscn" id="3"]
 [ext_resource type="Texture2D" path="res://assets/bk_assets/hdrs/deep-dark-space-with-stars/deep-dark-space-with-stars_2K.exr" id="4"]
+[ext_resource type="Script" path="res://scripts/space_nebula_nursery.gd" id="5"]
 
 [sub_resource type="PanoramaSkyMaterial" id="sky_mat"]
 panorama = ExtResource("4")
@@ -35,5 +36,12 @@ directional_shadow_max_distance = 300.0
 
 [node name="Island" type="Node3D" parent="."]
 script = ExtResource("2")
+
+[node name="SpaceNebulaNursery" type="Node3D" parent="."]
+script = ExtResource("5")
+nebula_offset = Vector3(-120, 140, -320)
+nursery_offset = Vector3(160, 110, -280)
+region_scale = 0.55
+apply_sky = true
 
 [node name="Player" parent="." instance=ExtResource("3")]

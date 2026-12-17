@@ -8,6 +8,170 @@
 
 config_version=5
 
+[SimpleGrassTextured]
+
+Shortcuts/airbrush_tool=Object(Shortcut,
+"resource_local_to_scene": false,
+"resource_name": "",
+"events": [Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": 16,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": true,
+"keycode": 68,
+"physical_keycode": 0,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+)],
+"script": null
+)
+Shortcuts/pencil_tool=Object(Shortcut,
+"resource_local_to_scene": false,
+"resource_name": "",
+"events": [Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": 16,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": true,
+"keycode": 66,
+"physical_keycode": 0,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+)],
+"script": null
+)
+Shortcuts/eraser_tool=Object(Shortcut,
+"resource_local_to_scene": false,
+"resource_name": "",
+"events": [Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": 16,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": true,
+"keycode": 88,
+"physical_keycode": 0,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+)],
+"script": null
+)
+Shortcuts/radius_increment=Object(Shortcut,
+"resource_local_to_scene": false,
+"resource_name": "",
+"events": [Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": 16,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": true,
+"keycode": 93,
+"physical_keycode": 0,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+)],
+"script": null
+)
+Shortcuts/radius_decrement=Object(Shortcut,
+"resource_local_to_scene": false,
+"resource_name": "",
+"events": [Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": 16,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": true,
+"keycode": 91,
+"physical_keycode": 0,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+)],
+"script": null
+)
+Shortcuts/density_increment=Object(Shortcut,
+"resource_local_to_scene": false,
+"resource_name": "",
+"events": [Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": 16,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": true,
+"keycode": 61,
+"physical_keycode": 0,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+)],
+"script": null
+)
+Shortcuts/density_decrement=Object(Shortcut,
+"resource_local_to_scene": false,
+"resource_name": "",
+"events": [Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": 16,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": true,
+"keycode": 45,
+"physical_keycode": 0,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+)],
+"script": null
+)
+
 [Vertex_Studio]
 
 Shortcuts/Tools/Toggle_Brush=Object(Shortcut,
@@ -367,15 +531,19 @@ Shortcuts/Brush/Cycle_Swatch_Color=Object(Shortcut,
 
 [application]
 
-config/name="General Purpose 3D Game Template"
-run/main_scene="uid://xgs22y8bv2cw"
-config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
+config/name="NOMADZ-0"
+run/main_scene="res://entry.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="uid://ek0hwa3cvjpq"
 
 [autoload]
 
+FrequencyHarmonics="*res://autoloads/FrequencyHarmonics.gd"
 MCPGameInspector="*res://addons/swallowtail/services/game_inspector.gd"
 MCPGameInput="*res://addons/swallowtail/services/game_input.gd"
+VoxelServer="*res://addons/VoxelDestruction/voxel_server.gd"
+AeroUnits="*res://addons/godot_aerodynamic_physics/core/singletons/aero_units.gd"
+SimpleGrass="*res://addons/simplegrasstextured/singleton.tscn"
 
 [debug]
 
@@ -836,11 +1004,59 @@ Interact={
 )]
 }
 
+[layer_names]
+
+3d_render/layer_17="SimpleGrassTextured interactive layer"
+3d_physics/layer_15="Atmosphere Areas"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/vram_compression/compress_with_gpu=true
+textures/vram_compression/compress_with_gpu=false
 lights_and_shadows/directional_shadow/size=8192
 lights_and_shadows/positional_shadow/atlas_size=8192
 lights_and_shadows/positional_shadow/atlas_size.mobile=4096
+
+[shader_globals]
+
+sgt_legacy_renderer={
+"type": "int",
+"value": 0
+}
+sgt_player_position={
+"type": "vec3",
+"value": Vector3(1000000, 1000000, 1000000)
+}
+sgt_player_mov={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+sgt_normal_displacement={
+"type": "sampler2D",
+"value": "res://addons/simplegrasstextured/images/normal.png"
+}
+sgt_motion_texture={
+"type": "sampler2D",
+"value": "res://addons/simplegrasstextured/images/motion.png"
+}
+sgt_wind_direction={
+"type": "vec3",
+"value": Vector3(1, 0, 0)
+}
+sgt_wind_movement={
+"type": "vec3",
+"value": Vector2(0, 0)
+}
+sgt_wind_strength={
+"type": "float",
+"value": 0.15
+}
+sgt_wind_turbulence={
+"type": "float",
+"value": 1.0
+}
+sgt_wind_pattern={
+"type": "sampler2D",
+"value": "res://addons/simplegrasstextured/images/wind_pattern.png"
+}

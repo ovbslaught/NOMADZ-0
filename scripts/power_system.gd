@@ -9,7 +9,7 @@ const FREQ_NAMES := [
 	"ALPHA (SCAN)",
 	"BETA (OVERDRIVE)",
 	"THETA (PSYCHIC PUSH)",
-	"DELTA (HEAL PULSE)",
+	"DELTA (HEAL + SHIELD)",
 	"GAMMA (VOID NOVA)",
 ]
 const FREQ_COLORS := [
@@ -25,8 +25,12 @@ signal spell_cast(index: int, label: String)
 
 var current_freq: int = 0
 var _beta_timer: float = 0.0
+var _shield_timer: float = 0.0
+var _shield_dome: MeshInstance3D = null
 var _base_walk: float = 9.0
 var _base_run: float = 20.0
+var _base_swim: float = 9.5
+var _local_mana: float = 100.0
 var _player: CharacterBody3D
 
 func _ready() -> void:
@@ -34,6 +38,7 @@ func _ready() -> void:
 	if _player:
 		_base_walk = float(_player.get("walk_speed"))
 		_base_run = float(_player.get("run_speed"))
+		_base_swim = float(_player.get("swim_speed"))
 	spell_selected.emit(current_freq, current_spell_name())
 
 func current_spell_name() -> String:
@@ -52,6 +57,12 @@ func cast_spell(freq_idx: int = -1) -> bool:
 	if fh != null and fh.has_method("pulse_frequency"):
 		if not bool(fh.call("pulse_frequency", current_freq)):
 			return false
+	else:
+		var costs := [10.0, 20.0, 15.0, 25.0, 30.0]
+		var c: float = costs[clampi(current_freq, 0, 4)]
+		if _local_mana < c:
+			return false
+		_local_mana -= c
 	_execute_effect(current_freq)
 	spell_cast.emit(current_freq, current_spell_name())
 	return true
@@ -67,12 +78,14 @@ func _execute_effect(freq: int) -> void:
 			for n in get_tree().get_nodes_in_group(&"damageable"):
 				if n is Node3D and (n as Node3D).global_position.distance_to(origin) <= 45.0:
 					_spawn_beacon((n as Node3D).global_position + Vector3.UP * 2.2, col)
-		1: # BETA: speed overdrive + refill dashes
-			_beta_timer = 6.0
-			_player.set("walk_speed", _base_walk * 1.45)
-			_player.set("run_speed", _base_run * 1.45)
+		1: # BETA: speed & swim overdrive + instant double jump & double dash refill
+			_beta_timer = 7.0
+			_player.set("walk_speed", _base_walk * 1.48)
+			_player.set("run_speed", _base_run * 1.48)
+			_player.set("swim_speed", _base_swim * 1.55)
+			_player.set("jumps_remaining", 2)
 			_player.set("dashes_remaining", 2)
-			_spawn_pulse_sphere(origin, col, 6.0, 0.35)
+			_spawn_pulse_sphere(origin, col, 6.5, 0.35)
 		2: # THETA: radial psychic push + stun + voxel shatter
 			_spawn_pulse_sphere(origin, col, 16.0, 0.42)
 			for vw in get_tree().get_nodes_in_group(&"voxel_world"):
@@ -84,25 +97,47 @@ func _execute_effect(freq: int) -> void:
 						DAMAGE.apply(n, 16.0, _player)
 						if n.has_method("apply_knockback"):
 							n.call("apply_knockback", to.normalized() * 18.0 + Vector3.UP * 5.0)
-		3: # DELTA: heal + mana harmony
+		3: # DELTA: heal + Aegis Energy Shield dome (6 s)
 			var hp := float(_player.get("current_health"))
 			var mhp := float(_player.get("max_health"))
 			var nhp := minf(mhp, hp + 35.0)
 			_player.set("current_health", nhp)
 			if _player.has_signal("health_changed"):
 				_player.health_changed.emit(nhp, mhp)
+			_activate_aegis_shield(6.0, col)
 			_spawn_pulse_sphere(origin, col, 5.5, 0.55)
 		4: # GAMMA: Void Nova AoE blast + massive voxel destruct
-			_spawn_pulse_sphere(origin, col, 15.0, 0.48)
+			_spawn_pulse_sphere(origin, Color(0.55, 0.1, 0.95), 4.5, 0.18)
+			_spawn_pulse_sphere(origin, col, 17.0, 0.52)
 			for vw in get_tree().get_nodes_in_group(&"voxel_world"):
-				if vw.has_method("explode_at"): vw.call("explode_at", origin, 7.5, 22.0, col)
+				if vw.has_method("explode_at"): vw.call("explode_at", origin, 8.5, 25.0, col)
 			for n in get_tree().get_nodes_in_group(&"damageable"):
 				if n is Node3D and n != _player:
 					var to := (n as Node3D).global_position - origin
-					if to.length() <= 14.0 and to.length() > 0.01:
-						DAMAGE.apply(n, 65.0, _player)
+					if to.length() <= 15.0 and to.length() > 0.01:
+						DAMAGE.apply(n, 70.0, _player)
 						if n.has_method("apply_knockback"):
-							n.call("apply_knockback", to.normalized() * 22.0 + Vector3.UP * 9.0)
+							n.call("apply_knockback", to.normalized() * 24.0 + Vector3.UP * 10.0)
+
+func _activate_aegis_shield(dur: float, col: Color) -> void:
+	_shield_timer = dur
+	if _player:
+		_player.set("shield_active", true)
+	if _shield_dome == null and _player != null:
+		_shield_dome = MeshInstance3D.new()
+		_shield_dome.name = "AegisShieldDome"
+		var sm := SphereMesh.new(); sm.radius = 1.35; sm.height = 2.5; sm.radial_segments = 16; sm.rings = 10
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(col, 0.26)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		sm.material = mat
+		_shield_dome.mesh = sm
+		_shield_dome.position = Vector3(0.0, 0.3, 0.0)
+		_player.add_child(_shield_dome)
+	if _shield_dome:
+		_shield_dome.visible = true
 
 func _spawn_pulse_sphere(at: Vector3, col: Color, target_radius: float, dur: float) -> void:
 	if get_tree().current_scene == null:
@@ -144,8 +179,19 @@ func _spawn_beacon(at: Vector3, col: Color) -> void:
 	tw.tween_callback(mi.queue_free)
 
 func _process(delta: float) -> void:
+	_local_mana = minf(100.0, _local_mana + 8.5 * delta)
 	if _beta_timer > 0.0:
 		_beta_timer -= delta
 		if _beta_timer <= 0.0 and _player:
 			_player.set("walk_speed", _base_walk)
 			_player.set("run_speed", _base_run)
+			_player.set("swim_speed", _base_swim)
+	if _shield_timer > 0.0:
+		_shield_timer -= delta
+		if _shield_dome != null:
+			_shield_dome.rotate_y(delta * 1.4)
+		if _shield_timer <= 0.0:
+			if _player:
+				_player.set("shield_active", false)
+			if _shield_dome != null:
+				_shield_dome.visible = false

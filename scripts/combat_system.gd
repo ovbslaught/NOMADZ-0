@@ -30,8 +30,12 @@ var _model_root: Node3D
 var _sword_rig: Node3D
 var _gun_rig: Node3D
 var _cannon_rig: Node3D
+var _proton_rig: Node3D
+var _charge_orb: MeshInstance3D
 var _swing_pivot: Node3D
 var _swing_t: float = 0.0
+var _air_slamming: bool = false
+var _hitstop_t: float = 0.0
 
 func _ready() -> void:
 	_player = get_parent() as CharacterBody3D
@@ -108,21 +112,49 @@ func _build_gun_rig() -> void:
 	add_child(_gun_rig)
 
 func _upgrade_proton_blade_visual() -> void:
-	if _blade == null:
-		return
+	_proton_rig = Node3D.new()
+	_proton_rig.name = "ProtonBladePlasmaRig"
+	# Articulated hilt + glowing dual-core plasma blade + light
+	var hilt := MeshInstance3D.new()
+	var hc := CylinderMesh.new(); hc.top_radius = 0.045; hc.bottom_radius = 0.05; hc.height = 0.28
+	var hm := StandardMaterial3D.new(); hm.albedo_color = Color(0.12, 0.14, 0.2); hm.metallic = 0.9; hm.roughness = 0.2
+	hc.material = hm; hilt.mesh = hc; hilt.rotation_degrees.x = 90
+	_proton_rig.add_child(hilt)
+
 	var core := MeshInstance3D.new()
-	var pm := PrismMesh.new(); pm.size = Vector3(0.06, 1.45, 0.16)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(0.15, 0.95, 1.0)
-	m.emission_enabled = true; m.emission = Color(0.25, 0.95, 1.0); m.emission_energy_multiplier = 3.0
-	pm.material = m; core.mesh = pm
-	core.rotation_degrees = Vector3(-90, 0, 0); core.position = Vector3(0, 0, -0.78)
-	var old_mi := _blade.get_child(0) as MeshInstance3D
-	if old_mi != null:
-		old_mi.mesh = pm
-		old_mi.rotation_degrees = Vector3(-90, 0, 0)
-		old_mi.position = Vector3(0, 0, -0.78)
+	var pm := PrismMesh.new(); pm.size = Vector3(0.035, 1.55, 0.09)
+	var cm := StandardMaterial3D.new()
+	cm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cm.albedo_color = Color(0.92, 1.0, 1.0)
+	pm.material = cm; core.mesh = pm
+	core.rotation_degrees = Vector3(-90, 0, 0); core.position = Vector3(0, 0, -0.88)
+	_proton_rig.add_child(core)
+
+	var sheath := MeshInstance3D.new()
+	var sm := PrismMesh.new(); sm.size = Vector3(0.085, 1.65, 0.20)
+	var shm := StandardMaterial3D.new()
+	shm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shm.albedo_color = Color(0.15, 0.92, 1.0, 0.48)
+	shm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.material = shm; sheath.mesh = sm
+	sheath.rotation_degrees = Vector3(-90, 0, 0); sheath.position = Vector3(0, 0, -0.90)
+	_proton_rig.add_child(sheath)
+
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(0.2, 0.95, 1.0)
+	glow.light_energy = 1.8
+	glow.omni_range = 6.5
+	glow.position = Vector3(0, 0, -0.8)
+	_proton_rig.add_child(glow)
+
+	_proton_rig.visible = false
+	_swing_pivot.add_child(_proton_rig)
+	if _blade != null:
+		var old_mi := _blade.get_child(0) as MeshInstance3D
+		if old_mi != null:
+			old_mi.mesh = pm
+			old_mi.rotation_degrees = Vector3(-90, 0, 0)
+			old_mi.position = Vector3(0, 0, -0.78)
 
 func _upgrade_arm_cannon_visual() -> void:
 	if _cannon == null:
@@ -145,6 +177,13 @@ func _upgrade_arm_cannon_visual() -> void:
 	var old_mi := _cannon.get_child(0) as MeshInstance3D
 	if old_mi != null:
 		old_mi.visible = false
+	_charge_orb = MeshInstance3D.new()
+	var csp := SphereMesh.new(); csp.radius = 0.18; csp.height = 0.36; csp.radial_segments = 14; csp.rings = 8
+	var cmat := StandardMaterial3D.new(); cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cmat.albedo_color = Color(0.2, 0.95, 1.0, 0.85); cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	csp.material = cmat; _charge_orb.mesh = csp; _charge_orb.position = Vector3(0, 0, -0.45)
+	_charge_orb.visible = false
+	_cannon_rig.add_child(_charge_orb)
 	_cannon.add_child(_cannon_rig)
 
 func current_weapon_name() -> String:
@@ -154,49 +193,51 @@ func cycle_weapon(step: int = 1) -> int:
 	return set_weapon_mode((weapon_mode + step) % WEAPON_NAMES.size())
 
 func set_weapon_mode(mode: int) -> int:
-	weapon_mode = clampi(mode, 0, WEAPON_NAMES.size() - 1)
+	var n := WEAPON_NAMES.size()
+	weapon_mode = ((mode % n) + n) % n
 	_sword_rig.visible = (weapon_mode == WeaponMode.SWORD)
 	_gun_rig.visible = (weapon_mode == WeaponMode.GUN)
+	if _proton_rig:
+		_proton_rig.visible = (weapon_mode == WeaponMode.PROTON_BLADE)
 	var vis_node: Node3D = null
 	if weapon_mode == WeaponMode.SWORD:
 		vis_node = _sword_rig
 	elif weapon_mode == WeaponMode.GUN:
 		vis_node = _gun_rig
+	elif weapon_mode == WeaponMode.PROTON_BLADE:
+		vis_node = _proton_rig
 	if _gear and _gear.has_method("trigger_digitize_fx"):
 		_gear.call("trigger_digitize_fx", current_weapon_name(), vis_node)
 	weapon_changed.emit(weapon_mode, current_weapon_name())
 	return weapon_mode
 
 func trigger_light_attack() -> bool:
+	if weapon_mode in [WeaponMode.GUN, WeaponMode.ARM_CANNON]:
+		return fire_blaster()
 	if _attack_cool > 0.0:
 		return false
 	match weapon_mode:
 		WeaponMode.MELEE:
 			return _do_beatemup_strike(false)
 		WeaponMode.PROTON_BLADE:
-			if _blade and _blade.has_method("swing"):
-				if bool(_blade.call("swing")):
-					_attack_cool = 0.32
-					_forward_lunge(5.0)
-					_spawn_arc_vfx(Color(0.2, 0.95, 1.0), 2.5)
-					return true
-			return _do_beatemup_strike(false)
+			return _do_proton_blade_combo(false)
 		WeaponMode.SWORD:
 			return _do_sword_slash()
-		WeaponMode.GUN:
-			return fire_blaster()
-		WeaponMode.ARM_CANNON:
-			return fire_blaster() # quick shot on tap
 	return false
 
 func trigger_heavy_attack() -> bool:
+	if weapon_mode in [WeaponMode.GUN, WeaponMode.ARM_CANNON]:
+		return _fire_plasma_cannon_burst()
 	if _attack_cool > 0.0:
 		return false
+	# Midair heavy melee / sword / proton slam -> Meteor Ground Slam!
+	if _player and not _player.is_on_floor() and not bool(_player.get("is_in_water")) and weapon_mode in [WeaponMode.MELEE, WeaponMode.PROTON_BLADE, WeaponMode.SWORD]:
+		return _start_air_meteor_slam()
 	match weapon_mode:
-		WeaponMode.GUN:
-			return _fire_plasma_cannon_burst()
-		WeaponMode.ARM_CANNON:
-			return _fire_plasma_cannon_burst()
+		WeaponMode.PROTON_BLADE:
+			return _do_proton_blade_combo(true)
+		WeaponMode.SWORD:
+			return _fire_sword_energy_wave()
 		_:
 			return _do_beatemup_strike(true)
 
@@ -243,6 +284,61 @@ func _fire_plasma_cannon_burst() -> bool:
 			p.global_position = _player.global_position + Vector3(0, 0.35, 0) + dir * 0.85
 	_spawn_arc_vfx(Color(1.0, 0.45, 0.12), 1.6)
 	return true
+
+func _do_proton_blade_combo(whirlwind: bool) -> bool:
+	if _blade and _blade.has_method("swing"):
+		_blade.call("swing")
+	_attack_cool = 0.42 if whirlwind else 0.24
+	_swing_t = 0.26
+	combo_step = 3 if whirlwind else ((combo_step + 1) % 3)
+	_combo_reset_t = 0.85
+	_forward_lunge(7.5 if whirlwind else 6.0)
+	var col: Color = Color(1.0, 0.25, 0.88) if whirlwind else [Color(0.15, 0.95, 1.0), Color(0.35, 0.85, 1.0), Color(0.85, 0.3, 1.0)][combo_step]
+	var reach: float = 4.2 if whirlwind else (3.1 + combo_step * 0.25)
+	var arc: float = 360.0 if whirlwind else 155.0
+	var dmg: float = 58.0 if whirlwind else (32.0 + combo_step * 10.0)
+	_spawn_arc_vfx(col, reach * 0.9)
+	_trigger_voxel_shatter(_player.global_position + _facing_dir() * 2.4, 4.6 if whirlwind else 3.2, 18.0 if whirlwind else 13.0, col)
+	_melee_sweep(dmg, reach, arc, 14.0 if whirlwind else 8.5, 6.0 if whirlwind else 2.8)
+	return true
+
+func _fire_sword_energy_wave() -> bool:
+	if _player == null:
+		return false
+	_attack_cool = 0.46
+	_swing_t = 0.26
+	_forward_lunge(5.0)
+	var aim := _aim_dir()
+	var col := Color(0.55, 0.92, 1.0)
+	_spawn_arc_vfx(col, 3.2)
+	var p: Area3D = PROJECTILE.new()
+	p.setup(aim, 44.0, 48.0, _player, col)
+	if get_tree().current_scene:
+		get_tree().current_scene.add_child(p)
+		p.global_position = _player.global_position + Vector3(0, 0.4, 0) + aim * 1.1
+		p.scale = Vector3(5.5, 0.65, 2.2) # Wide glowing horizontal crescent sword wave!
+	_trigger_voxel_shatter(_player.global_position + _facing_dir() * 2.5, 3.5, 14.0, col)
+	_melee_sweep(40.0, 3.4, 150.0, 12.0, 4.0)
+	return true
+
+func _start_air_meteor_slam() -> bool:
+	if _player == null:
+		return false
+	_attack_cool = 0.55
+	_air_slamming = true
+	_player.velocity.y = -34.0
+	_spawn_arc_vfx(Color(1.0, 0.45, 0.12), 2.4)
+	return true
+
+func _finish_air_meteor_slam() -> void:
+	_air_slamming = false
+	if _player == null:
+		return
+	var col := Color(1.0, 0.35, 0.15)
+	_spawn_arc_vfx(col, 5.5)
+	_trigger_voxel_shatter(_player.global_position, 6.5, 24.0, col)
+	_melee_sweep(72.0, 5.8, 360.0, 20.0, 10.5)
+	combo_changed.emit(4, "METEOR SLAM", 72.0)
 
 func _do_sword_slash() -> bool:
 	_attack_cool = 0.28
@@ -322,6 +418,8 @@ func _melee_sweep(dmg: float, reach: float, arc_deg: float, kb: float, lift: flo
 		if target.has_method("apply_knockback"):
 			var push_dir := flat_to.normalized() if flat_to.length() > 0.05 else fwd
 			target.call("apply_knockback", push_dir * kb + Vector3.UP * lift)
+		if dealt > 0.0:
+			_hitstop_t = 0.032
 		combo_changed.emit(maxi(1, combo_step + 1), String(target.name), dealt)
 
 func _spawn_arc_vfx(col: Color, radius: float) -> void:
@@ -347,14 +445,25 @@ func _spawn_arc_vfx(col: Color, radius: float) -> void:
 func _process(delta: float) -> void:
 	_attack_cool = maxf(0.0, _attack_cool - delta)
 	_gun_cool = maxf(0.0, _gun_cool - delta)
+	if _hitstop_t > 0.0:
+		_hitstop_t -= delta
+	if _air_slamming and _player != null:
+		if _player.is_on_floor() or bool(_player.get("is_in_water")):
+			_finish_air_meteor_slam()
 	if _combo_reset_t > 0.0:
 		_combo_reset_t -= delta
 		if _combo_reset_t <= 0.0:
 			combo_step = 0
 	if _swing_t > 0.0:
 		_swing_t = maxf(0.0, _swing_t - delta)
-		_swing_pivot.rotation.y = lerpf(-1.6, 1.4, 1.0 - _swing_t / 0.24)
+		var dir_sign := -1.0 if (combo_step % 2 == 1) else 1.0
+		_swing_pivot.rotation.y = lerpf(-1.65 * dir_sign, 1.55 * dir_sign, 1.0 - _swing_t / 0.26)
 	else:
 		_swing_pivot.rotation.y = lerpf(_swing_pivot.rotation.y, 0.0, minf(1.0, delta * 14.0))
 	if _cannon_rig:
 		_cannon_rig.visible = _charging or (weapon_mode == WeaponMode.ARM_CANNON)
+	if _charge_orb and _cannon:
+		_charge_orb.visible = _charging
+		if _charging:
+			var lvl: int = int(_cannon.call("charge_level"))
+			_charge_orb.scale = Vector3.ONE * (0.7 + float(lvl) * 0.55)

@@ -27,10 +27,11 @@ const HUD_SCRIPT := preload("res://scripts/action_hud.gd")
 # Merged-scene waterline is y=0 (norfolk Ocean plane; docs/scene_set_traversal).
 # Lower bound allows deep-ocean diving while keeping underground hub (y=-70) dry.
 const WATER_LEVEL_Y := 0.0
-const WATER_FLOOR_Y := -62.0
+const WATER_FLOOR_Y := -420.0
 const SWIM_FLOAT_Y := 0.15
-const SWIM_VERTICAL_SPEED := 3.5
-const SWIM_DIVE_SPEED := 6.5
+const SWIM_VERTICAL_SPEED := 5.0
+const SWIM_DIVE_SPEED := 10.5
+const SWIM_ASCEND_SPEED := 9.5
 const CROUCH_HEIGHT := 1.0 # CharacterCrouch3D.gd crouch_height
 const WALL_RUN_MAX_TIME := 1.2 # playercontroller.gd wall_run_max_time
 const WALL_RUN_GRAVITY_SCALE := 0.25 # playercontroller.gd
@@ -45,21 +46,24 @@ signal action_triggered(action_name: StringName)
 @export var walk_speed: float = 9.0
 @export var run_speed: float = 20.0
 @export var crawl_speed: float = 2.5
-@export var swim_speed: float = 8.0
-@export var fly_speed: float = 15.0
+@export var swim_speed: float = 9.5
+@export var swim_boost_speed: float = 18.5
+@export var fly_speed: float = 18.0
 @export var drive_speed: float = 25.0
-@export var jump_velocity: float = 6.0
+@export var jump_velocity: float = 8.2
 @export var acceleration: float = 12.0
 @export var friction: float = 14.0
 @export var rotation_speed: float = 10.0
 
 @export_group("Double Jump / Dash")
-@export var double_jump_velocity: float = 6.0
-@export var dash_velocity: float = 25.0
-@export var dash_duration: float = 0.2
-@export var dash_cooldown: float = 0.26 # was 1.0: two charges you could never spend twice
-@export var coyote_time: float = 0.12
-@export var jump_buffer_time: float = 0.15
+@export var double_jump_velocity: float = 8.6
+@export var dash_velocity: float = 29.0
+@export var double_dash_velocity: float = 35.0
+@export var dash_duration: float = 0.20
+@export var dash_cooldown: float = 0.16 # snappy double-dash chain window
+@export var dash_regen_seconds: float = 1.15
+@export var coyote_time: float = 0.14
+@export var jump_buffer_time: float = 0.16
 @export var fall_gravity_scale: float = 1.6
 @export var terminal_fall_speed: float = 60.0
 
@@ -81,8 +85,14 @@ var current_health: float = 100.0
 var state: int = MovementState.IDLE
 var jumps_remaining: int = 2
 var dashes_remaining: int = 2
+var dash_chain: int = 0
 var dash_timer: float = 0.0
 var dash_cooldown_timer: float = 0.0
+var _dash_regen_t: float = 0.0
+var _dash_dir3: Vector3 = Vector3.FORWARD
+var _bubble_t: float = 0.0
+var _dive_light: SpotLight3D = null
+var shield_active: bool = false
 var is_in_water: bool = false
 var is_diving: bool = false
 var _pitch: float = 0.0
@@ -137,22 +147,30 @@ func _joy_axis_dead(axis: int, deadzone: float = 0.16) -> float:
 			best = v
 	return best if absf(best) >= deadzone else 0.0
 
-static func water_state(y: float, was_in_water: bool, on_floor: bool) -> bool:
+static func water_state(y: float, was_in_water: bool, on_floor: bool, pos_x: float = 0.0, pos_z: float = -600.0) -> bool:
 	if y <= WATER_FLOOR_Y:
+		return false
+	# Keep Norfolk underground hub (under land near x=0, z=-290, y=-70) dry while allowing deep dives offshore & around Arcade Island!
+	if y < -62.0 and absf(pos_x) < 260.0 and pos_z > -440.0 and pos_z < -100.0:
 		return false
 	if was_in_water: # hysteresis: buoyancy rests at +0.15, exit above +0.8 or on shore
 		return y <= WATER_LEVEL_Y + 0.8 and not (on_floor and y > 0.25)
 	return y < WATER_LEVEL_Y
 
-static func swim_target_y(y: float, up: bool, down: bool, on_floor: bool) -> float:
+static func swim_target_y(y: float, up: bool, down: bool, on_floor: bool, aim_pitch_y: float = 0.0, move_mag: float = 0.0) -> float:
 	var target_y := 0.0
 	if up and not down:
-		target_y = SWIM_DIVE_SPEED if y < SWIM_FLOAT_Y + 0.9 else 0.0
+		target_y = SWIM_ASCEND_SPEED if y < SWIM_FLOAT_Y + 1.2 else 0.0
 	elif down and not up:
 		target_y = -SWIM_DIVE_SPEED
+	elif move_mag > 0.15 and absf(aim_pitch_y) > 0.15:
+		# Pitch-steered 3D free swimming toward camera look angle
+		target_y = clampf(aim_pitch_y * SWIM_DIVE_SPEED * move_mag, -SWIM_DIVE_SPEED, SWIM_ASCEND_SPEED)
+		if y > SWIM_FLOAT_Y and target_y > 0.0:
+			target_y = 0.0
 	else:
-		# Float gently when near surface; hold neutral buoyancy when deep diving!
-		target_y = clampf((SWIM_FLOAT_Y - y) * 2.0, -1.0, 1.0) if y > -1.0 else 0.0
+		# Gentle buoyancy near surface; neutral buoyancy when deep diving!
+		target_y = clampf((SWIM_FLOAT_Y - y) * 2.0, -1.0, 1.0) if y > -1.2 else 0.0
 	if on_floor and target_y < 0.0:
 		target_y = 0.0
 	return target_y
@@ -248,7 +266,20 @@ func _ready() -> void:
 	_hud = HUD_SCRIPT.new()
 	_hud.name = "ActionHUD"
 	add_child(_hud)
+	_init_dive_light()
 	_init_footstep_audio()
+
+func _init_dive_light() -> void:
+	var host: Node3D = _camera_pivot if _camera_pivot != null else self
+	_dive_light = SpotLight3D.new()
+	_dive_light.name = "DiveHeadlamp"
+	_dive_light.light_color = Color(0.42, 0.92, 1.0)
+	_dive_light.light_energy = 0.0
+	_dive_light.spot_range = 95.0
+	_dive_light.spot_angle = 44.0
+	_dive_light.position = Vector3(0.0, 0.25, -0.35)
+	_dive_light.visible = false
+	host.add_child(_dive_light)
 
 func _init_footstep_audio() -> void:
 	_step_audio = AudioStreamPlayer3D.new()
@@ -351,11 +382,21 @@ func _physics_process(delta: float) -> void:
 		_pitch = clampf(_pitch - look.y * stick_look_speed * delta, deg_to_rad(min_pitch), deg_to_rad(max_pitch))
 		if _camera_pivot:
 			_camera_pivot.rotation.x = _pitch
-	if _joy_just_pressed(JOY_BUTTON_Y):
+	if (_joy_pressed(JOY_BUTTON_LEFT_SHOULDER) and _joy_just_pressed(JOY_BUTTON_Y)) or _joy_just_pressed(JOY_BUTTON_BACK):
 		_set_state(MovementState.FLYING if state != MovementState.FLYING else MovementState.WALKING)
 	dash_timer -= delta
 	dash_cooldown_timer -= delta
+	# Regenerate dash charges smoothly while airborne or deep-ocean swimming
+	if dashes_remaining < 2 and state != MovementState.DASHING:
+		var regen_rate := 1.45 if is_in_water else 1.0
+		_dash_regen_t += delta * regen_rate
+		if _dash_regen_t >= dash_regen_seconds:
+			_dash_regen_t = 0.0
+			dashes_remaining = mini(2, dashes_remaining + 1)
+	else:
+		_dash_regen_t = 0.0
 	_detect_environment()
+	_update_underwater_fx(delta)
 	_apply_crouch(state == MovementState.CROUCHING)
 	if _crouched and is_on_floor() and state in [MovementState.IDLE, MovementState.WALKING, MovementState.RUNNING]:
 		_set_state(MovementState.CROUCHING)
@@ -363,7 +404,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor():
 		_wall_run_spent = false
 		_wall_run_timer = 0.0
-	if InputMap.has_action("gear_blade") and Input.is_action_just_pressed("gear_blade") and _blade:
+	if ((InputMap.has_action("gear_blade") and Input.is_action_just_pressed("gear_blade")) or _joy_just_pressed(JOY_BUTTON_RIGHT_STICK)) and _blade:
 		if _combat:
 			_combat.call("set_weapon_mode", 1)
 			_combat.call("trigger_light_attack")
@@ -371,32 +412,37 @@ func _physics_process(delta: float) -> void:
 			_blade.swing()
 			action_triggered.emit(&"attack")
 	if _combat:
-		if Input.is_action_just_pressed("melee_light") or _joy_just_pressed(JOY_BUTTON_RIGHT_STICK):
+		var lb_held := _joy_pressed(JOY_BUTTON_LEFT_SHOULDER)
+		if Input.is_action_just_pressed("melee_light") or (not lb_held and _joy_just_pressed(JOY_BUTTON_Y)):
 			_combat.call("trigger_light_attack")
-		if Input.is_action_just_pressed("melee_heavy"):
+		if Input.is_action_just_pressed("melee_heavy") or _joy_just_pressed(JOY_BUTTON_RIGHT_SHOULDER):
 			_combat.call("trigger_heavy_attack")
-		if Input.is_action_just_pressed("weapon_cycle"):
+		if Input.is_action_just_pressed("weapon_cycle") or _joy_just_pressed(JOY_BUTTON_DPAD_RIGHT):
 			_combat.call("cycle_weapon", 1)
+		elif _joy_just_pressed(JOY_BUTTON_DPAD_LEFT):
+			_combat.call("cycle_weapon", -1)
 		for k_idx in 5:
 			if Input.is_physical_key_pressed(KEY_1 + k_idx):
 				_combat.call("set_weapon_mode", k_idx)
 	if _power:
-		if Input.is_action_just_pressed("spell_cycle"):
+		if Input.is_action_just_pressed("spell_cycle") or _joy_just_pressed(JOY_BUTTON_DPAD_DOWN):
 			_power.call("cycle_spell", 1)
-		if Input.is_action_just_pressed("spell_cast"):
+		if Input.is_action_just_pressed("spell_cast") or _joy_just_pressed(JOY_BUTTON_DPAD_UP):
 			_power.call("cast_spell", -1)
 	var lt_now := _joy_axis_dead(JOY_AXIS_TRIGGER_LEFT, 0.35) > 0.35
 	var lt_just := lt_now and not _lt_prev
 	var lt_rel := (not lt_now) and _lt_prev
 	_lt_prev = lt_now
-	if InputMap.has_action("gear_cannon") and _cannon:
-		if Input.is_action_just_pressed("gear_cannon") or lt_just:
+	if _cannon:
+		var kc_press := InputMap.has_action("gear_cannon") and Input.is_action_just_pressed("gear_cannon")
+		var kc_rel := InputMap.has_action("gear_cannon") and Input.is_action_just_released("gear_cannon")
+		if kc_press or lt_just:
 			if _combat:
 				_combat.call("begin_ranged_charge")
 			else:
 				_cannon.begin_charge()
 			action_triggered.emit(&"shoot")
-		elif Input.is_action_just_released("gear_cannon") or lt_rel:
+		elif kc_rel or lt_rel:
 			if _combat:
 				_combat.call("release_ranged_charge", _aim_dir())
 			else:
@@ -408,10 +454,6 @@ func _physics_process(delta: float) -> void:
 	input_dir.y = Input.get_action_strength("move_back") - Input.get_action_strength("move_forward")
 	var lx := _joy_axis_dead(JOY_AXIS_LEFT_X)
 	var ly := _joy_axis_dead(JOY_AXIS_LEFT_Y)
-	if _joy_pressed(JOY_BUTTON_DPAD_RIGHT): lx = 1.0
-	elif _joy_pressed(JOY_BUTTON_DPAD_LEFT): lx = -1.0
-	if _joy_pressed(JOY_BUTTON_DPAD_DOWN): ly = 1.0
-	elif _joy_pressed(JOY_BUTTON_DPAD_UP): ly = -1.0
 	if Vector2(lx, ly).length() > input_dir.length():
 		input_dir = Vector2(lx, ly)
 	var basis_y := Basis(Vector3.UP, rotation.y)
@@ -423,7 +465,7 @@ func _physics_process(delta: float) -> void:
 
 	_handle_flip(dir3)
 	if is_on_floor() and not _was_floor:
-		jumps_remaining = 2; dashes_remaining = 2
+		jumps_remaining = 2; dashes_remaining = 2; dash_chain = 0
 	_was_floor = is_on_floor()
 	_coyote = coyote_time if is_on_floor() else maxf(_coyote - delta, 0.0)
 	_jump_buffer = maxf(_jump_buffer - delta, 0.0)
@@ -431,7 +473,7 @@ func _physics_process(delta: float) -> void:
 		_jump_buffer = jump_buffer_time
 	if _jump_buffer > 0.0 and _handle_jump():
 		_jump_buffer = 0.0
-	if (Input.is_action_just_pressed("dash") or _joy_just_pressed(JOY_BUTTON_B) or _joy_just_pressed(JOY_BUTTON_RIGHT_SHOULDER)) and dashes_remaining > 0 and dash_cooldown_timer <= 0.0:
+	if (Input.is_action_just_pressed("dash") or _joy_just_pressed(JOY_BUTTON_B)) and dashes_remaining > 0 and dash_cooldown_timer <= 0.0:
 		_handle_dash(dir3)
 	# playercontroller.gd wall-run: air + moving into a wall, 1.2 s, 0.25 gravity.
 	# Spent until landing, so expiry cannot retrigger the same wall forever.
@@ -454,22 +496,29 @@ func _physics_process(delta: float) -> void:
 
 	match state:
 		MovementState.SWIMMING:
+			var want_up := Input.is_action_pressed("jump") or _joy_pressed(JOY_BUTTON_A)
 			var want_down := Input.is_action_pressed("crouch") or Input.is_action_pressed("flydown") or _joy_pressed(JOY_BUTTON_X)
 			is_diving = want_down or global_position.y < -0.6
-			var target_y := swim_target_y(global_position.y, Input.is_action_pressed("jump") or _joy_pressed(JOY_BUTTON_A), want_down, is_on_floor())
-			velocity.y = lerpf(velocity.y, target_y, 1.0 - exp(-8.0 * delta))
+			var aim_y := _aim_dir().y if input_dir.y < -0.15 else 0.0
+			var target_y := swim_target_y(global_position.y, want_up, want_down, is_on_floor(), aim_y, input_dir.length())
+			velocity.y = lerpf(velocity.y, target_y, 1.0 - exp(-9.0 * delta))
+			# Breach/dolphin-leap out of the waves if ascending fast right at surface!
+			if want_up and global_position.y > -0.55 and velocity.y > 4.0:
+				velocity.y = jump_velocity * 1.05
+				jumps_remaining = 1
+				_spawn_mobility_ring(Color(0.25, 0.92, 1.0), 1.4)
 		MovementState.FLYING:
 			is_diving = false
-			var vertical := Input.get_axis("flydown", "flyup")
-			if _joy_pressed(JOY_BUTTON_A):
+			var vertical := Input.get_axis("flydown", "flyup") if (InputMap.has_action("flydown") and InputMap.has_action("flyup")) else 0.0
+			if _joy_pressed(JOY_BUTTON_A) or Input.is_action_pressed("jump"):
 				vertical = 1.0
 			if Input.is_action_pressed("crouch") or _joy_pressed(JOY_BUTTON_X):
-				if not (Input.is_action_pressed("flyup") or _joy_pressed(JOY_BUTTON_A)):
+				if not (_joy_pressed(JOY_BUTTON_A) or Input.is_action_pressed("jump")):
 					vertical = -1.0
 			velocity.y = vertical * fly_speed
 		MovementState.DASHING:
 			if is_in_water:
-				velocity.y = lerpf(velocity.y, _aim_dir().y * dash_velocity * 0.55, 0.5)
+				velocity = _dash_dir3 * (double_dash_velocity * 0.85 if dash_chain >= 2 else dash_velocity * 0.85)
 			else:
 				velocity.y = 0.0 # level air dash
 			if dash_timer <= 0.0:
@@ -498,8 +547,8 @@ func _physics_process(delta: float) -> void:
 		_model.rotation.x = lerpf(_model.rotation.x, want_dive_pitch, minf(1.0, delta * 8.0))
 
 func _detect_environment() -> void:
-	# Real waterline test (see WATER_LEVEL_Y); no WaterArea3D exists in scene.
-	is_in_water = water_state(global_position.y, is_in_water, is_on_floor())
+	# Real waterline test (see WATER_LEVEL_Y); deep ocean offshore + Arcade Island abyss, Norfolk underground stays dry.
+	is_in_water = water_state(global_position.y, is_in_water, is_on_floor(), global_position.x, global_position.z)
 	floor_snap_length = 0.0 if is_in_water else 0.2
 	# Preserve explicit flight, dash, and driving states from ambient locomotion rules.
 	if state in [MovementState.FLYING, MovementState.DASHING, MovementState.DRIVING]:
@@ -518,6 +567,57 @@ func _detect_environment() -> void:
 	elif state == MovementState.IDLE and not is_on_floor():
 		_set_state(MovementState.JUMPING)
 
+func _update_underwater_fx(delta: float) -> void:
+	var depth := maxf(0.0, -global_position.y) if is_in_water else 0.0
+	if _dive_light != null:
+		var want_lamp := is_in_water and depth > 4.5
+		_dive_light.visible = want_lamp
+		if want_lamp:
+			_dive_light.light_energy = clampf((depth - 4.0) * 0.14, 1.0, 4.8)
+	if is_in_water and velocity.length() > 1.5:
+		_bubble_t -= delta
+		if _bubble_t <= 0.0:
+			_bubble_t = 0.07 if state == MovementState.DASHING else 0.18
+			_spawn_bubble()
+
+func _spawn_bubble() -> void:
+	if get_tree().current_scene == null:
+		return
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	var r := randf_range(0.05, 0.14)
+	sm.radius = r; sm.height = r * 2.0; sm.radial_segments = 8; sm.rings = 4
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.55, 0.96, 1.0, 0.65)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.material = mat; mi.mesh = sm
+	get_tree().current_scene.add_child(mi)
+	mi.global_position = global_position + Vector3(randf_range(-0.35, 0.35), randf_range(-0.2, 0.4), randf_range(-0.35, 0.35))
+	var tw := mi.create_tween()
+	tw.tween_property(mi, "global_position:y", mi.global_position.y + randf_range(2.2, 4.8), 0.9)
+	tw.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.9)
+	tw.tween_callback(mi.queue_free)
+
+func _spawn_mobility_ring(col: Color, radius: float = 1.2) -> void:
+	if get_tree().current_scene == null:
+		return
+	var mi := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = radius * 0.55; tm.outer_radius = radius * 0.72
+	tm.rings = 18; tm.ring_segments = 6
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(col, 0.85)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tm.material = m; mi.mesh = tm
+	get_tree().current_scene.add_child(mi)
+	mi.global_position = global_position - Vector3(0, 0.5, 0)
+	var tw := mi.create_tween()
+	tw.tween_property(mi, "scale", Vector3.ONE * 1.9, 0.22)
+	tw.parallel().tween_property(m, "albedo_color:a", 0.0, 0.22)
+	tw.tween_callback(mi.queue_free)
+
 func is_wall_running() -> bool:
 	return _wall_run_timer > 0.0
 
@@ -531,7 +631,8 @@ func _current_speed() -> float:
 		MovementState.CROUCHING:
 			return crawl_speed
 		MovementState.SWIMMING:
-			return swim_speed * board_mult
+			var want_boost := Input.is_action_pressed("sprint") or _joy_pressed(JOY_BUTTON_LEFT_STICK) or _joy_axis_dead(JOY_AXIS_TRIGGER_RIGHT, 0.35) > 0.35
+			return (swim_boost_speed if want_boost else swim_speed) * board_mult
 		MovementState.FLYING:
 			return fly_speed * board_mult
 		MovementState.DRIVING:
@@ -546,7 +647,7 @@ func _handle_jump() -> bool:
 	if state == MovementState.FLYING:
 		velocity.y = jump_velocity
 	elif state == MovementState.SWIMMING:
-		velocity.y = jump_velocity * 0.5
+		velocity.y = SWIM_ASCEND_SPEED
 	elif is_on_floor() or _coyote > 0.0:
 		velocity.y = jump_velocity
 		jumps_remaining = 1; _coyote = 0.0
@@ -555,28 +656,53 @@ func _handle_jump() -> bool:
 		velocity.y = double_jump_velocity
 		jumps_remaining -= 1
 		_set_state(MovementState.JUMPING)
+		_spawn_mobility_ring(Color(0.2, 0.95, 1.0), 1.35)
+		action_triggered.emit(&"double_jump")
+		return true
 	elif jumps_remaining >= 2:
 		# Walked off a ledge past coyote: still owe him the air jump.
 		velocity.y = double_jump_velocity
 		jumps_remaining = 0
 		_set_state(MovementState.JUMPING)
+		_spawn_mobility_ring(Color(0.2, 0.95, 1.0), 1.35)
+		action_triggered.emit(&"double_jump")
+		return true
 	else:
 		return false # keep the buffer alive for the landing
 	action_triggered.emit(&"jump")
 	return true
 
 func _handle_dash(direction: Vector3) -> void:
-	if direction.length() < 0.01:
-		direction = -global_basis.z
+	var is_second_dash := (dashes_remaining <= 1)
+	dash_chain = 2 if is_second_dash else 1
+	if is_in_water:
+		_dash_dir3 = _aim_dir().normalized()
+		if _dash_dir3.length() < 0.01:
+			_dash_dir3 = -global_basis.z
+		var w_spd := double_dash_velocity * 0.85 if is_second_dash else dash_velocity * 0.85
+		velocity = _dash_dir3 * w_spd
+		for _b in (6 if is_second_dash else 3):
+			_spawn_bubble()
 	else:
-		direction = direction.normalized()
-	velocity.x = direction.x * dash_velocity
-	velocity.z = direction.z * dash_velocity
-	dashes_remaining -= 1
-	dash_timer = dash_duration
+		if direction.length() < 0.01:
+			direction = -global_basis.z
+		else:
+			direction = direction.normalized()
+		_dash_dir3 = direction
+		var spd := double_dash_velocity if is_second_dash else dash_velocity
+		velocity.x = direction.x * spd
+		velocity.z = direction.z * spd
+	dashes_remaining = maxi(0, dashes_remaining - 1)
+	dash_timer = dash_duration * (1.2 if is_second_dash else 1.0)
 	dash_cooldown_timer = dash_cooldown
 	_set_state(MovementState.DASHING)
-	action_triggered.emit(&"dash")
+	_spawn_mobility_ring(Color(1.0, 0.3, 0.88) if is_second_dash else Color(0.2, 0.95, 1.0), 1.8 if is_second_dash else 1.25)
+	if is_second_dash:
+		# Sonic double-dash kicks nearby destructible voxels!
+		for vw in get_tree().get_nodes_in_group(&"voxel_world"):
+			if vw.has_method("explode_at"):
+				vw.call("explode_at", global_position + _dash_dir3 * 1.6, 2.8, 12.0, Color(1.0, 0.3, 0.88))
+	action_triggered.emit(&"double_dash" if is_second_dash else &"dash")
 
 func _handle_flip(direction: Vector3) -> void:
 	if not can_flip or direction.length() < 0.1:
@@ -591,7 +717,8 @@ func _handle_flip(direction: Vector3) -> void:
 
 func take_damage(amount: float, _source: Node = null) -> float:
 	# VultureDamage.apply calls take_damage(amount, source) and reads the result.
-	var dealt := clampf(amount, 0.0, current_health)
+	var eff := amount * 0.45 if shield_active else amount
+	var dealt := clampf(eff, 0.0, current_health)
 	current_health -= dealt
 	health_changed.emit(current_health, max_health)
 	if current_health <= 0.0:

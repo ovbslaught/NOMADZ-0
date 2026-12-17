@@ -72,13 +72,11 @@ func _region_arcade_island() -> void:
 	var r := _load("res://arcade_island.tscn")
 	if r == null:
 		return
-	_free_named(r, ["Player"])  # uncolored astronaut: one player only
+	_free_named(r, ["Player", "SpaceNebulaNursery"])  # uncolored astronaut + space sky off in Norfolk
 	_strip_dupes(r)
 	r.position = Vector3(600, 0, -4200)  # out in the ocean, north of Norfolk
 	add_child(r)
-	# Starter island script builds a procedural "DeepSpace" node (sphere
-	# near-stars, pink RedWorld, Moon). Brett's sky is the EXR only.
-	_free_named(r, ["DeepSpace"])
+	_free_named(r, ["DeepSpace", "ArcadeOcean"])  # Norfolk already owns the unified Chesapeake ocean plane!
 	_strip_dupes(r)
 	print("ONE_WORLD arcade_island at ", r.position, " children=", r.get_child_count())
 

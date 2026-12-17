@@ -7,13 +7,58 @@ extends Node3D
 @export var nebula_offset: Vector3 = Vector3(-180.0, 620.0, -1650.0)
 @export var nursery_offset: Vector3 = Vector3(240.0, 560.0, -1420.0)
 @export var region_scale: float = 1.0
+@export var apply_sky: bool = true
 
 var _spiral_galaxy: Node3D
 var _protostars: Array[MeshInstance3D] = []
 
 func _ready() -> void:
+	if apply_sky:
+		_apply_blendkit_nebula_sky.call_deferred()
 	_build_volumetric_nebula()
 	_build_space_nursery()
+
+func _apply_blendkit_nebula_sky() -> void:
+	var par := get_parent()
+	if par == null:
+		return
+	var we: WorldEnvironment = null
+	for c in par.get_children():
+		if c is WorldEnvironment:
+			if we == null:
+				we = c as WorldEnvironment
+			else:
+				c.queue_free()
+	if we == null:
+		we = WorldEnvironment.new()
+		we.name = "WorldEnvironment"
+		par.add_child(we)
+	var env := we.environment if we.environment != null else Environment.new()
+	var sky_candidates := [
+		"res://assets/bk_assets/hdrs/deep-dark-space-with-stars/deep-dark-space-with-stars_2K.exr",
+		"res://assets/bk_assets/hdrs/crater-planet-space/crater-planet-space_2K.exr",
+	]
+	var tex: Texture2D = null
+	for p in sky_candidates:
+		tex = _load_tex(p)
+		if tex != null:
+			print("SPACE_NEBULA_SKY loaded=", p)
+			break
+	if tex != null:
+		var pm := PanoramaSkyMaterial.new()
+		pm.panorama = tex
+		pm.filter = true
+		var sky := Sky.new()
+		sky.sky_material = pm
+		sky.radiance_size = Sky.RADIANCE_SIZE_256
+		env.background_mode = Environment.BG_SKY
+		env.sky = sky
+		env.background_energy_multiplier = 1.15
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		env.ambient_light_energy = 0.42
+		env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+		env.glow_enabled = true
+		we.environment = env
 
 func _load_tex(res_path: String) -> Texture2D:
 	if ResourceLoader.exists(res_path):
@@ -87,12 +132,12 @@ func _build_volumetric_nebula() -> void:
 	add_child(root)
 
 	var tex_paths := [
+		"res://assets/bk_assets/hdrs/blendkit_volumetric_supernova_core.png",
+		"res://assets/bk_assets/hdrs/blendkit_volumetric_supernova_nursery.png",
+		"res://assets/bk_assets/hdrs/blendkit_star_cluster_nursery.png",
 		"res://player/spherical_galaxy_formation_0.png",
 		"res://player/spherical_galaxy_formation_2.png",
 		"res://player/spherical_galaxy_formation_4.png",
-		"res://player/spherical_galaxy_formation_7.png",
-		"res://player/spherical_galaxy_formation_16.png",
-		"res://player/spherical_galaxy_formation_20.png",
 	]
 	var texs: Array[Texture2D] = []
 	for p in tex_paths:
@@ -144,17 +189,22 @@ func _build_space_nursery() -> void:
 		root.add_child(gal)
 		_spiral_galaxy = gal
 
-	# Swirling dust nursery clouds framing the core
-	var tex_core := _load_tex("res://player/spherical_galaxy_formation_2.png")
-	for i in 8:
+	# Swirling volumetric supernova & star-cluster nursery clouds from Brett's BlendKit assets
+	var tex_core := _load_tex("res://assets/bk_assets/hdrs/blendkit_volumetric_supernova_core.png")
+	if tex_core == null:
+		tex_core = _load_tex("res://assets/bk_assets/hdrs/blendkit_volumetric_supernova_nursery.png")
+	var tex_filaments := _load_tex("res://assets/bk_assets/hdrs/blendkit_volumetric_supernova_nursery.png")
+	var tex_cluster := _load_tex("res://assets/bk_assets/hdrs/blendkit_star_cluster_nursery.png")
+	for i in 12:
 		var qm := QuadMesh.new()
-		qm.size = Vector2(180.0, 180.0) * region_scale
+		qm.size = Vector2(230.0, 230.0) * region_scale
 		var mi := MeshInstance3D.new()
 		mi.name = "NurseryCloud_%d" % i
 		mi.mesh = qm
-		mi.material_override = _nebula_material(tex_core, Color(0.08, 0.25, 0.45), Color(0.95, 0.55, 0.18), 30.0 + i * 2.1)
-		var ang := TAU * float(i) / 8.0
-		mi.position = Vector3(cos(ang) * 95.0, sin(ang * 2.0) * 38.0, sin(ang) * 95.0) * region_scale
+		var use_tx: Texture2D = tex_cluster if (i % 3 == 0 and tex_cluster != null) else (tex_filaments if (i % 2 == 1 and tex_filaments != null) else tex_core)
+		mi.material_override = _nebula_material(use_tx, Color(0.14, 0.32, 0.56), Color(1.0, 0.36, 0.14), 30.0 + i * 2.1)
+		var ang := TAU * float(i) / 12.0
+		mi.position = Vector3(cos(ang) * 95.0, sin(ang * 2.0) * 44.0, sin(ang) * 95.0) * region_scale
 		mi.rotation_degrees = Vector3(-18.0 + i * 7.0, rad_to_deg(ang), 12.0)
 		root.add_child(mi)
 
