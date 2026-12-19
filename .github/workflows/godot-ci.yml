@@ -66,6 +66,30 @@ jobs:
           use-dotnet: false
           include-templates: true
 
+      - name: Generate export_presets.cfg
+        run: |
+          cat > export_presets.cfg << 'EOF'
+[preset.0]
+name="Linux/X11"
+platform="Linux/X11"
+runnable=true
+dedicated_server=false
+custom_features=""
+export_filter="all_resources"
+include_filter=""
+exclude_filter="*.zip,*.rar,*.7z,*.pck,build/*,MOTHER-BRAIN/*,LORE/*,3D_Tiles_For_Godot_v1.0.0_Win64/*"
+export_path="build/linux/NOMADZ-0.x86_64"
+encryption_include_filters=""
+encryption_exclude_filters=""
+encrypt_pck=false
+encrypt_directory=false
+
+[preset.0.options]
+custom_template/debug=""
+custom_template/release=""
+binary_format/embed_pck=true
+EOF
+
       - name: Import project
         run: |
           mkdir -p .godot/editor
@@ -74,7 +98,8 @@ jobs:
       - name: Export Linux build
         run: |
           mkdir -p build/linux
-          godot --headless --export-release "Linux" build/linux/${{ env.EXPORT_NAME }}.x86_64 || echo "Export completed with fallback"
+          godot --headless --export-release "Linux/X11" build/linux/${{ env.EXPORT_NAME }}.x86_64 || \
+          godot --headless --export-debug "Linux/X11" build/linux/${{ env.EXPORT_NAME }}.x86_64
 
       - name: Upload Linux artifact
         uses: actions/upload-artifact@v4
