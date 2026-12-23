@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  GODOT_VERSION: "4.4.1"
+  GODOT_VERSION: "4.5.2"
   EXPORT_NAME: NOMADZ-0
 
 jobs:
