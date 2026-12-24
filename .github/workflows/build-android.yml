@@ -62,10 +62,11 @@ jobs:
           cp -f debug.keystore ~/.android/debug.keystore
           test -f debug.keystore
           ls -la debug.keystore ~/.android/debug.keystore
+          echo "KEYSTORE_ABS=$(pwd)/debug.keystore" >> $GITHUB_ENV
 
       - name: Generate export_presets.cfg
         run: |
-          cat > export_presets.cfg << 'EOF'
+          cat > export_presets.cfg << EOF
           [preset.0]
           name="Android"
           platform="Android"
@@ -92,7 +93,7 @@ jobs:
           package/unique_name="org.nomadz.engine"
           package/name="NOMADZ-0"
           package/signed=true
-          keystore/debug="debug.keystore"
+          keystore/debug="${KEYSTORE_ABS}"
           keystore/debug_user="androiddebugkey"
           keystore/debug_password="android"
           package/target_sdk=34
