@@ -1,9 +1,10 @@
 extends Control
-## NOMADZ clean entry (2026-12-10). Dark menu only; every destination
+## NOMADZ clean entry (2026-12-27). Dark menu only; every destination
 ## is an existing scene, none edited here. Buttons for scenes that are
 ## missing on disk are skipped, so this never points at a dead file.
 ## Keyboard/controller: first button grabs focus (ui_accept / arrows).
 const DESTINATIONS := [
+	["CLEAN DEMO", "res://scenes/clean_demo.tscn"],
 	["PLAY", "res://norfolk_graybox.tscn"],
 ]
 
